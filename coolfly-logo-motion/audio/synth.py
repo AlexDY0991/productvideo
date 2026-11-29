@@ -319,41 +319,47 @@ def build_ident():
     for k, nm in enumerate(['A6', 'C#7', 'E7', 'F#7', 'A7']):
         tk = sw[0] + 0.05 + k * 0.1
         sfx.add(tk, bell(nf(nm), 1.4, 0.035), -0.7 + 0.35 * k); send.add(tk, bell(nf(nm), 1.4, 0.05), -0.7 + 0.35 * k)
-    s0 = TI['spec'][0]
-    for i in range(6): sfx.add(s0 + 0.06 * i + 0.05, tick(4200 + 300 * i, 0.05), -0.6 + 0.24 * i)
     # pre-wipe swell into the ending
-    sfx.add(ID - 0.55, whoosh(0.6, 300, 2500, 1.0, 0.22, 3.0, 0.97), -0.6)
+    sfx.add(ID - 0.4, whoosh(0.9, 400, 1600, 0.8, 0.06, 2.0, 0.5), 0.0)
     return music, sfx, send, kickbus
 
 
 # ------------------------------------------------------------------ the ending (reusable, 4 s)
 def build_ending():
+    """"Horizon": restrained — a breath-like swell into the 4-note sonic logo, a soft deep landing on the lock,
+    a glassy shimmer while the horizon line draws, a warm pad tail. Same audio for the film pull-back and the standalone."""
     dur = ED + 1.0
     music, sfx, send, kickbus = Bus(dur), Bus(dur), Bus(dur), Bus(dur)
-    # wipe: streamline swishes L→R, staggered like the bands
-    for k in range(5):
-        t0 = 0.02 + k * 0.07
-        w = whoosh(0.42, 900 + 300 * k, 6000, 1.6, 0.20, 1.4, 0.45)
-        sfx.add(t0, w, np.linspace(-0.9, 0.9, len(w)))
-    sfx.add(0.0, whoosh(0.75, 300, 3000, 0.8, 0.32, 1.5, 0.4), np.linspace(-0.7, 0.7, n_(0.75)))
-    b = TE['bars']; sfx.add(b[0] - 0.02, whoosh(0.35, 1500, 6000, 1.5, 0.28, 2.5, 0.8), np.linspace(-0.9, -0.2, n_(0.35)))
-    sfx.add(b[0] + 0.30, clack(1760, 0.22), -0.25)
-    # sonic logo: A4 – D5 – E5 – A5 rising in 16ths, last note on the lock, with the letters cascading
     lock = TE['lock']
-    logo = [('A4', lock - 0.375, -0.35), ('D5', lock - 0.25, -0.12), ('E5', lock - 0.125, 0.12), ('A5', lock, 0.0)]
+    # breath: a filtered pad swelling into the lock, plus a reversed bell (reverse-reverb feel)
+    n = n_(lock + 0.05); u = np.linspace(0, 1, n)
+    sw = pad(['A3', 'D4', 'E4'], lock + 0.05, 0.13, 900, 0.6, 0.05)
+    sw = sw * (u ** 1.4)
+    music.add(0.0, sw)
+    rb = bell(nf('A5'), 1.2, 0.065)[::-1]
+    sfx.add(lock - 1.2 + 0.01, fade(rb, 0.01, 0.003)); send.add(lock - 1.2 + 0.01, fade(rb, 0.01, 0.003) * 0.7)
+    air = svf(noise(n_(1.1)), 900 + 2600 * np.linspace(0, 1, n_(1.1)) ** 2, 0.7, 'bp') * np.linspace(0, 1, n_(1.1)) ** 2 * 0.05
+    sfx.add(lock - 1.1, np.stack([air, np.roll(air, n_(0.015))]))
+    # the line drawing out: a glassy high tone spreading to both sides
+    lt = TE['line']; ln = lt[1] - lt[0] + 0.6
+    t = tt(ln); gl = (np.sin(2 * np.pi * nf('E7') * t) + 0.5 * np.sin(2 * np.pi * nf('A7') * t)) * np.sin(np.pi * np.clip(t / ln, 0, 1)) ** 2 * 0.018
+    for pn in (-0.75, 0.75): sfx.add(lt[0], fade(gl), np.linspace(0, pn, len(gl))); send.add(lt[0], fade(gl), np.linspace(0, pn, len(gl)))
+    sfx.add(TE['accent'][0], pluck(nf('A6'), 0.8, 0.4, 0.05), 0.0); send.add(TE['accent'][0], pluck(nf('A6'), 0.8, 0.4, 0.05))
+    # sonic logo: A4 – D5 – E5 – A5 rising in 16ths, the last note on the lock
+    logo = [('A4', lock - 0.375, -0.3), ('D5', lock - 0.25, -0.1), ('E5', lock - 0.125, 0.1), ('A5', lock, 0.0)]
     for nm, tk, pn in logo:
         last = nm == 'A5'
-        sfx.add(tk, pluck(nf(nm), 2.6 if last else 1.0, 0.75, 0.22 if last else 0.15), pn)
-        sfx.add(tk, bell(nf(nm) * 2, 2.4 if last else 0.9, 0.05), pn)
-        send.add(tk, pluck(nf(nm), 2.6 if last else 1.0, 0.75, 0.2), pn)
-    kickbus.add(lock, kick(0.75, 0.5, 150, 52)); sfx.add(lock, impact(0.32)); send.add(lock, impact(0.25))
-    music.add(lock - 0.02, pad(['D3', 'A3', 'E4', 'F#4', 'A4'], ED - lock + 0.4, 0.18, 2600, 0.08, 1.4))
-    music.add(lock, bass_note(nf('D2'), 1.6, 0.22))
-    sw = TE['sweep']
-    for k, nm in enumerate(['A6', 'D7', 'E7', 'A7']):
-        tk = sw[0] + 0.06 + k * 0.09
-        sfx.add(tk, bell(nf(nm), 1.4, 0.03), -0.6 + 0.4 * k); send.add(tk, bell(nf(nm), 1.4, 0.05), -0.6 + 0.4 * k)
-    sfx.add(TE['tagCN'][0], whoosh(0.7, 2500, 6000, 0.7, 0.05, 1.5, 0.5), 0.0)
+        sfx.add(tk, pluck(nf(nm), 2.8 if last else 1.0, 0.6, 0.2 if last else 0.13), pn)
+        sfx.add(tk, bell(nf(nm) * 2, 2.6 if last else 0.9, 0.045), pn)
+        send.add(tk, pluck(nf(nm), 2.8 if last else 1.0, 0.6, 0.22), pn)
+    # the landing: soft and deep, not a slam
+    tl = tt(1.6); sub = sine(46 + 40 * np.exp(-tl / 0.06), 1.6) * np.exp(-tl / 0.42) * 0.42
+    kickbus.add(lock, fade(sub)); send.add(lock, fade(sub) * 0.3)
+    sfx.add(lock, filt(impact(0.16), 'lowpass', 2500))
+    music.add(lock - 0.02, pad(['D3', 'A3', 'E4', 'F#4', 'A4'], ED - lock + 0.4, 0.17, 2200, 0.12, 1.5))
+    music.add(lock, bass_note(nf('D2'), 1.8, 0.2))
+    # glint gliding along the horizon: one soft high bell travelling L→R
+    gt = TE['glint']; sfx.add(gt[0] + 0.3, bell(nf('E7'), 1.6, 0.018), np.linspace(-0.6, 0.6, n_(1.6))); send.add(gt[0] + 0.3, bell(nf('E7'), 1.6, 0.03))
     return music, sfx, send, kickbus
 
 

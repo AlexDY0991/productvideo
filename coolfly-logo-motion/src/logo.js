@@ -46,15 +46,5 @@ window.LOGO = (() => {
     vLeftTop: [393.27, 516.14], vRightTop: [472.09, 537.22],
     fStemBottom: [1238.57, 584.29], fStemTop: [1301.91, 430.25],
   };
-  const spec = [
-    { p: [312.17, 417.17], lab: ['X: 240', 'Y: 420'], dx: -1, dy: -1 },
-    { p: [654.35, 417.17], lab: ['X: 620', 'Y: 420'], dx: 1, dy: -1 },
-    { p: [440.01, 635.70], lab: ['X: 381', 'Y: 661'], dx: 1, dy: 1 },
-    { p: [702.93, 584.29], lab: ['X: 673', 'Y: 604'], dx: -1, dy: 1 },
-    { p: [1411.39, 430.25], lab: ['X: 1461', 'Y: 434'], dx: 1, dy: -1 },
-    { p: [1521.96, 622.61], lab: ['X: 1587', 'Y: 647'], dx: 1, dy: 1 },
-  ];
-  // VI p.04 coordinate system (logo placed 240…1680): used for every coordinate readout in the film
-  const viLabel = (x, y) => ['X: ' + Math.round(240 + (x - 312.17) * 1.11135), 'Y: ' + Math.round(420 + (y - 417.17) * 1.11135)];
-  return { parts, letters, box, pts, spec, viLabel };
+  return { parts, letters, box, pts };
 })();

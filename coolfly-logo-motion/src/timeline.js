@@ -1,7 +1,7 @@
 // ONE timeline for picture and sound (audio/synth.py parses the JSON below). Seconds; 30 fps; 120 BPM = 0.5 s/beat, 2 s/bar.
 window.TL = {
   "fps": 30, "bpm": 120,
-  "identDur": 10.0, "endDur": 4.0,
+  "identDur": 9.0, "endDur": 4.0,
   "ident": {
     "ignite": 0.25, "pulses": [0.5, 1.0],
     "rotorDraw": [0.45, 1.25], "spinUp": [1.05, 1.95], "launch": 2.0,
@@ -11,11 +11,11 @@ window.TL = {
     "zip": [6.10, 6.16], "hopLand": 7.0,
     "fStem": [7.02, 7.20], "fMid": [7.12, 7.30], "fTop": [7.18, 7.36],
     "letters": 7.14, "letterStagger": 0.028, "letterDur": 0.72,
-    "sweep": [8.0, 8.65], "spec": [8.12, 9.2, 9.7]
+    "sweep": [8.0, 8.65]
   },
   "ending": {
-    "wipe": [0.0, 0.62], "bandStagger": 0.017, "bandLag": 0.04,
-    "bars": [0.42, 0.95], "v": [0.80, 1.0], "letters": 0.50, "lock": 1.0,
-    "sweep": [1.0, 1.5], "tagCN": [1.15, 1.75], "tagEN": [1.27, 1.87], "fade": [3.55, 4.0]
+    "dark": [0.0, 0.42], "accent": [0.12, 0.42], "line": [0.2, 1.0],
+    "rise": [0.38, 1.04], "pull": [0.0, 1.02], "lock": 1.0,
+    "tagCN": [1.12, 1.8], "tagEN": [1.4, 2.0], "glint": [1.6, 3.4], "fade": [3.55, 4.0]
   }
 };

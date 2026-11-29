@@ -44,6 +44,7 @@
     soft: bez(0.37, 0, 0.63, 1),
     snap: bez(0.25, 0.1, 0, 1),        // snap pull-back
     enter: bez(0.16, 1, 0.3, 1),       // expo-like entry
+    rise: bez(0.3, 0.72, 0.22, 1),     // emerging through the horizon line
     wipe: bez(0.5, 0, 0.12, 1),
     expo: (x) => (x >= 1 ? 1 : (1 - Math.pow(2, -10 * x)) / (1 - Math.pow(2, -10))),
     quint: (x) => 1 - Math.pow(1 - x, 5),
@@ -86,7 +87,7 @@
   }
 
   // ------------------------------------------------------------------ palette (VI: Engineering Black #1D1D1F, CoolFly Orange #FF5A00, Fog #F4F5F7)
-  const COL = { white: '#F4F5F7', orange: '#FF5A00', label: '#8E949D', line: '206,211,221' };
+  const COL = { white: '#F4F5F7', orange: '#FF5A00', label: '#9097A0', line: '206,211,221' };
   const fillOf = (c) => (c === 'o' ? COL.orange : COL.white);
 
   // ------------------------------------------------------------------ logo paths
@@ -171,7 +172,7 @@
     const k = TI.flightKeys;
     FL.s = monotone(k, FL.bounds, 0);
     FL.nodes = [{ s: FL.bounds[1] }, { s: FL.bounds[3] }, { s: lerp(FL.bounds[4], FL.bounds[5], 0.55) }];
-    FL.nodes.forEach((n) => { n.p = FL.at(n.s); let lo = k[0], hi = k[k.length - 1]; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (FL.s(m) < n.s) lo = m; else hi = m; } n.t = lo; n.lab = LG.viLabel(n.p[0], n.p[1]); });
+    FL.nodes.forEach((n) => { n.p = FL.at(n.s); let lo = k[0], hi = k[k.length - 1]; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (FL.s(m) < n.s) lo = m; else hi = m; } n.t = lo; });
     DIVE = makePath([cubic(CORNER, [372, 500], [386, 508], [395, 522], 30), line([395, 522], IMPACT)]);
   }
 
@@ -246,9 +247,7 @@
   const CONS_H = MARK ? [417.17, 476.74, 516.14, 584.29, 635.70] : [430.25, 468.44, 551.55, 584.29, 622.61];
   const CONS_V = MARK ? [312.17, 440.01, 654.35, 690.05, 1607.83] : [690.05, 780.75, 1220.86, 1411.39, 1607.83];
   function consAlpha(t) {
-    let a = 0.05 * E.soft(prog(t, 0.6, 1.6));
-    a += 0.13 * E.cubOut(prog(t, TI.spec[0], TI.spec[0] + 0.35)) * (1 - E.soft(prog(t, TI.spec[1], TI.spec[2])));
-    return a;
+    return 0.05 * E.soft(prog(t, 0.6, 1.6));
   }
   function drawConstruction(c, t, cam) {
     const a = consAlpha(t); if (a <= 0.002) return;
@@ -434,7 +433,7 @@
     const e = E.quint(p);
     const sx = 1 + 2.4 * Math.pow(1 - e, 2), sy = lerp(0.07, 1, E.cubOut(clamp(p * 1.35)));
     const col = fillOf(LG.parts[name].c);
-    if (glow) { c.globalAlpha = 0.18 + 0.5 * (1 - e); partAt(c, name, col, off * (1 - e), 0, sx, sy, ax, ay); c.globalAlpha = 1; }
+    if (glow) { c.globalAlpha = 0.6 * (1 - e) + 0.25 * Math.exp(-Math.max(0, t - win[1]) / 0.2); partAt(c, name, col, off * (1 - e), 0, sx, sy, ax, ay); c.globalAlpha = 1; }
     else partAt(c, name, col, off * (1 - e), 0, sx, sy, ax, ay);
     if (p < 1) { // contrail
       const hx = ax + off * (1 - e) - 280 * sx, ta = (1 - e) * 0.55;
@@ -461,6 +460,7 @@
     });
     return st;
   }
+  const heat = (t, t0) => (t < t0 ? 1 : Math.exp(-(t - t0) / 0.3));
   function drawLogoIdent(c, t, cam, glow) {
     const T = TI;
     const gA = glow ? 1 : 1;
@@ -472,7 +472,8 @@
       if (glow) c.globalAlpha = 1;
       streak(c, t, 'bar1', T.bar1, 654.35, LG.pts.bar1Cy, -1050, glow);
       streak(c, t, 'chip', T.chip, 381.8, LG.pts.chipCy, -800, glow);
-      if (glow) c.globalAlpha = 0.32;
+      // freshly painted orange is "hot" and cools to flat brand orange
+      if (glow) c.globalAlpha = 0.5 * heat(t, T.dotEnter[1]);
       // bar2 painted by the dot (right → left)
       if (t >= T.dotEnter[0]) {
         const d = dotPose(t);
@@ -480,6 +481,7 @@
         c.save(); c.beginPath(); c.rect(rx, 470, 700, 52); c.clip(); c.fillStyle = oCol; c.fill(P.bar2); c.restore();
       }
       // V: left arm revealed by the dive, right arm by the zip
+      if (glow) c.globalAlpha = 0.5 * heat(t, T.zip[1]);
       if (t >= T.dive[0]) {
         const d = dotPose(t);
         const yL = t < T.apex ? d.y + R_DOT * 0.7 : 700;
@@ -487,12 +489,12 @@
         c.save(); c.beginPath(); c.rect(300, 500, 140.4, yL - 500); if (yR < 700) c.rect(440.4, yR, 120, 700 - yR); c.clip();
         c.fillStyle = oCol; c.fill(P.v); c.restore();
       }
-      if (glow) c.globalAlpha = 0.12;
+      if (glow) c.globalAlpha = 0;
     } else {
       // B: the C — its top bar condenses from a streamline, the dot draws the stroke and base in one gesture
       if (glow) c.globalAlpha = 1;
       streak(c, t, 'C1', T.bar1, 871.99, 446.62, -1050, glow);
-      if (glow) c.globalAlpha = 0.12;
+      if (glow) c.globalAlpha = 0.3 * heat(t, T.apex);
       if (t >= T.dotEnter[0]) {
         const d = dotPose(t);
         c.save(); c.fillStyle = wCol;
@@ -505,14 +507,14 @@
     // wordmark
     if (t >= T.hopLand) {
       const ls = letterState(t);
-      if (glow) c.globalAlpha = 0.1;
+      if (glow) c.globalAlpha = 0;
       for (const l of LG.letters) {
         if (l.id === 'F' || (!MARK && l.id === 'C')) continue;
         const s = ls[l.id]; if (s.a <= 0) continue;
         c.save(); c.globalAlpha *= s.a; c.translate(s.dx, 584.3); c.scale(1, s.sy); c.translate(0, -584.3); c.fillStyle = wCol; for (const pn of l.parts) c.fill(P[pn]); c.restore();
       }
       // F unfolding from the landed dot
-      if (glow) c.globalAlpha = 0.35;
+      if (glow) c.globalAlpha = 0.45 * heat(t, T.fTop[1]);
       const ys = lerp(584.3, 429, E.cubOut(prog(t, T.fStem[0], T.fStem[1])));
       const xm = lerp(1278, 1374, E.quint(prog(t, T.fMid[0], T.fMid[1])));
       const xt = lerp(1300, 1413, E.quint(prog(t, T.fTop[0], T.fTop[1])));
@@ -539,44 +541,13 @@
     c.fillStyle = g; c.fillRect(bx - 50, 400, ex - bx + 100, 260);
     c.restore();
   }
-  // coordinate chips (screen space, crisp)
-  function chip(c, x, y, lab, a, dirx = 1, diry = -1) {
-    if (a <= 0.003) return;
-    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = a;
-    const lx = x + dirx * 26, ly = y + diry * 26;
-    c.strokeStyle = 'rgba(206,211,221,0.55)'; c.lineWidth = 1;
-    c.beginPath(); c.moveTo(x, y); c.lineTo(lx, ly); c.lineTo(lx + dirx * 14, ly); c.stroke();
-    c.font = '500 20px JBM'; c.fillStyle = COL.label; c.textBaseline = 'middle';
-    c.textAlign = dirx > 0 ? 'left' : 'right';
-    const tx = lx + dirx * 20;
-    c.fillText(lab[0], tx, ly + (diry < 0 ? -12 : 12) - (diry < 0 ? 12 : 0));
-    c.fillText(lab[1], tx, ly + (diry < 0 ? 12 : 36) - (diry < 0 ? 12 : 0));
-    c.restore();
-  }
-  function drawChipsIdent(c, t, cam) {
-    // flight nodes
-    const ra = recordAlpha(t);
-    FL.nodes.forEach((n, i) => {
-      const a = ra * E.cubOut(prog(t, n.t + 0.04, n.t + 0.22)) * (1 - E.soft(prog(t, n.t + 0.85, n.t + 1.15)));
-      const [sx, sy] = toScr(cam, n.p[0], n.p[1]);
-      chip(c, sx, sy, n.lab, a, i === 1 ? -1 : 1, i === 1 ? -1 : -1);
-    });
-    // spec annotation on the final lockup (VI p.04 numbers)
-    const s0 = TI.spec[0];
-    LG.spec.forEach((s, i) => {
-      if (!MARK && s.p[0] < 680) return;
-      const a = E.cubOut(prog(t, s0 + 0.06 * i, s0 + 0.06 * i + 0.3)) * (1 - E.soft(prog(t, TI.spec[1], TI.spec[2])));
-      if (a <= 0) return;
-      const [sx, sy] = toScr(cam, s.p[0], s.p[1]);
-      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = a;
-      c.strokeStyle = 'rgba(244,245,247,0.9)'; c.lineWidth = 1.2; c.fillStyle = 'rgba(29,29,31,0.9)';
-      c.beginPath(); c.rect(Math.round(sx) - 4.5, Math.round(sy) - 4.5, 9, 9); c.fill(); c.stroke();
-      c.restore();
-      chip(c, sx, sy, s.lab, a, s.dx, s.dy);
-    });
-  }
-
   // ------------------------------------------------------------------ IDENT frame
+  function renderIdentBg(c, t) {
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.filter = 'none';
+    c.drawImage(bgCv, 0, 0);
+    const cam = camIdent(t); setCam(c, cam);
+    drawConstruction(c, t, cam); drawAirflow(c, t, cam, airflowAlpha(t), false);
+  }
   function renderIdent(c, t) {
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.filter = 'none';
     c.drawImage(bgCv, 0, 0);
@@ -608,101 +579,131 @@
     drawTrail(gX, t, cam, true);
     drawDot(gX, t, cam, true);
     glowEnd(c, 1);
-    drawChipsIdent(c, t, cam);
     drawGrain(c, t);
   }
 
-  // ------------------------------------------------------------------ ENDING (reusable outro)
+  // ------------------------------------------------------------------ ENDING (reusable outro): "Horizon"
+  // Premium restraint: a dark dusk sky, one thin line of light (the horizon = altitude) with the VI's short orange accent,
+  // the logo rising up through the line, small tracked type. In the full film the logo never leaves the screen: the camera
+  // pulls back from the ident's lockup and the horizon opens beneath it. Nothing is ever drawn on the logo (VI p.08).
   function endLayout() {
-    if (MARK) {
-      const w = VERT ? 860 : 940, s = w / 1296;
-      return { s, vx: 960, vy: 526.4, cy: VERT ? 860 : 470, cnY: VERT ? 1012 : 642, enY: VERT ? 1078 : 708, cnPx: VERT ? 54 : 52, enPx: VERT ? 25 : 24 };
+    const s = MARK ? (VERT ? 860 : 880) / 1296 : (VERT ? 800 : 840) / 917.8;
+    const cy = VERT ? 840 : 456, halfH = 109.3 * s;
+    const hzY = Math.round(cy + halfH + (VERT ? 66 : 58));
+    return { s, vx: MARK ? 960 : 1148.9, vy: 526.4, cy, halfH, hzY, cnY: hzY + (VERT ? 96 : 88), enY: hzY + (VERT ? 152 : 140), cnPx: VERT ? 50 : 46, enPx: VERT ? 21 : 19, hzHalf: VERT ? 440 : 720 };
+  }
+  const endPush = (te) => lerp(1.0, 1.02, E.soft(prog(te, TE.lock, ED)));
+  let CAM_ID_END = null;   // the ident camera at t = ID: where the full film's pull-back starts
+  // end-card sky: dark above, a faintly warm band on the horizon, deep below (dusk at altitude)
+  const [skyCv, skyX] = mk(W, H);
+  function buildSky() {
+    const hz = endLayout().hzY / H, g = skyX.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0D0E11'); g.addColorStop(Math.max(0, hz - 0.45), '#15161A'); g.addColorStop(hz - 0.015, '#232327');
+    g.addColorStop(hz, '#28262A'); g.addColorStop(Math.min(1, hz + 0.07), '#18181B'); g.addColorStop(1, '#0A0A0C');
+    skyX.fillStyle = g; skyX.fillRect(0, 0, W, H);
+    const v = skyX.createRadialGradient(W / 2, H * 0.5, Math.min(W, H) * 0.3, W / 2, H * 0.5, Math.hypot(W, H) * 0.62);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.6)');
+    skyX.fillStyle = v; skyX.fillRect(0, 0, W, H);
+  }
+  function buildEnding() { CAM_ID_END = camIdent(ID); }
+  function drawHorizon(c, te, mode) {
+    const Ly = endLayout(), y = Ly.hzY;
+    // dawn light slowly coming up behind the horizon (environment only)
+    const da = E.soft(prog(te, 0.5, 2.6));
+    if (da > 0) {
+      c.save(); c.translate(W / 2, y); c.scale(1, 0.16);
+      const R = VERT ? 760 : 1250, g = c.createRadialGradient(0, 0, 0, 0, 0, R);
+      g.addColorStop(0, `rgba(255,150,96,${0.075 * da})`); g.addColorStop(0.5, `rgba(255,120,70,${0.025 * da})`); g.addColorStop(1, 'rgba(255,110,60,0)');
+      c.fillStyle = g; c.fillRect(-R, -R, 2 * R, 2 * R); c.restore();
     }
-    const w = VERT ? 820 : 880, s = w / 917.8;
-    return { s, vx: 1148.9, vy: 526.4, cy: VERT ? 860 : 470, cnY: VERT ? 1012 : 642, enY: VERT ? 1078 : 708, cnPx: VERT ? 54 : 52, enPx: VERT ? 25 : 24 };
-  }
-  function endCam(te) {
-    const Ly = endLayout(), push = lerp(1.0, 1.035, E.soft(prog(te, 0.2, ED)));
-    return { x: Ly.vx, y: Ly.vy, z: Ly.s * push, sx: 0, sy: Ly.cy - H / 2 };
-  }
-  function drawLogoEnd(c, te, glow) {
-    const T = TE;
-    c.save();
-    if (MARK) {
-      const bars = [['bar1', 654.35, LG.pts.bar1Cy, 0], ['bar2', 567.3, LG.pts.bar2Cy, 0.035], ['chip', 381.8, LG.pts.chipCy, 0.07]];
-      for (const [nm, ax, ay, dl] of bars) {
-        const p = prog(te, T.bars[0] + dl, T.bars[1] + dl); if (p <= 0) continue;
-        const e = E.quint(p), sx = 1 + 1.6 * Math.pow(1 - e, 2), sy = lerp(0.25, 1, E.cubOut(clamp(p * 1.6)));
-        c.globalAlpha = glow ? (LG.parts[nm].c === 'o' ? 0.32 : 0.1) + 0.3 * (1 - e) : 1;
-        partAt(c, nm, fillOf(LG.parts[nm].c), -1300 * (1 - e), 0, sx, sy, ax, ay);
+    // the line of light drawing out from the centre
+    const lp = E.expo(prog(te, TE.line[0], TE.line[1]));
+    if (lp > 0) {
+      const slit = mode === 'ident' ? 0 : 0.45 * gauss(te, TE.rise[0] + 0.16, 0.13);   // brightens while the logo passes through it
+      const hw = Ly.hzHalf * lp, g = c.createLinearGradient(W / 2 - hw, 0, W / 2 + hw, 0);
+      const ca = Math.min(1, 0.42 + slit);
+      g.addColorStop(0, 'rgba(244,245,247,0)'); g.addColorStop(0.5, `rgba(244,245,247,${ca})`); g.addColorStop(1, 'rgba(244,245,247,0)');
+      c.fillStyle = g; c.fillRect(W / 2 - hw, y, 2 * hw, 1);
+      if (slit > 0.01) { const gg = c.createLinearGradient(W / 2 - hw, 0, W / 2 + hw, 0); gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(0.5, `rgba(255,250,244,${slit * 0.5})`); gg.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gg; c.fillRect(W / 2 - hw, y - 1, 2 * hw, 3); }
+      // a bright core travels outward once while it draws
+      const hp = prog(te, TE.line[0], TE.line[0] + 0.7);
+      if (hp > 0 && hp < 1) for (const sg of [-1, 1]) {
+        const x = W / 2 + sg * Ly.hzHalf * 0.9 * E.expo(hp), r = 70, rg = c.createRadialGradient(x, y + 0.5, 0, x, y + 0.5, r);
+        rg.addColorStop(0, `rgba(255,255,255,${0.5 * (1 - hp)})`); rg.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = rg; c.fillRect(x - r, y - 1, 2 * r, 3);
       }
-      const pv = E.cubOut(prog(te, T.v[0], T.v[1]));
-      if (pv > 0) { c.globalAlpha = glow ? 0.32 : 1; c.save(); c.beginPath(); c.rect(300, 505, 260, 11 + 125 * pv); c.clip(); c.fillStyle = COL.orange; c.fill(P.v); c.restore(); }
     }
-    // letters cascade from the left; the orange F drops in last and lands on the lock
-    LG.letters.forEach((l, i) => {
-      if (l.id === 'F') return;
-      const t0 = T.letters + i * 0.035, p = prog(te, t0, t0 + 0.5), e = E.enter(p);
-      if (p <= 0) return;
-      c.save(); c.globalAlpha = (glow ? 0.1 : 1) * E.cubOut(clamp(p * 2.5)); c.translate(-230 * (1 - e), 0); c.fillStyle = COL.white; for (const pn of l.parts) c.fill(P[pn]); c.restore();
-    });
-    const pf = prog(te, T.lock - 0.36, T.lock), ef = E.enter(pf);
-    if (pf > 0) { c.save(); c.globalAlpha = (glow ? 0.35 : 1) * E.cubOut(clamp(pf * 2.2)); c.translate(-40 * (1 - ef), -95 * (1 - ef)); c.fillStyle = COL.orange; c.fill(P.Fmain); c.fill(P.Ftop); c.restore(); }
+    // a slow glint gliding along the horizon while the card holds
+    const gp = prog(te, TE.glint[0], TE.glint[1]);
+    if (gp > 0 && gp < 1) {
+      const x = W / 2 + Ly.hzHalf * 0.85 * lerp(-1, 1, E.soft(gp)), r = 160, a = 0.35 * Math.sin(Math.PI * gp);
+      const rg = c.createRadialGradient(x, y + 0.5, 0, x, y + 0.5, r);
+      rg.addColorStop(0, `rgba(255,248,240,${a})`); rg.addColorStop(1, 'rgba(255,248,240,0)');
+      c.fillStyle = rg; c.fillRect(x - r, y - 1, 2 * r, 3);
+    }
+    // VI accent: a short orange bar at the centre of the horizon
+    const ap = E.expo(prog(te, TE.accent[0], TE.accent[1]));
+    if (ap > 0) { const w = (VERT ? 30 : 34) * ap; c.fillStyle = COL.orange; c.fillRect(Math.round(W / 2 - w / 2), y - 1, w, 3); }
+  }
+  function logoXf(te, mode) {
+    const Ly = endLayout(), rest = Ly.s * endPush(te);
+    if (mode === 'ident') {   // continuous pull-back from the ident's lockup
+      const w = E.cam(prog(te, TE.pull[0], TE.pull[1]));
+      return { sk: Math.exp(lerp(Math.log(CAM_ID_END.z), Math.log(rest), w)), cy: lerp(H / 2, Ly.cy, w), dy: 0, clip: false };
+    }
+    const r = E.rise(prog(te, TE.rise[0], TE.rise[1]));   // rise up through the horizon
+    return { sk: rest, cy: Ly.cy, dy: (1 - r) * (Ly.hzY - (Ly.cy - Ly.halfH) + 6), clip: r < 1 };
+  }
+  function drawLogoEnd(c, te, mode) {
+    const Ly = endLayout(), xf = logoXf(te, mode);
+    c.save();
+    if (xf.clip) { c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.rect(0, 0, W, Ly.hzY); c.clip(); }
+    c.setTransform(xf.sk, 0, 0, xf.sk, W / 2 - Ly.vx * xf.sk, xf.cy + xf.dy - Ly.vy * xf.sk);
+    const ids = MARK ? ['chip', 'bar1', 'bar2', 'v', 'C1', 'C2', 'o1', 'o2', 'l1', 'Fmain', 'Ftop', 'l2', 'y1', 'y2'] : ['C1', 'C2', 'o1', 'o2', 'l1', 'Fmain', 'Ftop', 'l2', 'y1', 'y2'];
+    for (const k of ids) { c.fillStyle = fillOf(LG.parts[k].c); c.fill(P[k]); }
     c.restore();
-    drawSweep(c, te, T.sweep, glow);
   }
   function drawTagline(c, te) {
-    const Ly = endLayout(), T = TE;
-    const put = (txt, font, px, spacing, y, col, win, rise) => {
-      const p = prog(te, win[0], win[1]); if (p <= 0) return;
-      const e = E.enter(p);
+    const Ly = endLayout();
+    const put = (txt, font, sp, y, col, win, stagger) => {
       c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
-      c.font = font; c.letterSpacing = spacing + 'px'; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-      const w = c.measureText(txt).width - spacing;
-      c.globalAlpha = E.cubOut(clamp(p * 1.8));
-      const b = 7 * (1 - e); if (b > 0.05) c.filter = `blur(${b.toFixed(2)}px)`;
-      c.fillStyle = col; c.fillText(txt, W / 2 - w / 2, y + rise * (1 - e));
+      c.font = font; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.letterSpacing = '0px';
+      const chars = [...txt], ws = chars.map((ch) => c.measureText(ch).width);
+      let x = W / 2 - (ws.reduce((a, b) => a + b, 0) + sp * (chars.length - 1)) / 2;
+      chars.forEach((ch, i) => {
+        const p = prog(te, win[0] + i * stagger, win[1] + i * stagger), e = E.enter(p);
+        if (p > 0) {
+          c.globalAlpha = E.cubOut(clamp(p * 1.7)); const b = 5 * (1 - e);
+          c.filter = b > 0.05 ? `blur(${b.toFixed(2)}px)` : 'none';
+          c.fillStyle = col; c.fillText(ch, x, y + 10 * (1 - e));
+        }
+        x += ws[i] + sp;
+      });
       c.restore();
     };
-    put('高度，由你定义', `500 ${Ly.cnPx}px NotoSC`, Ly.cnPx, Math.round(Ly.cnPx * 0.34), Ly.cnY, 'rgba(244,245,247,0.94)', T.tagCN, 16);
-    put('YOUR WILL. YOUR ALTITUDE.', `${Ly.enPx}px Michroma`, Ly.enPx, Math.round(Ly.enPx * 0.4), Ly.enY, COL.label, T.tagEN, 12);
+    put('高度，由你定义', `300 ${Ly.cnPx}px NotoSC`, Math.round(Ly.cnPx * 0.55), Ly.cnY, 'rgba(244,245,247,0.96)', TE.tagCN, 0.035);
+    put('YOUR WILL. YOUR ALTITUDE.', `${Ly.enPx}px Michroma`, Math.round(Ly.enPx * 0.55), Ly.enY, '#8E949D', TE.tagEN, 0.012);
   }
-  function renderEndWorld(c, te) {
+  function renderEndWorld(c, te, mode) {
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.filter = 'none';
-    c.drawImage(bgCv, 0, 0);
-    const cam = endCam(te);
-    setCam(c, cam);
-    drawAirflow(c, te + 20, cam, 0.85, false);
-    drawLogoEnd(c, te, false);
-    glowBegin(); setCam(gX, cam, GS); drawLogoEnd(gX, te, true); glowEnd(c, 0.9);
-    drawTagline(c, te);
-    drawGrain(c, te + ID);
-  }
-  // wipe: thin streamlines with the symbol's rounded bar-end, an orange lead and the end-card world inside
-  const NB = VERT ? 28 : 16;
-  const bandT0 = (i) => TE.wipe[0] + 0.035 + i * TE.bandStagger * 15 / (NB - 1) + 0.035 * Math.sin(i * 2.39 + 0.5);
-  function bandsPath(te, lagExtra) {
-    const h = H / NB, p = new Path2D(), dur = TE.wipe[1] - TE.wipe[0];
-    for (let i = 0; i < NB; i++) {
-      const t0 = bandT0(i) + lagExtra;
-      const u = E.wipe(prog(te, t0, t0 + dur));
-      if (u <= 0) continue;
-      const hh = h + 1.2, x = lerp(-20, W + hh + 30, u), y = i * h - 0.6;
-      p.moveTo(-40, y); p.lineTo(x, y); p.arc(x - hh, y, hh, 0, Math.PI / 2); p.lineTo(-40, y + hh); p.closePath();
+    c.drawImage(skyCv, 0, 0);
+    if (mode === 'ident') {   // the ident's world dissolves into the dusk sky as the camera pulls back
+      const a = 1 - E.soft(prog(te, 0.0, 0.85));
+      if (a > 0) { renderIdentBg(idX, ID + te); c.globalAlpha = a; c.drawImage(idCv, 0, 0); c.globalAlpha = 1; }
     }
-    return p;
+    drawHorizon(c, te, mode);
+    drawLogoEnd(c, te, mode);
+    drawTagline(c, te);
+    drawGrain(c, te + ID, 0.06);
   }
-  let WIPE_DONE = 0;
-  for (let i = 0; i < NB; i++) WIPE_DONE = Math.max(WIPE_DONE, bandT0(i) + (TE.wipe[1] - TE.wipe[0]) + TE.bandLag + 0.02);
-  function renderEnding(c, te, underFn) {
-    renderEndWorld(enX, te);
+  const [idCv, idX] = mk(W, H);
+  function renderEnding(c, te, under) {
+    const mode = under === 'ident' ? 'ident' : 'reveal';
+    renderEndWorld(enX, te, mode);
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.filter = 'none';
-    if (te < WIPE_DONE) {
-      underFn(c);
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      c.fillStyle = COL.orange; c.fill(bandsPath(te, 0));
-      c.save(); c.clip(bandsPath(te, TE.bandLag)); c.drawImage(enCv, 0, 0); c.restore();
-    } else c.drawImage(enCv, 0, 0);
+    const dk = mode === 'ident' ? 1 : E.soft(prog(te, TE.dark[0], TE.dark[1]));   // standalone: dip the previous shot to dark
+    if (dk < 1) { c.fillStyle = under === 'white' ? '#fff' : '#000'; c.fillRect(0, 0, W, H); c.globalAlpha = dk; }
+    c.drawImage(enCv, 0, 0); c.globalAlpha = 1;
     const fa = E.soft(prog(te, TE.fade[0], TE.fade[1]));
     if (fa > 0) { c.fillStyle = `rgba(0,0,0,${fa})`; c.fillRect(0, 0, W, H); }
   }
@@ -710,18 +711,17 @@
   // ------------------------------------------------------------------ dispatch
   function render(t) {
     if (SEG === 'ident') return renderIdent(ctx, t);
-    if (SEG === 'ending') return renderEnding(ctx, t, (c) => { c.fillStyle = UNDER === 'white' ? '#fff' : '#000'; c.fillRect(0, 0, W, H); });
+    if (SEG === 'ending') return renderEnding(ctx, t, UNDER === 'white' ? 'white' : 'black');
     if (t < ID) return renderIdent(ctx, t);
-    return renderEnding(ctx, t - ID, (c) => renderIdent(c, t));
+    return renderEnding(ctx, t - ID, 'ident');
   }
-  function init() { buildStatic(); buildPaths(); buildRotor(); }
+  function init() { buildStatic(); buildPaths(); buildRotor(); buildEnding(); buildSky(); }
 
   window.__comp = { width: W, height: H, fps: FPS, duration: DUR };
   window.__ready = (async () => {
     await Promise.all([
       document.fonts.load('22px Michroma', 'YOUR WILL.'),
       document.fonts.load('500 48px NotoSC', '高度，由你定义'),
-      document.fonts.load('500 20px JBM', 'X: 0123456789'),
     ]);
     await document.fonts.ready;
     init();
