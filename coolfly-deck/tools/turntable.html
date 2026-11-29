@@ -1,0 +1,12 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Dream Pro turntable</title>
+<style>html,body{margin:0;background:#0b0e13}canvas{display:block;width:1400px;height:1080px}</style></head>
+<body><canvas id="c"></canvas>
+<script src="../js/draco-decoder.js"></script>
+<script src="../assets/model/dream-lite.glb.js"></script>
+<script src="../js/dream3d.bundle.js"></script>
+<script>
+// Film page for tools/render_turntable.js: one canvas, flat ground colour matching the PowerPoint slide.
+Dream3D.createDream(document.getElementById('c')).then((d) => { window.d = d; window.ready = true; });
+</script>
+</body></html>

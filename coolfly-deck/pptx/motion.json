@@ -1,0 +1,2679 @@
+{
+ "theme": {
+  "name": "CoolFly",
+  "headFontFace": "Microsoft YaHei",
+  "bodyFontFace": "Microsoft YaHei",
+  "colors": {
+   "dk1": "07090C",
+   "lt1": "EEECE8",
+   "dk2": "121418",
+   "lt2": "E3E1DC",
+   "accent1": "FF5A00",
+   "accent2": "A3A9B1",
+   "accent3": "3BE38F",
+   "accent4": "4A4F58",
+   "accent5": "565B63",
+   "accent6": "FF8240",
+   "hlink": "FF5A00",
+   "folHlink": "FF8240"
+  }
+ },
+ "slides": {
+  "1": {
+   "videos": [
+    {
+     "name": "Background video",
+     "dur": 5000
+    }
+   ],
+   "fx": [
+    {
+     "name": "Kicker",
+     "effect": "fade",
+     "delay": 300,
+     "dur": 700
+    },
+    {
+     "name": "Logo",
+     "effect": "wipeL",
+     "delay": 600,
+     "dur": 1400
+    },
+    {
+     "name": "Slogan",
+     "effect": "rise",
+     "delay": 1500,
+     "dur": 900
+    },
+    {
+     "name": "Slogan EN",
+     "effect": "rise",
+     "delay": 1750,
+     "dur": 900
+    },
+    {
+     "name": "Company",
+     "effect": "fade",
+     "delay": 2200,
+     "dur": 700
+    }
+   ]
+  },
+  "2": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "Subtitle",
+     "effect": "fade",
+     "delay": 250,
+     "dur": 700
+    },
+    {
+     "name": "Col 01 head",
+     "effect": "rise",
+     "delay": 300,
+     "dur": 700
+    },
+    {
+     "name": "Col 01 number",
+     "effect": "rise",
+     "delay": 380,
+     "dur": 800
+    },
+    {
+     "name": "Col 01 label",
+     "effect": "fade",
+     "delay": 460,
+     "dur": 600
+    },
+    {
+     "name": "Col 01 items",
+     "effect": "fade",
+     "delay": 540,
+     "dur": 700
+    },
+    {
+     "name": "Col 02 head",
+     "effect": "rise",
+     "delay": 410,
+     "dur": 700
+    },
+    {
+     "name": "Col 02 number",
+     "effect": "rise",
+     "delay": 490,
+     "dur": 800
+    },
+    {
+     "name": "Col 02 label",
+     "effect": "fade",
+     "delay": 570,
+     "dur": 600
+    },
+    {
+     "name": "Col 02 items",
+     "effect": "fade",
+     "delay": 650,
+     "dur": 700
+    },
+    {
+     "name": "Highlight 03",
+     "effect": "fade",
+     "delay": 520,
+     "dur": 800
+    },
+    {
+     "name": "Highlight bar 03",
+     "effect": "wipeL",
+     "delay": 720,
+     "dur": 600
+    },
+    {
+     "name": "Col 03 head",
+     "effect": "rise",
+     "delay": 520,
+     "dur": 700
+    },
+    {
+     "name": "Col 03 number",
+     "effect": "rise",
+     "delay": 600,
+     "dur": 800
+    },
+    {
+     "name": "Col 03 label",
+     "effect": "fade",
+     "delay": 680,
+     "dur": 600
+    },
+    {
+     "name": "Col 03 items",
+     "effect": "fade",
+     "delay": 760,
+     "dur": 700
+    },
+    {
+     "name": "Col 04 head",
+     "effect": "rise",
+     "delay": 630,
+     "dur": 700
+    },
+    {
+     "name": "Col 04 number",
+     "effect": "rise",
+     "delay": 710,
+     "dur": 800
+    },
+    {
+     "name": "Col 04 label",
+     "effect": "fade",
+     "delay": 790,
+     "dur": 600
+    },
+    {
+     "name": "Col 04 items",
+     "effect": "fade",
+     "delay": 870,
+     "dur": 700
+    },
+    {
+     "name": "Col 05 head",
+     "effect": "rise",
+     "delay": 740,
+     "dur": 700
+    },
+    {
+     "name": "Col 05 number",
+     "effect": "rise",
+     "delay": 820,
+     "dur": 800
+    },
+    {
+     "name": "Col 05 label",
+     "effect": "fade",
+     "delay": 900,
+     "dur": 600
+    },
+    {
+     "name": "Col 05 items",
+     "effect": "fade",
+     "delay": 980,
+     "dur": 700
+    },
+    {
+     "name": "Foot rule",
+     "effect": "wipeL",
+     "delay": 900,
+     "dur": 600
+    },
+    {
+     "name": "Foot text",
+     "effect": "fade",
+     "delay": 1000,
+     "dur": 700
+    }
+   ],
+   "transition": "wipe"
+  },
+  "3": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "Subtitle",
+     "effect": "fade",
+     "delay": 250,
+     "dur": 700
+    },
+    {
+     "name": "KPI",
+     "effect": "rise",
+     "delay": 300,
+     "dur": 800
+    },
+    {
+     "name": "KPI caption",
+     "effect": "fade",
+     "delay": 400,
+     "dur": 600
+    },
+    {
+     "name": "Climb path",
+     "effect": "wipeL",
+     "delay": 600,
+     "dur": 3200
+    },
+    {
+     "name": "Waypoint 2022.12",
+     "effect": "zoom",
+     "delay": 700,
+     "dur": 400
+    },
+    {
+     "name": "Label 2022.12",
+     "effect": "fade",
+     "delay": 800,
+     "dur": 500
+    },
+    {
+     "name": "Waypoint 2025.04",
+     "effect": "zoom",
+     "delay": 1260,
+     "dur": 400
+    },
+    {
+     "name": "Label 2025.04",
+     "effect": "fade",
+     "delay": 1360,
+     "dur": 500
+    },
+    {
+     "name": "Waypoint 2025.09",
+     "effect": "zoom",
+     "delay": 1820,
+     "dur": 400
+    },
+    {
+     "name": "Label 2025.09",
+     "effect": "fade",
+     "delay": 1920,
+     "dur": 500
+    },
+    {
+     "name": "Waypoint 2026.02",
+     "effect": "zoom",
+     "delay": 2380,
+     "dur": 400
+    },
+    {
+     "name": "Label 2026.02",
+     "effect": "fade",
+     "delay": 2480,
+     "dur": 500
+    },
+    {
+     "name": "Waypoint 2026.07",
+     "effect": "zoom",
+     "delay": 2940,
+     "dur": 400
+    },
+    {
+     "name": "Label 2026.07",
+     "effect": "fade",
+     "delay": 3040,
+     "dur": 500
+    },
+    {
+     "name": "Waypoint 2026.10",
+     "effect": "zoom",
+     "delay": 3500,
+     "dur": 400
+    },
+    {
+     "name": "Label 2026.10",
+     "effect": "fade",
+     "delay": 3600,
+     "dur": 500
+    }
+   ],
+   "transition": "push"
+  },
+  "4": {
+   "videos": [
+    {
+     "name": "Background video",
+     "dur": 4200
+    }
+   ],
+   "fx": [
+    {
+     "name": "Chapter number",
+     "effect": "wipeU",
+     "delay": 300,
+     "dur": 1300
+    },
+    {
+     "name": "Flight level",
+     "effect": "wipeL",
+     "delay": 600,
+     "dur": 1000
+    },
+    {
+     "name": "Chapter title",
+     "effect": "rise",
+     "delay": 700,
+     "dur": 900
+    },
+    {
+     "name": "Chapter EN",
+     "effect": "fade",
+     "delay": 950,
+     "dur": 700
+    },
+    {
+     "name": "Agenda",
+     "effect": "fade",
+     "delay": 1150,
+     "dur": 700
+    }
+   ],
+   "transition": "fadeBlack"
+  },
+  "5": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "Subtitle",
+     "effect": "fade",
+     "delay": 250,
+     "dur": 700
+    },
+    {
+     "name": "Comparison table",
+     "effect": "rise",
+     "delay": 350,
+     "dur": 900
+    }
+   ],
+   "transition": "push"
+  },
+  "6": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "CoolFly band",
+     "effect": "wipeL",
+     "delay": 800,
+     "dur": 1200
+    },
+    {
+     "name": "Band label",
+     "effect": "fade",
+     "delay": 900,
+     "dur": 500
+    },
+    {
+     "name": "Tick ST $99K",
+     "effect": "fade",
+     "delay": 1200,
+     "dur": 500
+    },
+    {
+     "name": "Tick Pro $168K",
+     "effect": "fade",
+     "delay": 1320,
+     "dur": 500
+    },
+    {
+     "name": "Tick Urban $188K",
+     "effect": "fade",
+     "delay": 1440,
+     "dur": 500
+    },
+    {
+     "name": "Marker 0",
+     "effect": "rise",
+     "delay": 450,
+     "dur": 700
+    },
+    {
+     "name": "Marker 1",
+     "effect": "rise",
+     "delay": 630,
+     "dur": 700
+    },
+    {
+     "name": "Card Jetson ONE",
+     "effect": "rise",
+     "delay": 500,
+     "dur": 700
+    },
+    {
+     "name": "Card body Jetson ONE",
+     "effect": "fade",
+     "delay": 620,
+     "dur": 600
+    },
+    {
+     "name": "Card Pivotal Helix",
+     "effect": "rise",
+     "delay": 610,
+     "dur": 700
+    },
+    {
+     "name": "Card body Pivotal Helix",
+     "effect": "fade",
+     "delay": 730,
+     "dur": 600
+    },
+    {
+     "name": "Card CoolFly",
+     "effect": "rise",
+     "delay": 720,
+     "dur": 700
+    },
+    {
+     "name": "Card body CoolFly",
+     "effect": "fade",
+     "delay": 840,
+     "dur": 600
+    },
+    {
+     "name": "TAM ring",
+     "effect": "zoom",
+     "delay": 400,
+     "dur": 800
+    },
+    {
+     "name": "SAM ring",
+     "effect": "zoom",
+     "delay": 600,
+     "dur": 800
+    },
+    {
+     "name": "TAM label",
+     "effect": "fade",
+     "delay": 700,
+     "dur": 500
+    },
+    {
+     "name": "SAM number",
+     "effect": "rise",
+     "delay": 800,
+     "dur": 800
+    },
+    {
+     "name": "SAM label",
+     "effect": "fade",
+     "delay": 900,
+     "dur": 500
+    },
+    {
+     "name": "Foot rule",
+     "effect": "wipeL",
+     "delay": 900,
+     "dur": 600
+    },
+    {
+     "name": "Foot text",
+     "effect": "fade",
+     "delay": 1000,
+     "dur": 700
+    }
+   ],
+   "transition": "circle"
+  },
+  "7": {
+   "videos": [
+    {
+     "name": "Background video",
+     "dur": 3000
+    }
+   ],
+   "fx": [
+    {
+     "name": "Chapter number",
+     "effect": "wipeU",
+     "delay": 300,
+     "dur": 1300
+    },
+    {
+     "name": "Flight level",
+     "effect": "wipeL",
+     "delay": 600,
+     "dur": 1000
+    },
+    {
+     "name": "Chapter title",
+     "effect": "rise",
+     "delay": 700,
+     "dur": 900
+    },
+    {
+     "name": "Chapter EN",
+     "effect": "fade",
+     "delay": 950,
+     "dur": 700
+    },
+    {
+     "name": "Agenda",
+     "effect": "fade",
+     "delay": 1150,
+     "dur": 700
+    }
+   ],
+   "transition": "fadeBlack"
+  },
+  "8": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "Subtitle",
+     "effect": "fade",
+     "delay": 250,
+     "dur": 700
+    },
+    {
+     "name": "!!Dream ST",
+     "effect": "rise",
+     "delay": 300,
+     "dur": 900
+    },
+    {
+     "name": "Dream ST name",
+     "effect": "rise",
+     "delay": 380,
+     "dur": 700
+    },
+    {
+     "name": "Dream ST position",
+     "effect": "fade",
+     "delay": 420,
+     "dur": 600
+    },
+    {
+     "name": "Dream ST price",
+     "effect": "rise",
+     "delay": 460,
+     "dur": 700
+    },
+    {
+     "name": "Dream ST spec 0",
+     "effect": "fade",
+     "delay": 520,
+     "dur": 500
+    },
+    {
+     "name": "Dream ST spec 1",
+     "effect": "fade",
+     "delay": 580,
+     "dur": 500
+    },
+    {
+     "name": "Dream ST spec 2",
+     "effect": "fade",
+     "delay": 640,
+     "dur": 500
+    },
+    {
+     "name": "Dream ST endurance",
+     "effect": "wipeL",
+     "delay": 1100,
+     "dur": 1200
+    },
+    {
+     "name": "!!Dream Pro",
+     "effect": "rise",
+     "delay": 450,
+     "dur": 900
+    },
+    {
+     "name": "Dream Pro name",
+     "effect": "rise",
+     "delay": 530,
+     "dur": 700
+    },
+    {
+     "name": "Dream Pro position",
+     "effect": "fade",
+     "delay": 570,
+     "dur": 600
+    },
+    {
+     "name": "Dream Pro price",
+     "effect": "rise",
+     "delay": 610,
+     "dur": 700
+    },
+    {
+     "name": "Dream Pro spec 0",
+     "effect": "fade",
+     "delay": 670,
+     "dur": 500
+    },
+    {
+     "name": "Dream Pro spec 1",
+     "effect": "fade",
+     "delay": 730,
+     "dur": 500
+    },
+    {
+     "name": "Dream Pro spec 2",
+     "effect": "fade",
+     "delay": 790,
+     "dur": 500
+    },
+    {
+     "name": "Dream Pro endurance",
+     "effect": "wipeL",
+     "delay": 1200,
+     "dur": 1200
+    },
+    {
+     "name": "!!Urban",
+     "effect": "rise",
+     "delay": 600,
+     "dur": 900
+    },
+    {
+     "name": "Urban name",
+     "effect": "rise",
+     "delay": 680,
+     "dur": 700
+    },
+    {
+     "name": "Urban position",
+     "effect": "fade",
+     "delay": 720,
+     "dur": 600
+    },
+    {
+     "name": "Urban price",
+     "effect": "rise",
+     "delay": 760,
+     "dur": 700
+    },
+    {
+     "name": "Urban spec 0",
+     "effect": "fade",
+     "delay": 820,
+     "dur": 500
+    },
+    {
+     "name": "Urban spec 1",
+     "effect": "fade",
+     "delay": 880,
+     "dur": 500
+    },
+    {
+     "name": "Urban spec 2",
+     "effect": "fade",
+     "delay": 940,
+     "dur": 500
+    },
+    {
+     "name": "Urban endurance",
+     "effect": "wipeL",
+     "delay": 1300,
+     "dur": 1200
+    },
+    {
+     "name": "Chip text 0",
+     "effect": "fade",
+     "delay": 1300,
+     "dur": 500
+    },
+    {
+     "name": "Chip text 1",
+     "effect": "fade",
+     "delay": 1400,
+     "dur": 500
+    },
+    {
+     "name": "Chip text 2",
+     "effect": "fade",
+     "delay": 1500,
+     "dur": 500
+    }
+   ],
+   "transition": "flash"
+  },
+  "9": {
+   "videos": [
+    {
+     "name": "!!Dream Pro",
+     "dur": 8000
+    }
+   ],
+   "fx": [
+    {
+     "name": "Eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "Name",
+     "effect": "rise",
+     "delay": 100,
+     "dur": 900
+    },
+    {
+     "name": "Position",
+     "effect": "fade",
+     "delay": 250,
+     "dur": 600
+    },
+    {
+     "name": "Price",
+     "effect": "fade",
+     "delay": 320,
+     "dur": 600
+    },
+    {
+     "name": "Stat 0",
+     "effect": "rise",
+     "delay": 400,
+     "dur": 600
+    },
+    {
+     "name": "Stat 1",
+     "effect": "rise",
+     "delay": 490,
+     "dur": 600
+    },
+    {
+     "name": "Stat 2",
+     "effect": "rise",
+     "delay": 580,
+     "dur": 600
+    },
+    {
+     "name": "Stat 3",
+     "effect": "rise",
+     "delay": 670,
+     "dur": 600
+    },
+    {
+     "name": "Module text 0",
+     "effect": "fade",
+     "delay": 900,
+     "dur": 500
+    },
+    {
+     "name": "Module text 1",
+     "effect": "fade",
+     "delay": 1020,
+     "dur": 500
+    },
+    {
+     "name": "Module text 2",
+     "effect": "fade",
+     "delay": 1140,
+     "dur": 500
+    },
+    {
+     "name": "Module text 3",
+     "effect": "fade",
+     "delay": 1260,
+     "dur": 500
+    }
+   ],
+   "transition": "morph"
+  },
+  "10": {
+   "fx": [
+    {
+     "name": "Eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "Name",
+     "effect": "wipeL",
+     "delay": 150,
+     "dur": 1200
+    },
+    {
+     "name": "Claim",
+     "effect": "rise",
+     "delay": 400,
+     "dur": 800
+    },
+    {
+     "name": "Feature 0",
+     "effect": "fade",
+     "delay": 600,
+     "dur": 500
+    },
+    {
+     "name": "Feature 1",
+     "effect": "fade",
+     "delay": 680,
+     "dur": 500
+    },
+    {
+     "name": "Feature 2",
+     "effect": "fade",
+     "delay": 760,
+     "dur": 500
+    },
+    {
+     "name": "Feature 3",
+     "effect": "fade",
+     "delay": 840,
+     "dur": 500
+    },
+    {
+     "name": "Spec 0",
+     "effect": "rise",
+     "delay": 800,
+     "dur": 700
+    },
+    {
+     "name": "Spec 1",
+     "effect": "rise",
+     "delay": 890,
+     "dur": 700
+    },
+    {
+     "name": "Spec 2",
+     "effect": "rise",
+     "delay": 980,
+     "dur": 700
+    },
+    {
+     "name": "Spec 3",
+     "effect": "rise",
+     "delay": 1070,
+     "dur": 700
+    }
+   ],
+   "transition": "wipe"
+  },
+  "11": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "Badge",
+     "effect": "fade",
+     "delay": 300,
+     "dur": 500
+    },
+    {
+     "name": "New model",
+     "effect": "wipeL",
+     "delay": 500,
+     "dur": 2000
+    },
+    {
+     "name": "Views",
+     "effect": "fade",
+     "delay": 2300,
+     "dur": 900
+    }
+   ],
+   "transition": "fadeBlack"
+  },
+  "12": {
+   "videos": [
+    {
+     "name": "Background video",
+     "dur": 6370
+    }
+   ],
+   "fx": [
+    {
+     "name": "Eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "Name",
+     "effect": "wipeL",
+     "delay": 100,
+     "dur": 1000
+    },
+    {
+     "name": "Lead",
+     "effect": "rise",
+     "delay": 300,
+     "dur": 700
+    },
+    {
+     "name": "Point 0",
+     "effect": "fade",
+     "delay": 450,
+     "dur": 600
+    },
+    {
+     "name": "Point 1",
+     "effect": "fade",
+     "delay": 560,
+     "dur": 600
+    },
+    {
+     "name": "Point 2",
+     "effect": "fade",
+     "delay": 670,
+     "dur": 600
+    },
+    {
+     "name": "FCU A",
+     "effect": "zoom",
+     "delay": 600,
+     "dur": 600
+    },
+    {
+     "name": "FCU B",
+     "effect": "zoom",
+     "delay": 700,
+     "dur": 600
+    },
+    {
+     "name": "FCU A title",
+     "effect": "fade",
+     "delay": 800,
+     "dur": 400
+    },
+    {
+     "name": "FCU B title",
+     "effect": "fade",
+     "delay": 850,
+     "dur": 400
+    },
+    {
+     "name": "A active bg",
+     "effect": "fade",
+     "delay": 900,
+     "dur": 300
+    },
+    {
+     "name": "A active",
+     "effect": "fade",
+     "delay": 900,
+     "dur": 300
+    },
+    {
+     "name": "B standby bg",
+     "effect": "fade",
+     "delay": 950,
+     "dur": 300
+    },
+    {
+     "name": "B standby",
+     "effect": "fade",
+     "delay": 950,
+     "dur": 300
+    },
+    {
+     "name": "IMU A1",
+     "effect": "zoom",
+     "delay": 1060,
+     "dur": 400
+    },
+    {
+     "name": "IMU A1 label",
+     "effect": "zoom",
+     "delay": 1060,
+     "dur": 400
+    },
+    {
+     "name": "IMU A2",
+     "effect": "zoom",
+     "delay": 1120,
+     "dur": 400
+    },
+    {
+     "name": "IMU A2 label",
+     "effect": "zoom",
+     "delay": 1120,
+     "dur": 400
+    },
+    {
+     "name": "IMU A3",
+     "effect": "zoom",
+     "delay": 1180,
+     "dur": 400
+    },
+    {
+     "name": "IMU A3 label",
+     "effect": "zoom",
+     "delay": 1180,
+     "dur": 400
+    },
+    {
+     "name": "IMU B1",
+     "effect": "zoom",
+     "delay": 1210,
+     "dur": 400
+    },
+    {
+     "name": "IMU B1 label",
+     "effect": "zoom",
+     "delay": 1210,
+     "dur": 400
+    },
+    {
+     "name": "IMU B2",
+     "effect": "zoom",
+     "delay": 1270,
+     "dur": 400
+    },
+    {
+     "name": "IMU B2 label",
+     "effect": "zoom",
+     "delay": 1270,
+     "dur": 400
+    },
+    {
+     "name": "IMU B3",
+     "effect": "zoom",
+     "delay": 1330,
+     "dur": 400
+    },
+    {
+     "name": "IMU B3 label",
+     "effect": "zoom",
+     "delay": 1330,
+     "dur": 400
+    },
+    {
+     "name": "Bus A",
+     "effect": "wipeU",
+     "delay": 1400,
+     "dur": 600
+    },
+    {
+     "name": "Bus B",
+     "effect": "wipeU",
+     "delay": 1450,
+     "dur": 600
+    },
+    {
+     "name": "Motor output",
+     "effect": "zoom",
+     "delay": 1600,
+     "dur": 500
+    },
+    {
+     "name": "Motor output label",
+     "effect": "zoom",
+     "delay": 1600,
+     "dur": 500
+    },
+    {
+     "name": "Status nominal",
+     "effect": "fade",
+     "delay": 600,
+     "dur": 400
+    },
+    {
+     "name": "Status nominal",
+     "effect": "exit",
+     "delay": 3000,
+     "dur": 300
+    },
+    {
+     "name": "IMU A2 fault",
+     "effect": "blink",
+     "delay": 3000,
+     "dur": 300
+    },
+    {
+     "name": "Status fault",
+     "effect": "fade",
+     "delay": 3050,
+     "dur": 300
+    },
+    {
+     "name": "Status fault",
+     "effect": "exit",
+     "delay": 4300,
+     "dur": 300
+    },
+    {
+     "name": "FCU A fault frame",
+     "effect": "fade",
+     "delay": 4300,
+     "dur": 300
+    },
+    {
+     "name": "A fault bg",
+     "effect": "fade",
+     "delay": 4350,
+     "dur": 300
+    },
+    {
+     "name": "A fault",
+     "effect": "fade",
+     "delay": 4350,
+     "dur": 300
+    },
+    {
+     "name": "FCU B active frame",
+     "effect": "fade",
+     "delay": 4400,
+     "dur": 300
+    },
+    {
+     "name": "B active bg",
+     "effect": "fade",
+     "delay": 4450,
+     "dur": 300
+    },
+    {
+     "name": "B active",
+     "effect": "fade",
+     "delay": 4450,
+     "dur": 300
+    },
+    {
+     "name": "Bus B live",
+     "effect": "wipeU",
+     "delay": 4500,
+     "dur": 500
+    },
+    {
+     "name": "Status switched",
+     "effect": "fade",
+     "delay": 4500,
+     "dur": 300
+    },
+    {
+     "name": "Platform",
+     "effect": "fade",
+     "delay": 1800,
+     "dur": 600
+    }
+   ],
+   "transition": "flythrough"
+  },
+  "13": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "Ring PASSIVE",
+     "effect": "zoom",
+     "delay": 600,
+     "dur": 800
+    },
+    {
+     "name": "Ring label PASSIVE",
+     "effect": "fade",
+     "delay": 700,
+     "dur": 500
+    },
+    {
+     "name": "Ring ACTIVE",
+     "effect": "zoom",
+     "delay": 400,
+     "dur": 800
+    },
+    {
+     "name": "Ring label ACTIVE",
+     "effect": "fade",
+     "delay": 500,
+     "dur": 500
+    },
+    {
+     "name": "Ring REDUNDANCY",
+     "effect": "zoom",
+     "delay": 200,
+     "dur": 800
+    },
+    {
+     "name": "Ring label REDUNDANCY",
+     "effect": "fade",
+     "delay": 300,
+     "dur": 500
+    },
+    {
+     "name": "Dream",
+     "effect": "zoom",
+     "delay": 900,
+     "dur": 800
+    },
+    {
+     "name": "系统冗余 head",
+     "effect": "rise",
+     "delay": 400,
+     "dur": 700
+    },
+    {
+     "name": "系统冗余 0",
+     "effect": "fade",
+     "delay": 520,
+     "dur": 500
+    },
+    {
+     "name": "系统冗余 1",
+     "effect": "fade",
+     "delay": 590,
+     "dur": 500
+    },
+    {
+     "name": "系统冗余 2",
+     "effect": "fade",
+     "delay": 660,
+     "dur": 500
+    },
+    {
+     "name": "系统冗余 3",
+     "effect": "fade",
+     "delay": 730,
+     "dur": 500
+    },
+    {
+     "name": "主动安全 head",
+     "effect": "rise",
+     "delay": 550,
+     "dur": 700
+    },
+    {
+     "name": "主动安全 0",
+     "effect": "fade",
+     "delay": 670,
+     "dur": 500
+    },
+    {
+     "name": "主动安全 1",
+     "effect": "fade",
+     "delay": 740,
+     "dur": 500
+    },
+    {
+     "name": "主动安全 2",
+     "effect": "fade",
+     "delay": 810,
+     "dur": 500
+    },
+    {
+     "name": "主动安全 3",
+     "effect": "fade",
+     "delay": 880,
+     "dur": 500
+    },
+    {
+     "name": "被动防护 head",
+     "effect": "rise",
+     "delay": 700,
+     "dur": 700
+    },
+    {
+     "name": "被动防护 0",
+     "effect": "fade",
+     "delay": 820,
+     "dur": 500
+    },
+    {
+     "name": "被动防护 1",
+     "effect": "fade",
+     "delay": 890,
+     "dur": 500
+    },
+    {
+     "name": "被动防护 2",
+     "effect": "fade",
+     "delay": 960,
+     "dur": 500
+    }
+   ],
+   "transition": "push"
+  },
+  "14": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "Subtitle",
+     "effect": "fade",
+     "delay": 250,
+     "dur": 700
+    },
+    {
+     "name": "Flow",
+     "effect": "wipeL",
+     "delay": 300,
+     "dur": 1600
+    },
+    {
+     "name": "Step 01",
+     "effect": "rise",
+     "delay": 350,
+     "dur": 700
+    },
+    {
+     "name": "Step 01 0",
+     "effect": "fade",
+     "delay": 470,
+     "dur": 500
+    },
+    {
+     "name": "Step 01 1",
+     "effect": "fade",
+     "delay": 530,
+     "dur": 500
+    },
+    {
+     "name": "Step 01 2",
+     "effect": "fade",
+     "delay": 590,
+     "dur": 500
+    },
+    {
+     "name": "Step 01 3",
+     "effect": "fade",
+     "delay": 650,
+     "dur": 500
+    },
+    {
+     "name": "Step 02",
+     "effect": "rise",
+     "delay": 480,
+     "dur": 700
+    },
+    {
+     "name": "Standard 0",
+     "effect": "fade",
+     "delay": 600,
+     "dur": 500
+    },
+    {
+     "name": "Standard 1",
+     "effect": "fade",
+     "delay": 660,
+     "dur": 500
+    },
+    {
+     "name": "Standard 2",
+     "effect": "fade",
+     "delay": 720,
+     "dur": 500
+    },
+    {
+     "name": "Standard 3",
+     "effect": "fade",
+     "delay": 780,
+     "dur": 500
+    },
+    {
+     "name": "Standard 4",
+     "effect": "fade",
+     "delay": 840,
+     "dur": 500
+    },
+    {
+     "name": "Step 03",
+     "effect": "rise",
+     "delay": 610,
+     "dur": 700
+    },
+    {
+     "name": "Test 0",
+     "effect": "zoom",
+     "delay": 730,
+     "dur": 400
+    },
+    {
+     "name": "Test label 0",
+     "effect": "zoom",
+     "delay": 730,
+     "dur": 400
+    },
+    {
+     "name": "Test 1",
+     "effect": "zoom",
+     "delay": 780,
+     "dur": 400
+    },
+    {
+     "name": "Test label 1",
+     "effect": "zoom",
+     "delay": 780,
+     "dur": 400
+    },
+    {
+     "name": "Test 2",
+     "effect": "zoom",
+     "delay": 830,
+     "dur": 400
+    },
+    {
+     "name": "Test label 2",
+     "effect": "zoom",
+     "delay": 830,
+     "dur": 400
+    },
+    {
+     "name": "Test 3",
+     "effect": "zoom",
+     "delay": 880,
+     "dur": 400
+    },
+    {
+     "name": "Test label 3",
+     "effect": "zoom",
+     "delay": 880,
+     "dur": 400
+    },
+    {
+     "name": "Test 4",
+     "effect": "zoom",
+     "delay": 930,
+     "dur": 400
+    },
+    {
+     "name": "Test label 4",
+     "effect": "zoom",
+     "delay": 930,
+     "dur": 400
+    },
+    {
+     "name": "Test 5",
+     "effect": "zoom",
+     "delay": 980,
+     "dur": 400
+    },
+    {
+     "name": "Test label 5",
+     "effect": "zoom",
+     "delay": 980,
+     "dur": 400
+    },
+    {
+     "name": "Test 6",
+     "effect": "zoom",
+     "delay": 1030,
+     "dur": 400
+    },
+    {
+     "name": "Test label 6",
+     "effect": "zoom",
+     "delay": 1030,
+     "dur": 400
+    },
+    {
+     "name": "Test 7",
+     "effect": "zoom",
+     "delay": 1080,
+     "dur": 400
+    },
+    {
+     "name": "Test label 7",
+     "effect": "zoom",
+     "delay": 1080,
+     "dur": 400
+    },
+    {
+     "name": "Step 04",
+     "effect": "rise",
+     "delay": 740,
+     "dur": 700
+    },
+    {
+     "name": "Step 04 0",
+     "effect": "fade",
+     "delay": 860,
+     "dur": 500
+    },
+    {
+     "name": "Step 04 1",
+     "effect": "fade",
+     "delay": 920,
+     "dur": 500
+    },
+    {
+     "name": "Step 04 2",
+     "effect": "fade",
+     "delay": 980,
+     "dur": 500
+    },
+    {
+     "name": "Step 04 3",
+     "effect": "fade",
+     "delay": 1040,
+     "dur": 500
+    }
+   ],
+   "transition": "flash"
+  },
+  "15": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "CoolFly logo",
+     "effect": "fade",
+     "delay": 200,
+     "dur": 500
+    },
+    {
+     "name": "PICC logo",
+     "effect": "fade",
+     "delay": 300,
+     "dur": 500
+    },
+    {
+     "name": "CPIC logo",
+     "effect": "fade",
+     "delay": 400,
+     "dur": 500
+    },
+    {
+     "name": "Point 共同设计",
+     "effect": "rise",
+     "delay": 350,
+     "dur": 700
+    },
+    {
+     "name": "Point 一体式方案",
+     "effect": "rise",
+     "delay": 450,
+     "dur": 700
+    },
+    {
+     "name": "Point 完成落地",
+     "effect": "rise",
+     "delay": 550,
+     "dur": 700
+    },
+    {
+     "name": "Cover 飞行器",
+     "effect": "zoom",
+     "delay": 650,
+     "dur": 400
+    },
+    {
+     "name": "Cover label 飞行器",
+     "effect": "zoom",
+     "delay": 650,
+     "dur": 400
+    },
+    {
+     "name": "Cover 机上人员",
+     "effect": "zoom",
+     "delay": 730,
+     "dur": 400
+    },
+    {
+     "name": "Cover label 机上人员",
+     "effect": "zoom",
+     "delay": 730,
+     "dur": 400
+    },
+    {
+     "name": "Cover 第三者",
+     "effect": "zoom",
+     "delay": 810,
+     "dur": 400
+    },
+    {
+     "name": "Cover label 第三者",
+     "effect": "zoom",
+     "delay": 810,
+     "dur": 400
+    },
+    {
+     "name": "Cover note",
+     "effect": "fade",
+     "delay": 900,
+     "dur": 500
+    },
+    {
+     "name": "Policy CPIC",
+     "effect": "rise",
+     "delay": 600,
+     "dur": 900
+    },
+    {
+     "name": "Policy PICC",
+     "effect": "rise",
+     "delay": 750,
+     "dur": 900
+    },
+    {
+     "name": "Policy PICC 2",
+     "effect": "rise",
+     "delay": 900,
+     "dur": 900
+    },
+    {
+     "name": "Loop",
+     "effect": "fade",
+     "delay": 1000,
+     "dur": 700
+    },
+    {
+     "name": "Loop step 0",
+     "effect": "fade",
+     "delay": 1100,
+     "dur": 400
+    },
+    {
+     "name": "Loop step 1",
+     "effect": "fade",
+     "delay": 1200,
+     "dur": 400
+    },
+    {
+     "name": "Loop step 2",
+     "effect": "fade",
+     "delay": 1300,
+     "dur": 400
+    },
+    {
+     "name": "Loop step 3",
+     "effect": "fade",
+     "delay": 1400,
+     "dur": 400
+    },
+    {
+     "name": "Loop step 4",
+     "effect": "fade",
+     "delay": 1500,
+     "dur": 400
+    },
+    {
+     "name": "Loop result",
+     "effect": "fade",
+     "delay": 1700,
+     "dur": 600
+    }
+   ],
+   "transition": "push"
+  },
+  "16": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "Panel 李伟",
+     "effect": "fade",
+     "delay": 250,
+     "dur": 600
+    },
+    {
+     "name": "Photo 李伟",
+     "effect": "rise",
+     "delay": 330,
+     "dur": 800
+    },
+    {
+     "name": "Name 李伟",
+     "effect": "rise",
+     "delay": 410,
+     "dur": 600
+    },
+    {
+     "name": "Bio 李伟",
+     "effect": "fade",
+     "delay": 490,
+     "dur": 600
+    },
+    {
+     "name": "Panel 王志胜",
+     "effect": "fade",
+     "delay": 360,
+     "dur": 600
+    },
+    {
+     "name": "Photo 王志胜",
+     "effect": "rise",
+     "delay": 440,
+     "dur": 800
+    },
+    {
+     "name": "Name 王志胜",
+     "effect": "rise",
+     "delay": 520,
+     "dur": 600
+    },
+    {
+     "name": "Bio 王志胜",
+     "effect": "fade",
+     "delay": 600,
+     "dur": 600
+    },
+    {
+     "name": "Panel 张继孝",
+     "effect": "fade",
+     "delay": 470,
+     "dur": 600
+    },
+    {
+     "name": "Photo 张继孝",
+     "effect": "rise",
+     "delay": 550,
+     "dur": 800
+    },
+    {
+     "name": "Name 张继孝",
+     "effect": "rise",
+     "delay": 630,
+     "dur": 600
+    },
+    {
+     "name": "Bio 张继孝",
+     "effect": "fade",
+     "delay": 710,
+     "dur": 600
+    },
+    {
+     "name": "Panel 欧阳权",
+     "effect": "fade",
+     "delay": 580,
+     "dur": 600
+    },
+    {
+     "name": "Photo 欧阳权",
+     "effect": "rise",
+     "delay": 660,
+     "dur": 800
+    },
+    {
+     "name": "Name 欧阳权",
+     "effect": "rise",
+     "delay": 740,
+     "dur": 600
+    },
+    {
+     "name": "Bio 欧阳权",
+     "effect": "fade",
+     "delay": 820,
+     "dur": 600
+    },
+    {
+     "name": "Panel 吴宏鑫院士",
+     "effect": "fade",
+     "delay": 690,
+     "dur": 600
+    },
+    {
+     "name": "Photo 吴宏鑫院士",
+     "effect": "rise",
+     "delay": 770,
+     "dur": 800
+    },
+    {
+     "name": "Name 吴宏鑫院士",
+     "effect": "rise",
+     "delay": 850,
+     "dur": 600
+    },
+    {
+     "name": "Bio 吴宏鑫院士",
+     "effect": "fade",
+     "delay": 930,
+     "dur": 600
+    }
+   ],
+   "transition": "wipe"
+  },
+  "17": {
+   "fx": [
+    {
+     "name": "Chapter number",
+     "effect": "wipeU",
+     "delay": 300,
+     "dur": 1300
+    },
+    {
+     "name": "Flight level",
+     "effect": "wipeL",
+     "delay": 600,
+     "dur": 1000
+    },
+    {
+     "name": "Chapter title",
+     "effect": "rise",
+     "delay": 700,
+     "dur": 900
+    },
+    {
+     "name": "Chapter EN",
+     "effect": "fade",
+     "delay": 950,
+     "dur": 700
+    },
+    {
+     "name": "Agenda",
+     "effect": "fade",
+     "delay": 1150,
+     "dur": 700
+    }
+   ],
+   "transition": "fadeBlack"
+  },
+  "18": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "KPI 0",
+     "effect": "rise",
+     "delay": 250,
+     "dur": 700
+    },
+    {
+     "name": "KPI 1",
+     "effect": "rise",
+     "delay": 370,
+     "dur": 700
+    },
+    {
+     "name": "KPI 2",
+     "effect": "rise",
+     "delay": 490,
+     "dur": 700
+    },
+    {
+     "name": "Donut title",
+     "effect": "fade",
+     "delay": 350,
+     "dur": 500
+    },
+    {
+     "name": "Donut chart",
+     "effect": "zoom",
+     "delay": 500,
+     "dur": 900
+    },
+    {
+     "name": "Donut center",
+     "effect": "fade",
+     "delay": 900,
+     "dur": 600
+    },
+    {
+     "name": "Legend Dream Pro",
+     "effect": "fade",
+     "delay": 1000,
+     "dur": 400
+    },
+    {
+     "name": "Legend Dream ST",
+     "effect": "fade",
+     "delay": 1100,
+     "dur": 400
+    },
+    {
+     "name": "Legend Urban",
+     "effect": "fade",
+     "delay": 1200,
+     "dur": 400
+    },
+    {
+     "name": "Plan title",
+     "effect": "fade",
+     "delay": 450,
+     "dur": 500
+    },
+    {
+     "name": "Plan chart",
+     "effect": "wipeL",
+     "delay": 650,
+     "dur": 1200
+    },
+    {
+     "name": "Plan note",
+     "effect": "fade",
+     "delay": 1400,
+     "dur": 600
+    },
+    {
+     "name": "Foot rule",
+     "effect": "wipeL",
+     "delay": 900,
+     "dur": 600
+    },
+    {
+     "name": "Foot text",
+     "effect": "fade",
+     "delay": 1000,
+     "dur": 700
+    }
+   ],
+   "transition": "push"
+  },
+  "19": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "Photo 个人娱乐",
+     "effect": "wipeU",
+     "delay": 250,
+     "dur": 900
+    },
+    {
+     "name": "Bar 个人娱乐",
+     "effect": "wipeL",
+     "delay": 550,
+     "dur": 600
+    },
+    {
+     "name": "Text 个人娱乐",
+     "effect": "rise",
+     "delay": 500,
+     "dur": 700
+    },
+    {
+     "name": "Photo 农场与牧场",
+     "effect": "wipeU",
+     "delay": 370,
+     "dur": 900
+    },
+    {
+     "name": "Bar 农场与牧场",
+     "effect": "wipeL",
+     "delay": 670,
+     "dur": 600
+    },
+    {
+     "name": "Text 农场与牧场",
+     "effect": "rise",
+     "delay": 620,
+     "dur": 700
+    },
+    {
+     "name": "Photo 房车与露营",
+     "effect": "wipeU",
+     "delay": 490,
+     "dur": 900
+    },
+    {
+     "name": "Bar 房车与露营",
+     "effect": "wipeL",
+     "delay": 790,
+     "dur": 600
+    },
+    {
+     "name": "Text 房车与露营",
+     "effect": "rise",
+     "delay": 740,
+     "dur": 700
+    },
+    {
+     "name": "Photo 游艇与海岛",
+     "effect": "wipeU",
+     "delay": 610,
+     "dur": 900
+    },
+    {
+     "name": "Bar 游艇与海岛",
+     "effect": "wipeL",
+     "delay": 910,
+     "dur": 600
+    },
+    {
+     "name": "Text 游艇与海岛",
+     "effect": "rise",
+     "delay": 860,
+     "dur": 700
+    }
+   ],
+   "transition": "circle"
+  },
+  "20": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "Category 0",
+     "effect": "fade",
+     "delay": 250,
+     "dur": 500
+    },
+    {
+     "name": "Case 2026 央视春晚",
+     "effect": "zoom",
+     "delay": 350,
+     "dur": 600
+    },
+    {
+     "name": "Case text 2026 央视春晚",
+     "effect": "fade",
+     "delay": 430,
+     "dur": 500
+    },
+    {
+     "name": "Case 鸿蒙星光盛典",
+     "effect": "zoom",
+     "delay": 470,
+     "dur": 600
+    },
+    {
+     "name": "Case text 鸿蒙星光盛典",
+     "effect": "fade",
+     "delay": 550,
+     "dur": 500
+    },
+    {
+     "name": "Category 1",
+     "effect": "fade",
+     "delay": 400,
+     "dur": 500
+    },
+    {
+     "name": "Case 长隆 × 智元",
+     "effect": "zoom",
+     "delay": 500,
+     "dur": 600
+    },
+    {
+     "name": "Case text 长隆 × 智元",
+     "effect": "fade",
+     "delay": 580,
+     "dur": 500
+    },
+    {
+     "name": "Case 东莞 × 众擎 T800",
+     "effect": "zoom",
+     "delay": 620,
+     "dur": 600
+    },
+    {
+     "name": "Case text 东莞 × 众擎 T800",
+     "effect": "fade",
+     "delay": 700,
+     "dur": 500
+    },
+    {
+     "name": "Category 2",
+     "effect": "fade",
+     "delay": 550,
+     "dur": 500
+    },
+    {
+     "name": "Case 金华世贸广场",
+     "effect": "zoom",
+     "delay": 650,
+     "dur": 600
+    },
+    {
+     "name": "Case text 金华世贸广场",
+     "effect": "fade",
+     "delay": 730,
+     "dur": 500
+    },
+    {
+     "name": "Case 杭钢公园",
+     "effect": "zoom",
+     "delay": 770,
+     "dur": 600
+    },
+    {
+     "name": "Case text 杭钢公园",
+     "effect": "fade",
+     "delay": 850,
+     "dur": 500
+    },
+    {
+     "name": "Mode 0",
+     "effect": "fade",
+     "delay": 900,
+     "dur": 400
+    },
+    {
+     "name": "Mode 1",
+     "effect": "fade",
+     "delay": 980,
+     "dur": 400
+    },
+    {
+     "name": "Mode 2",
+     "effect": "fade",
+     "delay": 1060,
+     "dur": 400
+    },
+    {
+     "name": "Mode 3",
+     "effect": "fade",
+     "delay": 1140,
+     "dur": 400
+    },
+    {
+     "name": "Clients",
+     "effect": "fade",
+     "delay": 1300,
+     "dur": 600
+    }
+   ],
+   "transition": "wipe"
+  },
+  "21": {
+   "videos": [
+    {
+     "name": "Background video",
+     "dur": 4200
+    }
+   ],
+   "fx": [
+    {
+     "name": "Chapter number",
+     "effect": "wipeU",
+     "delay": 300,
+     "dur": 1300
+    },
+    {
+     "name": "Flight level",
+     "effect": "wipeL",
+     "delay": 600,
+     "dur": 1000
+    },
+    {
+     "name": "Chapter title",
+     "effect": "rise",
+     "delay": 700,
+     "dur": 900
+    },
+    {
+     "name": "Chapter EN",
+     "effect": "fade",
+     "delay": 950,
+     "dur": 700
+    },
+    {
+     "name": "Agenda",
+     "effect": "fade",
+     "delay": 1150,
+     "dur": 700
+    }
+   ],
+   "transition": "fadeBlack"
+  },
+  "22": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "Map",
+     "effect": "fade",
+     "delay": 200,
+     "dur": 900
+    },
+    {
+     "name": "Arc 美国",
+     "effect": "wipeR",
+     "delay": 700,
+     "dur": 1100
+    },
+    {
+     "name": "Pin 美国",
+     "effect": "zoom",
+     "delay": 1600,
+     "dur": 400
+    },
+    {
+     "name": "Pin label 美国",
+     "effect": "fade",
+     "delay": 1650,
+     "dur": 400
+    },
+    {
+     "name": "Arc 加拿大",
+     "effect": "wipeR",
+     "delay": 860,
+     "dur": 1100
+    },
+    {
+     "name": "Pin 加拿大",
+     "effect": "zoom",
+     "delay": 1720,
+     "dur": 400
+    },
+    {
+     "name": "Pin label 加拿大",
+     "effect": "fade",
+     "delay": 1770,
+     "dur": 400
+    },
+    {
+     "name": "Arc 法国",
+     "effect": "wipeR",
+     "delay": 1020,
+     "dur": 1100
+    },
+    {
+     "name": "Pin 法国",
+     "effect": "zoom",
+     "delay": 1840,
+     "dur": 400
+    },
+    {
+     "name": "Pin label 法国",
+     "effect": "fade",
+     "delay": 1890,
+     "dur": 400
+    },
+    {
+     "name": "Arc 中东",
+     "effect": "wipeR",
+     "delay": 1180,
+     "dur": 1100
+    },
+    {
+     "name": "Pin 中东",
+     "effect": "zoom",
+     "delay": 1960,
+     "dur": 400
+    },
+    {
+     "name": "Pin label 中东",
+     "effect": "fade",
+     "delay": 2010,
+     "dur": 400
+    },
+    {
+     "name": "Arc 柬埔寨",
+     "effect": "wipeR",
+     "delay": 1340,
+     "dur": 1100
+    },
+    {
+     "name": "Pin 柬埔寨",
+     "effect": "zoom",
+     "delay": 2080,
+     "dur": 400
+    },
+    {
+     "name": "Pin label 柬埔寨",
+     "effect": "fade",
+     "delay": 2130,
+     "dur": 400
+    },
+    {
+     "name": "Arc 巴西",
+     "effect": "wipeR",
+     "delay": 1500,
+     "dur": 1100
+    },
+    {
+     "name": "Pin 巴西",
+     "effect": "zoom",
+     "delay": 2200,
+     "dur": 400
+    },
+    {
+     "name": "Pin label 巴西",
+     "effect": "fade",
+     "delay": 2250,
+     "dur": 400
+    },
+    {
+     "name": "HQ",
+     "effect": "zoom",
+     "delay": 500,
+     "dur": 500
+    },
+    {
+     "name": "HQ label",
+     "effect": "fade",
+     "delay": 600,
+     "dur": 500
+    },
+    {
+     "name": "Side 0",
+     "effect": "rise",
+     "delay": 400,
+     "dur": 700
+    },
+    {
+     "name": "Side 1",
+     "effect": "rise",
+     "delay": 520,
+     "dur": 700
+    },
+    {
+     "name": "Side 2",
+     "effect": "rise",
+     "delay": 640,
+     "dur": 700
+    },
+    {
+     "name": "Foot rule",
+     "effect": "wipeL",
+     "delay": 900,
+     "dur": 600
+    },
+    {
+     "name": "Foot text",
+     "effect": "fade",
+     "delay": 1000,
+     "dur": 700
+    }
+   ],
+   "transition": "push"
+  },
+  "23": {
+   "videos": [
+    {
+     "name": "Background video",
+     "dur": 4200
+    }
+   ],
+   "fx": [
+    {
+     "name": "Chapter number",
+     "effect": "wipeU",
+     "delay": 300,
+     "dur": 1300
+    },
+    {
+     "name": "Flight level",
+     "effect": "wipeL",
+     "delay": 600,
+     "dur": 1000
+    },
+    {
+     "name": "Chapter title",
+     "effect": "rise",
+     "delay": 700,
+     "dur": 900
+    },
+    {
+     "name": "Chapter EN",
+     "effect": "fade",
+     "delay": 950,
+     "dur": 700
+    },
+    {
+     "name": "Agenda",
+     "effect": "fade",
+     "delay": 1150,
+     "dur": 700
+    }
+   ],
+   "transition": "fadeBlack"
+  },
+  "24": {
+   "fx": [
+    {
+     "name": "@eyebrow",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 500
+    },
+    {
+     "name": "@title",
+     "effect": "rise",
+     "delay": 120,
+     "dur": 800
+    },
+    {
+     "name": "Round",
+     "effect": "fade",
+     "delay": 200,
+     "dur": 500
+    },
+    {
+     "name": "Ask",
+     "effect": "rise",
+     "delay": 300,
+     "dur": 1000
+    },
+    {
+     "name": "USD",
+     "effect": "fade",
+     "delay": 600,
+     "dur": 600
+    },
+    {
+     "name": "Use bar 产线落地",
+     "effect": "wipeL",
+     "delay": 900,
+     "dur": 800
+    },
+    {
+     "name": "Use 产线落地",
+     "effect": "rise",
+     "delay": 1000,
+     "dur": 600
+    },
+    {
+     "name": "Use bar 研发投入",
+     "effect": "wipeL",
+     "delay": 1080,
+     "dur": 800
+    },
+    {
+     "name": "Use 研发投入",
+     "effect": "rise",
+     "delay": 1180,
+     "dur": 600
+    },
+    {
+     "name": "Use bar 渠道与市场",
+     "effect": "wipeL",
+     "delay": 1260,
+     "dur": 800
+    },
+    {
+     "name": "Use 渠道与市场",
+     "effect": "rise",
+     "delay": 1360,
+     "dur": 600
+    },
+    {
+     "name": "Climb",
+     "effect": "wipeL",
+     "delay": 700,
+     "dur": 2200
+    },
+    {
+     "name": "Step dot 0",
+     "effect": "zoom",
+     "delay": 900,
+     "dur": 300
+    },
+    {
+     "name": "Step dot 1",
+     "effect": "zoom",
+     "delay": 1400,
+     "dur": 300
+    },
+    {
+     "name": "Step dot 2",
+     "effect": "zoom",
+     "delay": 1900,
+     "dur": 300
+    },
+    {
+     "name": "Stage 0",
+     "effect": "rise",
+     "delay": 1000,
+     "dur": 600
+    },
+    {
+     "name": "Stage 1",
+     "effect": "rise",
+     "delay": 1500,
+     "dur": 600
+    },
+    {
+     "name": "Stage 2",
+     "effect": "rise",
+     "delay": 2000,
+     "dur": 600
+    },
+    {
+     "name": "Foot rule",
+     "effect": "wipeL",
+     "delay": 900,
+     "dur": 600
+    },
+    {
+     "name": "Foot text",
+     "effect": "fade",
+     "delay": 1000,
+     "dur": 700
+    }
+   ],
+   "transition": "flythrough"
+  },
+  "25": {
+   "fx": [
+    {
+     "name": "Stars",
+     "effect": "fade",
+     "delay": 0,
+     "dur": 1500
+    },
+    {
+     "name": "Dream",
+     "effect": "zoom",
+     "delay": 300,
+     "dur": 1300
+    },
+    {
+     "name": "Logo",
+     "effect": "wipeL",
+     "delay": 900,
+     "dur": 1200
+    },
+    {
+     "name": "Slogan",
+     "effect": "rise",
+     "delay": 1300,
+     "dur": 900
+    },
+    {
+     "name": "Slogan EN",
+     "effect": "fade",
+     "delay": 1500,
+     "dur": 800
+    }
+   ],
+   "transition": "fadeBlack"
+  }
+ }
+}

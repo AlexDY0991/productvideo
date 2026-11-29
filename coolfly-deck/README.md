@@ -7,7 +7,7 @@
 | 版本 | 文件 | 用途 |
 |---|---|---|
 | HTML 放映版 | `index.html` | 效果完整：电影化转场、视频背景、可拖动的实时 3D Dream Pro、NA80 故障切换演示、动态图表。双击即可离线打开（Chrome / Edge 最佳）。 |
-| PPTX 编辑版 | `pptx/CoolFly-PreA.pptx` | 日常使用和修改：原生文字、形状与图表，视频背景，平滑与淡入转场。 |
+| PPTX 编辑版 | `pptx/CoolFly-PreA.pptx` | 日常使用和修改：同一套 25 页，文字、形状、表格和图表都是原生可编辑的（订单构成和产品结构规划是 PowerPoint 图表，改数据即可）。 |
 
 ## 放映操作（HTML）
 
@@ -21,6 +21,21 @@
 
 鼠标滚轮、触屏左右滑动也能翻页；右侧刻度条可以直接点到某一页。第 9 页的 3D 模型可以拖动旋转，下方按钮切换视角。第 12 页的“模拟 IMU 故障”演示双余度切换（进入页面 3 秒后会自动演示一次）。链接带 `#slide-9` 可以直接打开第 9 页。
 
+## PPTX 版说明
+
+- **转场**：产品矩阵 → Dream Pro 用“平滑”（Morph），NA80 与融资页用“飞越”，产品页与 GJB 页用“闪光”，章节页淡出到黑；其余为推入、擦除、圆形。平滑、飞越、闪光需要 PowerPoint 2016 / Microsoft 365，旧版本会自动退回淡入。
+- **动画**：每页元素进入时自动依次出现，不需要点击；第 12 页 NA80 会自动演示“IMU-A2 异常 → FCU-A 下线 → FCU-B 接管”。想改成点击触发，在“动画窗格”里把开始方式改为“单击时”。
+- **视频**：封面、五个章节页、NA80 页的背景视频，以及第 9 页的 Dream Pro 360° 旋转（由 3D 模型渲染），都会静音自动循环播放。
+- **字体**：中文微软雅黑，英文大字 Arial Black，Windows 和 Mac 的 Office 都自带。
+- 讲者备注里写了每页的讲述要点。
+
+重新生成：
+```
+NODE_PATH=<装有 pptxgenjs 的 node_modules> node pptx/build_pptx.js
+python3 pptx/add_motion.py pptx/CoolFly-PreA.raw.pptx pptx/motion.json pptx/CoolFly-PreA.pptx
+```
+`build_pptx.js` 输出未加动效的 raw 文件和 `motion.json`；`add_motion.py` 写入转场、自动动画和视频循环。3D 旋转视频用 `node tools/render_turntable.js <帧目录>` 渲染后用 ffmpeg 合成。
+
 ## 结构
 
 ```
@@ -32,7 +47,8 @@ js/dream3d.bundle.js  打包后的 3D（tools/build_3d.mjs 生成）
 js/draco-decoder.js   Draco 解码器（同上）
 assets/model/         dream-lite.glb 与其内嵌版 dream-lite.glb.js
 assets/img|video/     压缩后的图片与 3–6 秒视频循环
-tools/                build_fonts.py、build_3d.mjs、build_artifact.py、shoot.js（截图检查）、transitions.js
+tools/                build_fonts.py、build_3d.mjs、build_artifact.py、shoot.js（截图检查）、transitions.js、render_turntable.js
+pptx/                 build_pptx.js、add_motion.py、media/（PPTX 专用的 JPG/PNG、遮罩、3D 旋转视频）
 ```
 
 改了文案后：`python3 tools/build_fonts.py && python3 tools/build_artifact.py`（新增的字才会进字体子集）。

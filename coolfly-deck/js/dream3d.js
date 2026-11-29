@@ -242,5 +242,10 @@ export async function createDream(canvas, { onProgress, onFrame } = {}) {
   function setPadGlow(v) { padMat.uniforms.uGlow.value = v; }
   function jump(name) { const v = views[name]; Object.assign(st, { az: v.az, el: v.el, dist: v.dist }); target.y = v.ty; goal.set = false; }
 
-  return { start, stop, setView, jump, renderOnce, setPadGlow, box, views };
+  // used by tools/render_turntable.js to film a 360° turn for the PowerPoint version
+  function setOrbit({ az = st.az, el = st.el, dist = st.dist, ty = target.y, time = t } = {}) {
+    Object.assign(st, { az, el, dist }); target.y = ty; t = time; padMat.uniforms.uTime.value = time; goal.set = false;
+  }
+
+  return { start, stop, setView, jump, renderOnce, setOrbit, setPadGlow, box, views };
 }
