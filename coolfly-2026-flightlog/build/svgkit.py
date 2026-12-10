@@ -132,7 +132,7 @@ def path_points_even(points: list[tuple[float, float]], back_and_forth: bool = T
 
 @dataclass
 class ClickAnim:
-    kind: str                      # "opacity" | "translate"
+    kind: str                      # "opacity" | "translate" | "scale"
     start: float                   # seconds after click
     dur: float
     frm: tuple[float, ...]         # opacity: (0,), translate: (dx, dy)
@@ -149,7 +149,7 @@ class ClickAnim:
             )
         vals = f"{fmt(self.frm[0])} {fmt(self.frm[1])};{fmt(self.to[0])} {fmt(self.to[1])}"
         return (
-            f'<animateTransform attributeName="transform" type="translate" values="{vals}"{spline} '
+            f'<animateTransform attributeName="transform" type="{self.kind}" values="{vals}"{spline} '
             f'begin="{begin}" dur="{fmt(self.dur)}s" fill="freeze" restart="never"/>'
         )
 
@@ -162,11 +162,24 @@ def slide_in(dx: float, dy: float, start: float, dur: float, spline: str | None 
     return ClickAnim("translate", start, dur, (dx, dy), (0, 0), spline)
 
 
+def scale_in(s0: float, start: float, dur: float, spline: str | None = EASE_OUT, sy: float | None = None) -> ClickAnim:
+    return ClickAnim("scale", start, dur, (s0, s0 if sy is None else sy), (1, 1), spline)
+
+
+def pop_at(cx: float, cy: float, s0: float, start: float, dur: float, spline: str | None = EASE_OUT):
+    """Scale s0 -> 1 around (cx, cy): returns (outer translate anim, inner scale anim) for two nested layers.
+    The outer translate compensates the scale origin; same timing and spline keep the centre fixed."""
+    return (ClickAnim("translate", start, dur, (cx * (1 - s0), cy * (1 - s0)), (0, 0), spline),
+            ClickAnim("scale", start, dur, (s0, s0), (1, 1), spline))
+
+
 @dataclass
 class Layer:
     name: str
     content: list[str] = field(default_factory=list)
     anims: list[ClickAnim] = field(default_factory=list)
+    rides: bool = False        # moves with its outer layer on purpose (skip R6)
+    transient: bool = False    # may end in a non-neutral state (only innermost layers)
 
     @property
     def hidden_until_click(self) -> bool:
@@ -179,7 +192,7 @@ class Layer:
 
     @property
     def moving_until(self) -> float:
-        tr = [a.start + a.dur for a in self.anims if a.kind == "translate"]
+        tr = [a.start + a.dur for a in self.anims if a.kind in ("translate", "scale")]
         return max(tr) if tr else 0.0
 
 
@@ -195,19 +208,30 @@ def click_rect(x: float, y: float, w: float, h: float) -> str:
 def check_chain(layers: list[Layer]) -> list[str]:
     """R2 / R3 / R6 checks. Returns a list of problems (empty = ok)."""
     problems = []
-    for a in (a for l in layers for a in l.anims):
-        if a.kind == "opacity" and a.to[0] != 1:
-            problems.append(f"R3: opacity must end at 1 ({a})")
-        if a.kind == "translate" and tuple(a.to) != (0, 0):
-            problems.append(f"R3: translate must end at 0 0 ({a})")
+    for i, l in enumerate(layers):
+        if l.transient:
+            if not all(x.transient for x in layers[i:]):
+                problems.append(f"R3: transient layer '{l.name}' has non-transient layers inside")
+            continue
+        for a in l.anims:
+            if a.kind == "opacity" and a.to[0] != 1:
+                problems.append(f"R3: opacity must end at 1 ({a})")
+            if a.kind == "translate" and tuple(a.to) != (0, 0):
+                problems.append(f"R3: translate must end at 0 0 ({a})")
+            if a.kind == "scale" and tuple(a.to) != (1, 1):
+                problems.append(f"R3: scale must end at 1 1 ({a})")
     for i, outer in enumerate(layers):
         for inner in layers[i + 1:]:
+            if inner.rides or inner.transient:
+                continue
             if outer.moving_until > 0 and inner.visible_from < outer.moving_until - 1e-6:
                 problems.append(
                     f"R6: '{inner.name}' becomes visible at {inner.visible_from}s while outer "
                     f"'{outer.name}' still moves until {outer.moving_until}s"
                 )
-    starts = [l.visible_from for l in layers]
+    # a layer without its own opacity animation is visible whenever its outer layers are
+    starts = [l.visible_from for l in layers
+              if not l.transient and any(a.kind == "opacity" for a in l.anims)]
     if starts != sorted(starts):
         problems.append(f"R2: layers not ordered by appearance time {starts}")
     return problems

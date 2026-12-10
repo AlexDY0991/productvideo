@@ -89,3 +89,64 @@ def composite_aircraft(scene: Image.Image, sprite: Image.Image, cx: int, cy: int
     sh = contact_shadow(base.size, int(width * 0.7), int(width * 0.16))
     base.alpha_composite(sh, (cx - sh.width // 2, cy + hover - sh.height // 2))
     return base.convert("RGB"), sp
+
+
+def cutout_scene(im: Image.Image, size: int = 1080) -> tuple[Image.Image, Image.Image]:
+    """Diorama as an RGBA object + its cast shadow as an 'L' alpha map (darkness on paper).
+
+    1. GrabCut seeded from the colour distance to the paper;
+    2. peel the cast shadow: smooth (untextured) pixels darker than the paper that connect
+       to the outside - the base itself is textured (rock, strata, sand, snow);
+    3. the base is convex, so notches in its lower half are filled (clear resin edges).
+    """
+    import cv2
+    from scipy import ndimage as ndi
+
+    flat = np.asarray(flatten_bg(im, size)).astype(np.float32)
+    sm = ndi.gaussian_filter(flat, (1.5, 1.5, 0))
+    dev = np.abs(sm - PAPER).max(axis=2)
+    lum = flat.mean(axis=2)
+    chroma = (sm.max(axis=2) - sm.min(axis=2)) - (PAPER.max() - PAPER.min())
+    hp = lum - ndi.gaussian_filter(lum, 2.5)
+    tex = np.sqrt(ndi.gaussian_filter(hp ** 2, 5))
+    mask = np.full(dev.shape, cv2.GC_BGD, np.uint8)
+    mask[dev > 4] = cv2.GC_PR_BGD
+    mask[(dev > 22) & (tex > 2.2)] = cv2.GC_PR_FGD
+    sure = ((dev > 70) | (np.abs(chroma) > 28)) & (tex > 2.6)
+    sure = ndi.binary_erosion(sure, iterations=2)
+    mask[sure] = cv2.GC_FGD
+    bgd, fgd = np.zeros((1, 65), np.float64), np.zeros((1, 65), np.float64)
+    img = np.clip(flat, 0, 255).astype(np.uint8)[..., ::-1].copy()
+    cv2.grabCut(img, mask, None, bgd, fgd, 5, cv2.GC_INIT_WITH_MASK)
+    obj = (mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD)
+    obj = ndi.binary_fill_holes(obj)
+
+    def largest(m):
+        lab, n = ndi.label(m)
+        if not n:
+            return m
+        sizes = ndi.sum(m, lab, range(1, n + 1))
+        return np.isin(lab, 1 + np.flatnonzero(sizes >= sizes.max() * 0.02))
+
+    smooth_dark = (tex < 2.2) & (lum < PAPER.mean() - 4) & ~sure
+    lab, n = ndi.label(smooth_dark | ~obj)
+    border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    outside = np.isin(lab, border[border > 0])
+    obj &= ~(outside & smooth_dark)
+    obj = largest(ndi.binary_opening(obj, iterations=2))
+    ys, xs = np.nonzero(obj)
+    if len(ys):
+        hull = cv2.convexHull(np.stack([xs, ys], 1).astype(np.int32))
+        hm = np.zeros(obj.shape, np.uint8)
+        cv2.fillConvexPoly(hm, hull, 1)
+        lower = np.zeros_like(obj)
+        lower[int(np.median(ys)):] = True
+        obj |= hm.astype(bool) & lower & ~(outside & smooth_dark)
+    obj = ndi.binary_fill_holes(obj)
+    alpha = ndi.gaussian_filter(obj.astype(np.float32), 0.7)
+    rgba = np.dstack([flat, alpha[..., None] * 255]).clip(0, 255).astype(np.uint8)
+    k = (flat / PAPER).mean(axis=2)
+    dark = np.clip(1 - k, 0, 1) * (1 - alpha)
+    dark = ndi.gaussian_filter(dark, 1.2)
+    shadow = Image.fromarray((np.clip(dark, 0, 1) * 255).astype(np.uint8), "L")
+    return Image.fromarray(rgba, "RGBA"), shadow
