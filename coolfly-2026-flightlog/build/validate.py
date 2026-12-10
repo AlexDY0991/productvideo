@@ -50,7 +50,7 @@ def validate_html(html: str, image_dir: Path | None = None) -> tuple[list[str], 
     # copy red lines (text outside tags only)
     text = re.sub(r"<[^>]+>", "", html)
     for m in re.finditer(r"NA80", text):
-        if not text[max(0, m.start() - 9):m.start()].endswith("军工级双余度飞控"):
+        if not re.sub(r"\s+", "", text[max(0, m.start() - 12):m.start()]).endswith("军工级双余度飞控"):
             problems.append(f"red line: bare 'NA80' near: {text[max(0, m.start() - 15):m.end() + 5]}")
     warnings = []
     for w in REDLINE_WORDS:

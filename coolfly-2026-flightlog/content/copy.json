@@ -1,0 +1,101 @@
+{
+  "_readme": "全部文案都在这里，Alex / Lila 可以直接改。主标题 ≤ 10 个字，正文 ≤ 60 个字。改完告诉 Claude 重新生成文字图层。红线见 GUIDE.md 第 4 节。",
+  "article": {
+    "title": "CoolFly 2026 飞行日志",
+    "intro": "这一年，CoolFly 从杭州起飞，又回到拉斯维加斯。点击画面，翻开我们的 2026 飞行日志。",
+    "comment_prompt": "你最想在哪里看到 CoolFly 飞起来？在评论区告诉我们。"
+  },
+  "S00": {
+    "kicker": "FLIGHT LOG 2026",
+    "name": "CoolFly 飞行日志",
+    "tap": "点击起飞",
+    "title_after_click": "2026，从能飞，到在飞",
+    "scroll_hint": "向下滑动，开始航程"
+  },
+  "S01": {
+    "lines": [
+      "2025 年，CoolFly 第一次公开飞起来。",
+      "2026 年，我们想回答下一个问题：它能不能飞进真实的世界。",
+      "这一年，我们记下了 9 个航段。"
+    ]
+  },
+  "legs": [
+    {
+      "id": "L01", "date": "2026.01",
+      "stamp": {"code": "LAS", "date": "2026.01", "place": "拉斯维加斯"},
+      "title": "站上 CES",
+      "body": "1 月，CoolFly 第一次登上拉斯维加斯 CES，Dream 系列在全球科技舞台亮相。",
+      "aircraft": ["Dream ST"], "aircraft_state": "展台静态"
+    },
+    {
+      "id": "L02", "date": "2026.02",
+      "stamp": {"code": "春晚", "date": "2026.02", "place": "零下 30℃"},
+      "title": "零下 30℃，飞上春晚",
+      "body": "央视春晚，CoolFly 在零下 30℃ 完成飞行。之后我们做了新的超低温电池热管理方案，现已用在全系机型上。",
+      "aircraft": ["Urban"], "aircraft_state": "雪地上方低空悬停"
+    },
+    {
+      "id": "L03", "date": "2026.07",
+      "stamp": {"code": "OSH", "date": "2026.07", "place": "奥什科什"},
+      "title": "Dream ST 到了美国",
+      "body": "Dream ST 在美国 EAA 飞来者大会亮相。它按 FAA Part 103 超轻型标准设计，在美国驾驶不需要飞行员执照。",
+      "aircraft": ["Dream ST"], "aircraft_state": "展台静态"
+    },
+    {
+      "id": "L04", "date": "2026.08.13",
+      "stamp": {"code": "HGH", "date": "2026.08.13", "place": "杭州"},
+      "title": "生而向上",
+      "body": "8 月 13 日，杭州全球发布会。Urban、Dream 系列和军工级双余度飞控 NA80 同时发布，现场做了飞行演示。",
+      "aircraft": ["Urban", "Dream ST", "Dream Pro"], "aircraft_state": "草坪试飞区低空悬停"
+    },
+    {
+      "id": "L05", "date": "2026.09",
+      "stamp": {"code": "BER · PAR", "date": "2026.09", "place": "柏林 · 法国"},
+      "title": "Now in France",
+      "body": "9 月，Dream ST 在柏林 IFA 展出。在法国，经销商完成了试飞，CoolFly 正式进入法国市场。",
+      "aircraft": ["Dream ST"], "aircraft_state": "柏林展台静态；法国草地上方低空"
+    },
+    {
+      "id": "L06", "date": "2026.09–10",
+      "stamp": {"code": "ZUH", "date": "2026.09–10", "place": "珠海 · 东莞"},
+      "title": "让机器人飞起来",
+      "body": "和智元、众擎合作，人形机器人站上 Urban 飞上天。从珠海长隆到东莞 R&A PARK，具身智能遇上低空飞行。",
+      "aircraft": ["Urban"], "aircraft_state": "广场空地上方低空，机器人站在 Urban 上（通用造型，无品牌）"
+    },
+    {
+      "id": "L07", "date": "2026 Q3",
+      "stamp": {"code": "CANADA", "date": "2026 Q3", "place": "加拿大"},
+      "title": "开始交付",
+      "body": "第三季度，CoolFly 首批交付北美。在加拿大，Dream Pro 和 Dream ST 完成了经销商试飞。",
+      "aircraft": ["Dream Pro", "Dream ST"], "aircraft_state": "湖面上方低空"
+    },
+    {
+      "id": "L08", "date": "2026.10",
+      "stamp": {"code": "MLE", "date": "2026.10", "place": "马累"},
+      "title": "跨岛飞行",
+      "body": "受邀参加马尔代夫博览会，Dream ST 从一座岛飞到另一座岛，完成马尔代夫首次个人飞行器跨岛载人飞行。",
+      "aircraft": ["Dream ST"], "aircraft_state": "两岛之间海面上方低空"
+    },
+    {
+      "id": "L09", "date": "2026.11–12",
+      "stamp": {"code": "SHA · HGH", "date": "2026.11–12", "place": "上海 · 杭州"},
+      "title": "世界来到杭州",
+      "body": "进博会展出；美国经销商 JT Rotorcraft 来杭州完成培训；德国企业家代表团到访 CoolFly 总部。",
+      "aircraft": ["Dream ST"], "aircraft_state": "进博会展台静态"
+    }
+  ],
+  "S10": {
+    "status": "on_hold",
+    "_note": "年度数据屏暂停：融资期间部分数据不便对外，可能整屏不要。构建时默认跳过。"
+  },
+  "S11": {
+    "lines": [
+      "2026 年的最后一页，写下下一个目的地。",
+      "下一站：拉斯维加斯 · CES 2027",
+      "1 月 6–9 日 · LVCC 北馆 #15927",
+      "生而向上 BORN TO RISE"
+    ],
+    "stamp": {"code": "LAS", "date": "2027.01", "place": "下一站"},
+    "egg_tap": "点击展开 · 2026 飞行日志总表"
+  }
+}
