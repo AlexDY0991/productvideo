@@ -1,2 +1,17 @@
 __pycache__/
 .dreamina-download-*
+# regenerable intermediates (build/compose.py, build/render_long.py)
+assets/work/
+# round-1 versions not picked (still on the Jimeng canvas, see notes/jimeng_round1_resources.json)
+assets/raw/round1/S00_v1.png
+assets/raw/round1/L01_v1.png
+assets/raw/round1/L02_v2.png
+assets/raw/round1/L03_v2.png
+assets/raw/round1/L04_v2.png
+assets/raw/round1/L05_v1.png
+assets/raw/round1/L06_v2.png
+assets/raw/round1/L07_v2.png
+assets/raw/round1/L09_v2.png
+assets/raw/round1/S11_v1.png
+assets/raw/round1/P_*_v2.png
+dist/flightlog.preview.standalone.html

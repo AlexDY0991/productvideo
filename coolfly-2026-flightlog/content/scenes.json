@@ -1,0 +1,260 @@
+{
+  "_doc": "Scene picks and aircraft placement. Coordinates are in the 1080x1080 scene. g = ground point under the aircraft, w = sprite width, alt = height above ground in px (0 = parked). stand = draw an exhibition stand under a parked aircraft. Edit here, then run build/compose.py. photo = left|right overrides the alternating side of the photo (the stamp takes the other side).",
+  "sprites": {
+    "dreamst_empty": {
+      "src": "assets/raw/aircraft_b/B_air2.png",
+      "grade": "light",
+      "foot": [
+        0.5,
+        0.8
+      ]
+    },
+    "dreamst_pilot": {
+      "src": "assets/raw/round1/P_dreamst_pilot_v1.png",
+      "grade": "light",
+      "foot": [
+        0.5,
+        0.8
+      ]
+    },
+    "dreampro_empty": {
+      "src": "assets/raw/aircraft_b/B_pro1.png",
+      "grade": "light",
+      "foot": [
+        0.5,
+        0.8
+      ]
+    },
+    "dreampro_pilot": {
+      "src": "assets/raw/round1/P_dreampro_pilot_v1.png",
+      "grade": "light",
+      "foot": [
+        0.5,
+        0.8
+      ]
+    },
+    "urban_empty": {
+      "src": "assets/sprites/src_urban_34.png",
+      "grade": "render",
+      "foot": [
+        0.5,
+        0.92
+      ]
+    },
+    "urban_pilot": {
+      "src": "assets/raw/round1/P_urban_pilot_v1.png",
+      "grade": "light",
+      "foot": [
+        0.5,
+        0.92
+      ]
+    },
+    "urban_robot": {
+      "src": "assets/raw/round1/P_urban_robot_v1.png",
+      "grade": "light",
+      "foot": [
+        0.5,
+        0.92
+      ]
+    }
+  },
+  "scenes": {
+    "S00": {
+      "src": "assets/raw/round1/S00_v2.png",
+      "aircraft": [
+        {
+          "sprite": "dreamst_pilot",
+          "g": [
+            480,
+            668
+          ],
+          "w": 440,
+          "alt": 0,
+          "takeoff": 140
+        }
+      ]
+    },
+    "L01": {
+      "src": "assets/raw/round1/L01_v2.png",
+      "aircraft": [
+        {
+          "sprite": "dreamst_empty",
+          "g": [
+            513,
+            492
+          ],
+          "w": 370,
+          "alt": 0
+        }
+      ]
+    },
+    "L02": {
+      "src": "assets/raw/round1/L02_v1.png",
+      "aircraft": [
+        {
+          "sprite": "urban_pilot",
+          "g": [
+            420,
+            760
+          ],
+          "w": 340,
+          "alt": 100
+        }
+      ]
+    },
+    "L03": {
+      "src": "assets/raw/round1/L03_v1.png",
+      "aircraft": [
+        {
+          "sprite": "dreamst_empty",
+          "g": [
+            770,
+            530
+          ],
+          "w": 380,
+          "alt": 0,
+          "stand": true
+        }
+      ]
+    },
+    "L04": {
+      "src": "assets/raw/round1/L04_v1.png",
+      "aircraft": [
+        {
+          "sprite": "urban_pilot",
+          "g": [
+            850,
+            500
+          ],
+          "w": 230,
+          "alt": 80
+        },
+        {
+          "sprite": "dreamst_pilot",
+          "g": [
+            720,
+            520
+          ],
+          "w": 300,
+          "alt": 110
+        },
+        {
+          "sprite": "dreampro_pilot",
+          "g": [
+            520,
+            660
+          ],
+          "w": 300,
+          "alt": 110
+        }
+      ]
+    },
+    "L05": {
+      "src": "assets/raw/round1/L05_v2.png",
+      "aircraft": [
+        {
+          "sprite": "dreamst_empty",
+          "g": [
+            330,
+            690
+          ],
+          "w": 320,
+          "alt": 0,
+          "stand": true
+        },
+        {
+          "sprite": "dreamst_pilot",
+          "g": [
+            800,
+            640
+          ],
+          "w": 320,
+          "alt": 120
+        }
+      ],
+      "photo": "right"
+    },
+    "L06": {
+      "src": "assets/raw/round1/L06_v1.png",
+      "aircraft": [
+        {
+          "sprite": "urban_robot",
+          "g": [
+            480,
+            600
+          ],
+          "w": 340,
+          "alt": 90
+        }
+      ]
+    },
+    "L07": {
+      "src": "assets/raw/round1/L07_v1.png",
+      "aircraft": [
+        {
+          "sprite": "dreampro_pilot",
+          "g": [
+            300,
+            630
+          ],
+          "w": 320,
+          "alt": 110
+        },
+        {
+          "sprite": "dreamst_pilot",
+          "g": [
+            580,
+            770
+          ],
+          "w": 320,
+          "alt": 110
+        }
+      ],
+      "photo": "right"
+    },
+    "L08": {
+      "src": "assets/style/style_ref.png",
+      "aircraft": [
+        {
+          "sprite": "dreamst_pilot",
+          "g": [
+            450,
+            740
+          ],
+          "w": 400,
+          "alt": 100
+        }
+      ]
+    },
+    "L09": {
+      "src": "assets/raw/round1/L09_v1.png",
+      "aircraft": [
+        {
+          "sprite": "dreamst_empty",
+          "g": [
+            700,
+            600
+          ],
+          "w": 400,
+          "alt": 0,
+          "stand": true
+        }
+      ]
+    },
+    "S11": {
+      "src": "assets/raw/round1/S11_v2.png",
+      "aircraft": [
+        {
+          "sprite": "dreamst_empty",
+          "g": [
+            470,
+            700
+          ],
+          "w": 400,
+          "alt": 0,
+          "stand": true
+        }
+      ]
+    }
+  }
+}

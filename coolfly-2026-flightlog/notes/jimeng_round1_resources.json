@@ -1,0 +1,170 @@
+[
+ {
+  "key": "L01_v1",
+  "resource_ids": [
+   "16652a46-dd4b-45d0-8c31-e44eb8fd18bf"
+  ]
+ },
+ {
+  "key": "L01_v2",
+  "resource_ids": [
+   "e12797b8-4c06-4aa8-8ad5-4eeb96dd081f"
+  ]
+ },
+ {
+  "key": "L02_v1",
+  "resource_ids": [
+   "7814c48b-aabf-4340-9f69-1968a8772291"
+  ]
+ },
+ {
+  "key": "L02_v2",
+  "resource_ids": [
+   "c53eaacd-ea8a-47f6-a500-5356b8d68a91"
+  ]
+ },
+ {
+  "key": "L03_v1",
+  "resource_ids": [
+   "2482ab8b-77f7-4b87-9882-fcf8af3685dd"
+  ]
+ },
+ {
+  "key": "L03_v2",
+  "resource_ids": [
+   "87db2265-f54a-4649-bd07-ac530bd0b0d2"
+  ]
+ },
+ {
+  "key": "L04_v1",
+  "resource_ids": [
+   "4af9a90a-2d6a-402b-a50c-23121949307f"
+  ]
+ },
+ {
+  "key": "L04_v2",
+  "resource_ids": [
+   "bbd2940d-401b-46c7-99f3-0e0fc4c08ffc"
+  ]
+ },
+ {
+  "key": "L05_v1",
+  "resource_ids": [
+   "22b88d2b-b5ef-478b-9980-6717cd1c9d92"
+  ]
+ },
+ {
+  "key": "L05_v2",
+  "resource_ids": [
+   "d9406ae3-2ef5-4b9c-a1ae-49427f1626d2"
+  ]
+ },
+ {
+  "key": "L06_v1",
+  "resource_ids": [
+   "0cbfbd93-78d7-45ce-997e-9c74c9b6c1e6"
+  ]
+ },
+ {
+  "key": "L06_v2",
+  "resource_ids": [
+   "2197751e-fb12-4409-9ae2-819db5c6a2a5"
+  ]
+ },
+ {
+  "key": "L07_v1",
+  "resource_ids": [
+   "7fc78b10-4734-4e4f-b54e-7bb773d5bb56"
+  ]
+ },
+ {
+  "key": "L07_v2",
+  "resource_ids": [
+   "b86af903-e1c5-46fc-a20f-5fac890f6484"
+  ]
+ },
+ {
+  "key": "L09_v1",
+  "resource_ids": [
+   "bc5cc61a-5312-44ff-a6a8-7663863bfd61"
+  ]
+ },
+ {
+  "key": "L09_v2",
+  "resource_ids": [
+   "bb579360-a6af-4cda-b09b-6540dc84141e"
+  ]
+ },
+ {
+  "key": "P_dreampro_pilot_v1",
+  "resource_ids": [
+   "1c2c0bec-59ce-4892-a3b3-9aa4108b594e"
+  ]
+ },
+ {
+  "key": "P_dreampro_pilot_v2",
+  "resource_ids": [
+   "047c45d7-5909-4d88-ba5c-1e8160656d16"
+  ]
+ },
+ {
+  "key": "P_dreamst_pilot_v1",
+  "resource_ids": [
+   "ddb3a80c-e2b2-4b40-a49d-53b608299a83"
+  ]
+ },
+ {
+  "key": "P_dreamst_pilot_v2",
+  "resource_ids": [
+   "274a9321-c402-4588-850d-fbaa04aa51bc"
+  ]
+ },
+ {
+  "key": "P_urban_pilot_v1",
+  "resource_ids": [
+   "4380152a-4c83-48b0-bfd8-bc889e7a3b1e"
+  ]
+ },
+ {
+  "key": "P_urban_pilot_v2",
+  "resource_ids": [
+   "256d343c-9891-47e6-be50-deda49ae95d4"
+  ]
+ },
+ {
+  "key": "P_urban_robot_v1",
+  "resource_ids": [
+   "39b1f8bd-a7cb-4490-b7b6-ca54f3cece31"
+  ]
+ },
+ {
+  "key": "P_urban_robot_v2",
+  "resource_ids": [
+   "82127b95-4650-4bba-91f1-7c7d6b85a939"
+  ]
+ },
+ {
+  "key": "S00_v1",
+  "resource_ids": [
+   "faea8c37-ce8a-4740-a6f4-50418d68ee42"
+  ]
+ },
+ {
+  "key": "S00_v2",
+  "resource_ids": [
+   "0dfd5757-38f3-4cb3-b268-6f02475182ff"
+  ]
+ },
+ {
+  "key": "S11_v1",
+  "resource_ids": [
+   "6bacb8a9-75a5-4569-893d-0041d9a29b94"
+  ]
+ },
+ {
+  "key": "S11_v2",
+  "resource_ids": [
+   "0452391f-dd30-4dfd-a1a5-82247f7c561a"
+  ]
+ }
+]

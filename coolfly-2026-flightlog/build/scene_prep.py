@@ -16,14 +16,22 @@ from PIL import Image, ImageFilter
 PAPER = np.array([242, 238, 230], dtype=np.float32)
 
 
-def flatten_bg(im: Image.Image, size: int = 1080, border: float = 0.08) -> Image.Image:
+def flatten_bg(im: Image.Image, size: int = 1080, border: float = 0.08, thresh: float = 9,
+               feather: float = 46) -> Image.Image:
+    """Backdrop -> exactly PAPER, object and its soft shadow kept.
+
+    1. fit a smooth (quadratic) model of the backdrop light from the border band and divide it out;
+    2. find the object (+ shadow) as the big connected region that differs from PAPER;
+    3. blend back to exact PAPER with a feathered distance falloff around that region.
+    """
+    from scipy import ndimage as ndi
+
     im = im.convert("RGB").resize((size, size), Image.LANCZOS)
     a = np.asarray(im).astype(np.float32)
     h, w, _ = a.shape
     yy, xx = np.mgrid[0:h, 0:w]
     b = int(size * border)
     edge = (xx < b) | (xx >= w - b) | (yy < b) | (yy >= h - b)
-    # backdrop = bright, low-saturation pixels in the border band
     mx, mn = a.max(axis=2), a.min(axis=2)
     bgmask = edge & (mn > 150) & ((mx - mn) < 40)
     X = np.stack([np.ones_like(xx), xx / w, yy / h, (xx / w) ** 2, (yy / h) ** 2, (xx / w) * (yy / h)], -1)
@@ -32,8 +40,23 @@ def flatten_bg(im: Image.Image, size: int = 1080, border: float = 0.08) -> Image
     for c in range(3):
         coef, *_ = np.linalg.lstsq(Xs, a[..., c][bgmask], rcond=None)
         field[..., c] = X @ coef
-    out = a / np.clip(field, 1, None) * PAPER
-    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+    flat = a / np.clip(field, 1, None) * PAPER
+
+    dev = np.abs(ndi.gaussian_filter(flat, (3, 3, 0)) - PAPER).max(axis=2)
+    obj = dev > thresh
+    lab, n = ndi.label(obj)
+    if n:
+        # keep only regions that reach the middle of the frame (the diorama and its
+        # shadow); stray light fall-off in the corners goes back to plain paper
+        c0, c1 = int(size * 0.3), int(size * 0.7)
+        central = np.unique(lab[c0:c1, c0:c1])
+        keep = np.isin(lab, central[central > 0])
+        obj = ndi.binary_fill_holes(keep)
+    dist = ndi.distance_transform_edt(~obj)
+    t = np.clip(1 - dist / feather, 0, 1)
+    wgt = (t * t * (3 - 2 * t))[..., None]
+    out = PAPER + (flat - PAPER) * wgt
+    return Image.fromarray(np.clip(np.round(out), 0, 255).astype(np.uint8))
 
 
 def grade_sprite(sprite: Image.Image, warmth: float = 0.06, contrast: float = 0.9, sat: float = 0.92) -> Image.Image:
