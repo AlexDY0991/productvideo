@@ -18,3 +18,31 @@ dist/flightlog.preview.standalone.html
 assets/raw/props_v2/crate_closed_v2.png
 assets/raw/props_v2/crate_open_v1.png
 dist/flightlog_v2.preview.standalone.html
+
+# v3: regenerable or too large (standalone with data URIs, 2x page for recording, walkthrough video)
+dist/flightlog_v3.standalone.html
+dist/flightlog_v3.video.html
+dist/flightlog_v3_walkthrough.mp4
+# v3 world: only the picked tiles (chain.json) and the two retouches used by build/v3/edits.py are kept;
+# the other variants, guides and sheets stay on the Jimeng canvas (notes/jimeng_world_submit.jsonl)
+assets/raw/world/*
+!assets/raw/world/chain.json
+!assets/raw/world/T00_trim.png
+!assets/raw/world/T01c_v2.png
+!assets/raw/world/T02_v2.png
+!assets/raw/world/T03_v2.png
+!assets/raw/world/T04_v1.png
+!assets/raw/world/T05b_v2.png
+!assets/raw/world/T06_v2.png
+!assets/raw/world/T07_v1.png
+!assets/raw/world/T08_v1.png
+!assets/raw/world/T09_v2.png
+!assets/raw/world/T10_v1.png
+!assets/raw/world/T11_v2.png
+!assets/raw/world/T12_v1.png
+!assets/raw/world/T13_v2.png
+!assets/raw/world/T14_v2.png
+!assets/raw/world/T15_v1.png
+!assets/raw/world/T16_v1.png
+!assets/raw/world/EDIT_berlin_v2.png
+!assets/raw/world/EDIT_hq_a.png

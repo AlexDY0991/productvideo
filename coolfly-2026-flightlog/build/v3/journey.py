@@ -1,0 +1,480 @@
+"""Build the v3 article: one continuous world, one aircraft flying down the river from stop to stop.
+
+Structure (one SVG, WeChat-safe SMIL only: translate / opacity, click triggers, restart="never"):
+
+  background slices, ambient loops (snow, leaves), then chain(1):
+
+  chain(k) = GATE_k  [static -20000; set 0 at click+T_k]      content: chain(k+1) (drawn last, on top)
+               CG_k  [static +20000; set 0 at click+T_k]      cancels GATE_k for segment k itself
+                 E_1 > CE_1 > E_2 > CE_2 ...                  arrival events; E slides in, CE cancels it
+                   FLY_k  [path translate from click]          shadow + hovering hero
+                     CFLY_k [negated path]                     keeps the tip in place
+                       TIP_k [opacity 1 -> 0 at click]          tip pill + copy of the previous stop's card
+                         rect_k [translate 20000 at click]
+
+Clicks only reach ancestors, so segment k+1 (inside GATE_k, beside CG_k) never hears tap k, and its rect is
+off-canvas until GATE_k opens at the moment the aircraft arrives. Events never animate opacity on a layer that
+has children: they come in with a translate that their counter layer cancels for everything inside.
+
+python3 build/v3/journey.py   -> dist/flightlog_v3.preview.html (+ .standalone.html with data URIs)
+"""
+from __future__ import annotations
+
+import json
+import math
+import random
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "build"))
+sys.path.insert(0, str(ROOT / "build" / "v3"))
+import layout as L  # noqa: E402
+from svgkit import (EASE, EASE_OUT, article, click_rect, fmt, image, leaf, loop_opacity,  # noqa: E402
+                    loop_rotate, loop_translate, paragraph, screen)
+
+A = ROOT / "assets" / "v3"
+MAN = json.loads((A / "manifest.json").read_text())
+COPY = json.loads((ROOT / "content" / "copy.json").read_text())
+SPEED = 470.0          # px/s along the river
+RAMP = 240.0           # px of acceleration / braking at both ends of each hop
+STEP = 30.0            # px between path keyframes
+OFF = 20000
+ORANGE = "#FF5A00"
+
+URL = {}
+TIMELINE: list = []
+
+
+def url(key: str) -> str:
+    return URL[key]
+
+
+def size(key: str) -> tuple[int, int]:
+    m = MAN[key]
+    return m["w"], m["h"]
+
+
+def img(key: str, x: float, y: float) -> str:
+    w, h = size(key)
+    return image(url(key), x, y, w, h)
+
+
+def img_c(key: str, cx: float, cy: float) -> str:
+    w, h = size(key)
+    return image(url(key), cx - w / 2, cy - h / 2, w, h)
+
+
+# ---------------------------------------------------------------- SMIL pieces
+
+def at(t: float) -> str:
+    return "click" if t <= 0 else f"click+{fmt(t)}s"
+
+
+def a_set(x: float, y: float, t: float) -> str:
+    return (f'<animateTransform attributeName="transform" type="translate" values="{fmt(x)} {fmt(y)};{fmt(x)} {fmt(y)}" '
+            f'begin="{at(t)}" dur="0.001s" fill="freeze" restart="never"/>')
+
+
+def a_slide(frm: tuple[float, float], t: float, dur: float, spline: str = EASE_OUT, sign: int = 1) -> str:
+    fx, fy = frm[0] * sign, frm[1] * sign
+    return (f'<animateTransform attributeName="transform" type="translate" values="{fmt(fx)} {fmt(fy)};0 0" '
+            f'calcMode="spline" keyTimes="0;1" keySplines="{spline}" begin="{at(t)}" dur="{fmt(dur)}s" '
+            f'fill="freeze" restart="never"/>')
+
+
+def a_path(vals: list[tuple[float, float]], kt: list[float], dur: float, sign: int = 1) -> str:
+    v = ";".join(f"{fmt(x * sign)} {fmt(y * sign)}" for x, y in vals)
+    k = ";".join(f"{t:.4f}".rstrip("0").rstrip(".") if t not in (0, 1) else str(int(t)) for t in kt)
+    return (f'<animateTransform attributeName="transform" type="translate" values="{v}" keyTimes="{k}" '
+            f'begin="click" dur="{fmt(dur)}s" fill="freeze" restart="never"/>')
+
+
+def a_fade_out(t: float, dur: float) -> str:
+    return (f'<animate attributeName="opacity" values="1;0" begin="{at(t)}" dur="{fmt(dur)}s" fill="freeze" '
+            f'restart="never"/>')
+
+
+def g(*parts: str, tr: tuple[float, float] | None = None) -> str:
+    t = f' transform="translate({fmt(tr[0])} {fmt(tr[1])})"' if tr else ""
+    return f"<g{t}>{''.join(parts)}</g>"
+
+
+# ---------------------------------------------------------------- path timing
+
+def catmull(pts: list[tuple[float, float]], step: float) -> list[tuple[float, float]]:
+    pts = [p for i, p in enumerate(pts) if i == 0 or p != pts[i - 1]]
+    if len(pts) < 2:
+        return pts
+    ext = [pts[0]] + pts + [pts[-1]]
+    dense = []
+    for i in range(1, len(ext) - 2):
+        p0, p1, p2, p3 = ext[i - 1], ext[i], ext[i + 1], ext[i + 2]
+        n = max(2, int(math.dist(p1, p2) / 6))
+        for j in range(n):
+            t = j / n
+            t2, t3 = t * t, t * t * t
+            dense.append(tuple(0.5 * ((2 * p1[c]) + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2
+                                      + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3) for c in (0, 1)))
+    dense.append(pts[-1])
+    # resample by arc length
+    out, acc, last = [dense[0]], 0.0, dense[0]
+    for p in dense[1:]:
+        acc += math.dist(last, p)
+        last = p
+        if acc >= step:
+            out.append(p)
+            acc = 0.0
+    if out[-1] != pts[-1]:
+        out.append(pts[-1])
+    return out
+
+
+def hop_times(pts: list[tuple[float, float]]) -> list[float]:
+    """Time at each sample of one hop: accelerate over RAMP px, cruise, brake over RAMP px."""
+    s = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        s.append(s[-1] + math.dist(a, b))
+    total = s[-1]
+    a = min(RAMP, total / 2.5)
+    t_ramp = 2 * a / SPEED
+    t_cruise = (total - 2 * a) / SPEED
+
+    def t_of(x: float) -> float:
+        if x <= a:
+            return math.sqrt(4 * a * x) / SPEED
+        if x <= total - a:
+            return t_ramp + (x - a) / SPEED
+        r = total - x
+        return 2 * t_ramp + t_cruise - math.sqrt(4 * a * max(r, 0)) / SPEED
+
+    return [t_of(x) for x in s]
+
+
+def flight(seg: dict) -> tuple[list[tuple[float, float]], list[float], float]:
+    """Dense offsets (relative to the first point), keyTimes and duration for one segment."""
+    pts, pauses = seg["pts"], seg.get("pauses", {})
+    cuts = [0] + sorted(pauses) + [len(pts) - 1]
+    vals, times, t0 = [], [], 0.0
+    for i, (c0, c1) in enumerate(zip(cuts, cuts[1:])):
+        hop = catmull(pts[c0:c1 + 1], STEP)
+        ts = hop_times(hop)
+        for j, (p, t) in enumerate(zip(hop, ts)):
+            if vals and j == 0:
+                continue
+            vals.append(p)
+            times.append(t0 + t)
+        t0 += ts[-1]
+        if c1 in pauses:
+            vals.append(vals[-1])
+            t0 += pauses[c1]
+            times.append(t0)
+    x0, y0 = pts[0]
+    dur = times[-1]
+    return [(x - x0, y - y0) for x, y in vals], [t / dur for t in times], dur
+
+
+# ---------------------------------------------------------------- content pieces
+
+def hero(p: tuple[float, float]) -> str:
+    """Shadow on the ground + hovering Dream ST, centred on p."""
+    x, y = p
+    bob = loop_translate([(0, 0), (0, -8), (0, 0)], 2.6)
+    return img_c("sp_hero_shadow", x + 10, y + L.ALT) + leaf(img_c("sp_hero", x, y), bob)
+
+
+def actor(key: str, shadow: str, p: tuple[float, float], alt: float, drift: list[tuple[float, float]],
+          drift_dur: float) -> str:
+    x, y = p
+    bob = loop_translate([(0, 0), (0, -6), (0, 0)], 2.2, begin=-0.7)
+    body = img_c(shadow, x + 6, y + alt) + leaf(img_c(key, x, y), bob)
+    return leaf(body, loop_translate(drift, drift_dur)) if drift else body
+
+
+def sparkles(points: list[tuple[float, float]], seed: int, size: float = 18) -> str:
+    rnd = random.Random(seed)
+    out = []
+    for x, y in points:
+        s = size * rnd.uniform(0.7, 1.2)
+        star = (f'<path d="M0 {-s} L{s * .22} {-s * .22} L{s} 0 L{s * .22} {s * .22} L0 {s} L{-s * .22} {s * .22} '
+                f'L{-s} 0 L{-s * .22} {-s * .22} Z" fill="#fff"/><circle r="{s * .18:.1f}" fill="{ORANGE}"/>')
+        dur = rnd.uniform(1.6, 2.6)
+        b = -rnd.uniform(0, dur)
+        inner = (f'<g opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.55;0.62;0.8;1" '
+                 f'dur="{dur:.2f}s" begin="{b:.2f}s" repeatCount="indefinite"/>{star}</g>')
+        out.append(g(inner, tr=(x, y)))
+    return "".join(out)
+
+
+def burst(cx: float, cy: float, r: float, color: str, dur: float, begin: float) -> str:
+    rays = []
+    for i in range(14):
+        a = 2 * math.pi * i / 14
+        c, s = math.cos(a), math.sin(a) * 0.62          # squashed: seen from above at an angle
+        rays.append(f'<line x1="{c * r * .38:.1f}" y1="{s * r * .38:.1f}" x2="{c * r:.1f}" y2="{s * r:.1f}" '
+                    f'stroke="{color}" stroke-width="4" stroke-linecap="round"/>'
+                    f'<circle cx="{c * r * 1.08:.1f}" cy="{s * r * 1.08:.1f}" r="3.4" fill="{color}"/>')
+    scale = (f'<animateTransform attributeName="transform" type="scale" values="0.15;1;1.12" keyTimes="0;0.35;1" '
+             f'calcMode="spline" keySplines="{EASE_OUT};0 0 1 1" dur="{dur}s" begin="{begin}s" repeatCount="indefinite"/>')
+    fade = (f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.06;0.5;1" dur="{dur}s" '
+            f'begin="{begin}s" repeatCount="indefinite"/>')
+    return g(f'<g opacity="0">{scale}{fade}{"".join(rays)}</g>', tr=(cx, cy))
+
+
+def fireworks(spots: list[tuple[float, float, float]], seed: int) -> str:
+    rnd = random.Random(seed)
+    cols = ["#FFD27A", ORANGE, "#FFFFFF", "#FFB36B"]
+    return "".join(burst(x, y, r, cols[i % len(cols)], round(rnd.uniform(2.4, 3.2), 2), round(-rnd.uniform(0, 3), 2))
+                   for i, (x, y, r) in enumerate(spots))
+
+
+def rings(cx: float, cy: float, rx: float, ry: float) -> str:
+    out = []
+    for b in (0, -1.1):
+        sc = (f'<animateTransform attributeName="transform" type="scale" values="0.55;1.45" dur="2.2s" begin="{b}s" '
+              f'repeatCount="indefinite"/>')
+        op = f'<animate attributeName="opacity" values="0.95;0" dur="2.2s" begin="{b}s" repeatCount="indefinite"/>'
+        out.append(g(f'<g>{sc}{op}<ellipse rx="{rx}" ry="{ry}" fill="none" stroke="{ORANGE}" stroke-width="4"/></g>',
+                     tr=(cx, cy)))
+    return "".join(out)
+
+
+def snow(x0: float, y0: float, x1: float, y1: float, n: int, seed: int) -> str:
+    rnd = random.Random(seed)
+    out = []
+    for _ in range(n):
+        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+        r = rnd.uniform(2.2, 4.2)
+        dur = rnd.uniform(6, 10)
+        b = -rnd.uniform(0, dur)
+        dx = rnd.uniform(-30, 30)
+        mv = loop_translate([(0, -30), (dx, 230)], dur, begin=b, spline=None)
+        op = loop_opacity([0, 0.95, 0.95, 0], dur, begin=b, spline=None)
+        out.append(f'<g>{mv}{op}<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.1f}" fill="#fff"/></g>')
+    return "".join(out)
+
+
+def leaves(x0: float, y0: float, x1: float, y1: float, n: int, seed: int) -> str:
+    rnd = random.Random(seed)
+    cols = ["#E8742A", "#C9452B", "#F0A23B", "#B8352A"]
+    out = []
+    for i in range(n):
+        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+        s = rnd.uniform(7, 11)
+        dur = rnd.uniform(7, 11)
+        b = -rnd.uniform(0, dur)
+        shape = (f'<path d="M0 {-s} C{s * .9} {-s * .6} {s * .9} {s * .5} 0 {s} C{-s * .9} {s * .5} {-s * .9} {-s * .6} 0 {-s} Z" '
+                 f'fill="{cols[i % 4]}"/>')
+        spin = loop_rotate([0, 160, 320], 0, 0, rnd.uniform(3, 5), begin=b, spline=None)
+        fall = loop_translate([(x, y), (x + rnd.uniform(-60, 60), y + 140), (x + rnd.uniform(-40, 80), y + 280)],
+                              dur, begin=b)
+        op = loop_opacity([0, 1, 1, 0], dur, begin=b, spline=None)
+        out.append(f'<g>{fall}{op}<g>{spin}{shape}</g></g>')
+    return "".join(out)
+
+
+# ---------------------------------------------------------------- stops and events
+
+STOP_AT = {seg["to"]: seg["pts"][-1] for seg in L.SEGMENTS}
+STOP_AT["S00"] = L.START
+
+
+def card(stop: str) -> str:
+    x, y = L.CARDS[stop]
+    return img(f"card_{stop}", x, y)
+
+
+def card_box(stop: str) -> tuple[float, float, float, float]:
+    x, y = L.CARDS[stop]
+    w, h = size(f"card_{stop}")
+    return x, y, w, h
+
+
+def card_from(stop: str) -> tuple[float, float]:
+    x, _ = L.CARDS[stop]
+    return (1100, 0) if x >= 250 else (-1100, 0)
+
+
+def events(k: int, arrive: float) -> list[dict]:
+    """Arrival events of segment k (1-based). t is seconds after the tap."""
+    stop = L.SEGMENTS[k - 1]["to"]
+    ev: list[dict] = []
+    if stop != "S11":
+        ev.append(dict(t=arrive - 0.15, dur=0.75, frm=card_from(stop), body=card(stop), hide=True))
+    if k == 1:
+        ev.insert(0, dict(t=1.6, dur=0.9, frm=(700, 0), body=card("S01")))
+        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0),
+                       body=sparkles([(350, 4420), (500, 4400), (300, 4510), (545, 4500), (430, 4370), (470, 4560),
+                                      (260, 4450), (600, 4440)], 1)))
+    elif stop == "L02":
+        ev.append(dict(t=arrive + 0.1, dur=3.0, frm=(560, -60), spline=EASE_OUT,
+                       body=actor("sp_urban_pilot", "sp_urban_shadow", (690, 7300), 58,
+                                  [(0, 0), (-70, 12), (-30, 34), (40, 14), (0, 0)], 9)))
+        ev.append(dict(t=arrive + 0.4, dur=0.001, frm=(0, 0),
+                       body=fireworks([(640, 6760, 70), (840, 6700, 56), (520, 6650, 48), (930, 6830, 44),
+                                       (760, 6600, 60)], 2)))
+    elif stop == "L03":
+        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(264, 9800, 96, 34)))
+    elif stop == "L04":
+        lawn = [("sp_urban_pilot_s", "sp_urban_shadow_s", (165, 11960), 50),
+                ("sp_st_pilot_s", "sp_st_shadow_s", (300, 11905), 62),
+                ("sp_pro_pilot_s", "sp_st_shadow_s", (405, 12010), 62)]
+        for i, (key, sh, (x, y), alt) in enumerate(lawn):
+            ev.append(dict(t=arrive + 0.2 + i * 0.45, dur=0.001, frm=(0, 0), body=img_c(sh, x + 6, y + alt)))
+            ev.append(dict(t=arrive + 0.2 + i * 0.45, dur=2.0, frm=(0, alt - 6), spline=EASE_OUT,
+                           body=leaf(img_c(key, x, y), loop_translate([(0, 0), (0, -6), (0, 0)], 2.4, begin=-i * 0.8))))
+        m = MAN["screen_l04"]
+        ev.append(dict(t=arrive + 1.6, dur=0.001, frm=(0, 0), body=img("screen_l04", m["x"], m["y"])))
+    elif stop == "L06":
+        ev.append(dict(t=arrive + 0.1, dur=3.0, frm=(-700, 40), spline=EASE_OUT,
+                       body=actor("sp_urban_robot", "sp_urban_shadow", (520, 15930), 60,
+                                  [(0, 0), (90, -30), (150, 20), (40, 60), (-80, 30), (0, 0)], 12)))
+    elif stop == "L07":
+        ev.append(dict(t=arrive + 0.1, dur=3.2, frm=(-700, -40), spline=EASE_OUT,
+                       body=actor("sp_pro_pilot", "sp_pro_shadow", (520, 17330), 66,
+                                  [(0, 0), (60, 30), (120, 0), (60, -30), (0, 0)], 10)))
+    elif stop == "L09":
+        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0),
+                       body=sparkles([(140, 20050), (700, 20100), (90, 20300), (735, 20330), (330, 20440),
+                                      (560, 20430), (250, 19990)], 9, size=15)))
+    elif stop == "S11":
+        ev.append(dict(t=arrive - 0.2, dur=0.9, frm=card_from("S11"), body=card("S11")))
+        ev.append(dict(t=arrive + 0.6, dur=0.001, frm=(0, 0),
+                       body=fireworks([(470, 21180, 64), (700, 21140, 54), (880, 21230, 48), (300, 21300, 46),
+                                       (590, 21290, 40)], 11)))
+    return ev
+
+
+def tip_content(k: int) -> str:
+    """Shown at stop k-1 until tap k: the tip pill and (k > 1) a copy of that stop's card."""
+    prev = "S00" if k == 1 else L.SEGMENTS[k - 2]["to"]
+    x, y = STOP_AT[prev]
+    key = "tip_go" if k == 1 else "tip_next"
+    w, h = size(key)
+    pulse = loop_opacity([1, 0.55, 1], 1.5, begin=-2)
+    tip = leaf(img(key, x - w / 2 + 8, y + L.ALT + 34), pulse)
+    return (card(prev) if k > 1 else "") + tip
+
+
+def rect_for(k: int) -> str:
+    if k == 1:
+        return click_rect(0, 0, 1080, 1250)
+    prev = L.SEGMENTS[k - 2]["to"]
+    x, y = STOP_AT[prev]
+    cx, cy, cw, ch = card_box(prev)
+    top = min(y - 360, cy - 40)
+    bot = max(y + 330, cy + ch + 40)
+    return click_rect(0, top, 1080, bot - top)
+
+
+def overlaps(a, b) -> bool:
+    return a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
+
+
+def check_layout() -> list[str]:
+    """Card vs. tip pill vs. hovering hero at every stop (all boxes x, y, w, h)."""
+    out = []
+    hw, hh = size("sp_hero")
+    for seg in L.SEGMENTS:
+        stop = seg["to"]
+        x, y = STOP_AT[stop]
+        hero_box = (x - hw / 2, y - hh / 2, hw, hh + L.ALT)
+        tw, th = size("tip_next")
+        tip_box = (x - tw / 2 + 8, y + L.ALT + 34, tw, th)
+        cb = card_box(stop)
+        if overlaps(cb, hero_box):
+            out.append(f"{stop}: card covers the aircraft")
+        if stop != "S11" and overlaps(cb, tip_box):
+            out.append(f"{stop}: card covers the tip pill")
+        if cb[0] < 0 or cb[0] + cb[2] > 1080:
+            out.append(f"{stop}: card leaves the page")
+    return out
+
+
+def chain(k: int, log: list) -> str:
+    seg = L.SEGMENTS[k - 1]
+    vals, kt, dur = flight(seg)
+    p0 = seg["pts"][0]
+    ev = events(k, dur)
+    gate_t = max([dur + 0.2] + [e["t"] + e["dur"] + 0.05 for e in ev if e.get("hide")])
+    log.append(dict(k=k, to=seg["to"], dur=round(dur, 2), gate=round(gate_t, 2), keys=len(vals)))
+    TIMELINE.append(dict(k=k, to=seg["to"], p0=p0, vals=vals, kt=kt, dur=dur, gate=gate_t,
+                         tap=(STOP_AT["S00"] if k == 1 else STOP_AT[L.SEGMENTS[k - 2]["to"]])))
+
+    tip = f'<g>{a_fade_out(0, 0.45)}{tip_content(k)}{rect_for(k)}</g>'
+    cfly = f"<g>{a_path(vals, kt, dur, sign=-1)}{tip}</g>"
+    last = k == len(L.SEGMENTS)
+    hide_fly = "" if last else a_set(-OFF, 0, gate_t)
+    inner = f"<g>{a_path(vals, kt, dur)}{hide_fly}{hero(p0)}{cfly}</g>"
+    for e in reversed(ev):
+        spl = e.get("spline", EASE_OUT)
+        if e["dur"] <= 0.01:
+            a_in, c_in = a_set(0, 0, e["t"]), a_set(0, 0, e["t"])
+        else:
+            a_in, c_in = a_slide(e["frm"], e["t"], e["dur"], spl), a_slide(e["frm"], e["t"], e["dur"], spl, sign=-1)
+        a_out = a_set(-OFF, 0, gate_t) if e.get("hide") else ""
+        c_out = a_set(OFF, 0, gate_t) if e.get("hide") else ""
+        counter = f'<g transform="translate({OFF} 0)">{c_in}{c_out}{inner}</g>'
+        inner = f'<g transform="translate({-OFF} 0)">{a_in}{a_out}{e["body"]}{counter}</g>'
+    if last:
+        return inner
+    cg = f'<g transform="translate({OFF} 0)">{a_set(0, 0, gate_t)}{inner}</g>'
+    return f'<g transform="translate({-OFF} 0)">{a_set(0, 0, gate_t)}{cg}{chain(k + 1, log)}</g>'
+
+
+def ambient() -> str:
+    return (snow(0, 5350, 1080, 7700, 46, 5)
+            + leaves(560, 16950, 1080, 17700, 16, 7) + leaves(0, 17000, 330, 17900, 8, 8))
+
+
+def build(resolve) -> tuple[str, list]:
+    URL.clear()
+    TIMELINE.clear()
+    for k, m in MAN.items():
+        if isinstance(m, dict) and "file" in m:
+            URL[k] = resolve(m["file"])
+    bg = "".join(image(resolve(b["file"]), 0, b["y"], 1080, b["h"]) for b in MAN["bg"])
+    log: list = []
+    body = bg + ambient() + chain(1, log)
+    svg = screen(L.H_END, body)
+    intro = COPY["article"]["intro"]
+    html = article([
+        paragraph(intro, size=15, color="#3e3e3e", margin="0 16px 18px"),
+        svg,
+        paragraph(COPY["article"]["comment_prompt"], size=15, color="#3e3e3e", margin="22px 16px 8px"),
+    ])
+    return html, log
+
+
+def page(html: str, title: str) -> str:
+    return (f'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,'
+            f'initial-scale=1"><title>{title}</title></head><body style="margin:0;background:#fff">'
+            f'<div style="max-width:430px;margin:0 auto;padding:16px 0 40px">{html}</div></body></html>')
+
+
+def main() -> None:
+    dist = ROOT / "dist"
+    dist.mkdir(exist_ok=True)
+    html, log = build(lambda f: f"../assets/v3/{f}")
+    for w in check_layout():
+        print("LAYOUT:", w)
+    for row in log:
+        print(row)
+    (ROOT / "assets" / "work" / "v3" / "timeline.json").write_text(json.dumps(dict(h=L.H_END, segs=TIMELINE)))
+    print("svg html bytes:", len(html.encode()))
+    (dist / "flightlog_v3.body.html").write_text(html)
+    (dist / "flightlog_v3.preview.html").write_text(page(html, "CoolFly 2026 飞行日志 · v3"))
+    import base64
+
+    def data(f: str) -> str:
+        p = A / f
+        mime = "image/png" if p.suffix == ".png" else "image/jpeg"
+        return f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()
+
+    html2, _ = build(data)
+    (dist / "flightlog_v3.standalone.html").write_text(page(html2, "CoolFly 2026 飞行日志"))
+    print("standalone MB:", round(len(html2) / 1e6, 2))
+
+
+if __name__ == "__main__":
+    main()
