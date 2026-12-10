@@ -57,7 +57,9 @@ def main() -> None:
         ar = im.size[1] / im.size[0]
         t = thumb(im)
         best = None
-        for name, (size, lt) in local.items():
+        # exact pixel size first (compose.py makes every upload's size unique), then aspect ratio
+        same = {n: v for n, v in local.items() if v[0] == im.size}
+        for name, (size, lt) in (same or local).items():
             if abs(size[1] / size[0] - ar) > 0.01:
                 continue
             diff = ImageStat.Stat(ImageChops.difference(t, lt)).mean[0]

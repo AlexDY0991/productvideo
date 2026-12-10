@@ -458,6 +458,33 @@ def preview() -> None:
         canvas.convert("RGB").save(WORK / f"preview_{key}.jpg", quality=80)
 
 
+def uniquify_sizes() -> None:
+    """Give every uploaded image its own pixel size (transparent padding on PNGs), so
+    match_urls.py can tell look-alikes apart (photo placeholders, the same aircraft at
+    two widths). Padding is right/bottom and the layer is drawn unscaled, so nothing moves."""
+    seen: dict[tuple[int, int], str] = {}
+    files: dict[str, list[dict]] = {}
+    for lay in LAYOUT.values():
+        for v in lay.values():
+            if isinstance(v, dict) and "img" in v:
+                files.setdefault(v["img"], []).append(v)
+    for name in sorted(files, key=lambda n: (not n.endswith(".jpg"), n)):
+        im = Image.open(FINAL / name)
+        size = im.size
+        if size in seen and name.endswith(".png"):
+            w, h = size
+            while (w, h) in seen:
+                w += 1
+                h += 1
+            pad = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            pad.alpha_composite(im.convert("RGBA"))
+            save_png(pad, name)
+            size = pad.size
+        seen[size] = name
+        for v in files[name]:
+            v["w"], v["h"] = size
+
+
 def main() -> None:
     FINAL.mkdir(parents=True, exist_ok=True)
     WORK.mkdir(parents=True, exist_ok=True)
@@ -467,6 +494,7 @@ def main() -> None:
         build_leg(i, leg)
     build_end()
     build_egg_button()
+    uniquify_sizes()
     (FINAL / "layout.json").write_text(json.dumps(LAYOUT, ensure_ascii=False, indent=1), encoding="utf-8")
     if "--preview" in sys.argv:
         preview()
