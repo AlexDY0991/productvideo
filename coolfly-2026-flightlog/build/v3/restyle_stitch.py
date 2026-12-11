@@ -44,7 +44,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--look", default="2d")
     ap.add_argument("--tag", default="R2Db", help="file prefix of the repainted windows (restyle.py version)")
-    ap.add_argument("--pick", nargs="*", default=[], help="i=FILE: use another file for window i")
+    # w15 (CES 2027 at dusk) came back in daylight with prompt b; c keeps the dusk
+    ap.add_argument("--pick", nargs="*", default=[f"15={RAW / 'R2Dc_w15.png'}"],
+                    help="i=FILE: use another file for window i")
     ap.add_argument("--feather", type=int, default=14)
     args = ap.parse_args()
     meta = json.loads((RAW / f"r{args.look}_windows.json").read_text())
