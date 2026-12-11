@@ -449,7 +449,7 @@ def cover_tap() -> str:
     if not AUDIO:
         return r
     fo = ('<foreignObject x="0" y="0" width="1080" height="1250">'
-          '<section style="width:1080px;height:1250px;overflow:hidden;opacity:0;">'
+          '<section style="width:1080px;height:1250px;overflow:hidden;opacity:0;pointer-events:auto;">'
           f'<section style="width:1080px;transform:scale(1,24);transform-origin:0 0;">{AUDIO}</section>'
           '</section></foreignObject>')
     assert r.endswith("</g>")
