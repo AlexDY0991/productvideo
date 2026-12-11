@@ -51,4 +51,15 @@ assets/raw/world/*
 !assets/raw/world/EDIT_hq_a.png
 !assets/raw/world/EDIT_dte_b.png
 dist/flightlog_v3_upload_images.zip
+dist/flightlog_v3_upload_new.zip
 dist/flightlog_v3_2d_upload_images.zip
+# re-spacing bands picked for build/v3/respace.py (the other candidates stay on the Jimeng canvas)
+!assets/raw/world/respace_picks.json
+!assets/raw/world/RS_desert_v1.png
+!assets/raw/world/RS_farm_v2.png
+!assets/raw/world/RS_dte_v2.png
+!assets/raw/world/RS_park_v2.png
+!assets/raw/world/RS_forest_v2.png
+!assets/raw/world/RS_shanghai_v2.png
+!assets/raw/world/RS_campus_v1.png
+!assets/raw/world/RS_lake_v2.png

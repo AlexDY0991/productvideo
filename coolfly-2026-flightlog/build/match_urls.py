@@ -9,6 +9,7 @@ small grayscale thumbnail), so upload order does not matter.
 from __future__ import annotations
 
 import io
+import hashlib
 import json
 import re
 import sys
@@ -84,6 +85,14 @@ def main() -> None:
             print(f"NO MATCH for {url[:90]} ({im.size}) best={best}")
 
     URL_MAP.write_text(json.dumps(url_map, ensure_ascii=False, indent=2), encoding="utf-8")
+    # which version of each file the URL shows: build/v3/wechat.py re-asks only for files changed since
+    sha_path = URL_MAP.with_suffix(".sha1.json")
+    sha = json.loads(sha_path.read_text()) if sha_path.exists() else {}
+    for d in dirs:
+        for name in used:
+            if (d / name).exists():
+                sha[name] = hashlib.sha1((d / name).read_bytes()).hexdigest()
+    sha_path.write_text(json.dumps(sha, indent=1, sort_keys=True), encoding="utf-8")
     missing = [n for n in local if n not in url_map]
     print(f"\nurl_map.json: {len(url_map)} entries; not uploaded yet: {missing or 'none'}")
 

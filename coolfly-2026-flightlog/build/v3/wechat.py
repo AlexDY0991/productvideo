@@ -1,8 +1,11 @@
 """WeChat package for the v3 article.
 
-  python3 build/v3/wechat.py            -> dist/flightlog_v3_upload_images.zip (every image the article uses)
-                                           and, once url_map_v3.json has them all,
-                                           dist/flightlog_v3.wechat.html + dist/flightlog_v3.insert.js
+  python3 build/v3/wechat.py            -> dist/flightlog_v3_upload_images.zip (every image the article uses),
+                                           dist/flightlog_v3_upload_new.zip (only images without a current
+                                           WeChat URL: new, or changed since their URL was matched) and, once
+                                           url_map_v3.json has them all, dist/flightlog_v3.wechat.html + .insert.js
+
+url_map_v3.sha1.json records which version of each file its URL shows (written by build/match_urls.py).
 
 Flow (same as Phase 0, notes/wechat_test_v3.md):
   1. Alex inserts every image of the zip into an "image bed" draft, runs tools/export_image_urls.js there and
@@ -13,6 +16,7 @@ Flow (same as Phase 0, notes/wechat_test_v3.md):
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import zipfile
@@ -27,6 +31,7 @@ from wechat_out import INSERT_TMPL  # noqa: E402
 
 DIST = ROOT / "dist"
 MAP = ROOT / "url_map_v3.json"
+SHA = ROOT / "url_map_v3.sha1.json"
 NAME = f"flightlog_v3{J.SUFFIX}"
 # the gated chain keeps every stop's loops alive (hidden ones too); measured fine in Chromium, judged on the phone
 SOFT = ("too many loops running",)
@@ -47,9 +52,19 @@ def main() -> None:
     print(f"{zp.relative_to(ROOT)}: {len(fs)} images, {zp.stat().st_size / 1e6:.1f} MB", "over 1 MB:", big or "none")
 
     url = json.loads(MAP.read_text()) if MAP.exists() else {}
+    sha = json.loads(SHA.read_text()) if SHA.exists() else {}
+    stale = [f for f in fs if f in url and sha.get(f) != hashlib.sha1((J.A / f).read_bytes()).hexdigest()]
+    for f in stale:
+        del url[f]
     missing = [f for f in fs if f not in url]
     if missing:
-        print(f"{MAP.name}: {len(fs) - len(missing)}/{len(fs)} images have a WeChat URL; insert.js not written yet")
+        zn = DIST / f"{NAME}_upload_new.zip"
+        with zipfile.ZipFile(zn, "w", zipfile.ZIP_STORED) as z:
+            for f in missing:
+                z.write(J.A / f, f)
+        print(f"{MAP.name}: {len(fs) - len(missing)}/{len(fs)} images have a current WeChat URL "
+              f"({len(stale)} changed since); upload {zn.relative_to(ROOT)} ({len(missing)} images, "
+              f"{zn.stat().st_size / 1e6:.1f} MB): {missing}")
         return
     html, _ = J.build(lambda f: url[f])
     problems, stats = validate_html(html, image_dir=J.A)

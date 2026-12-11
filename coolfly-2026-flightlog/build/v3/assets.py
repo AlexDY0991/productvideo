@@ -153,10 +153,14 @@ def make_sprites(man: dict) -> None:
 def bake_world(man: dict, text_png: dict) -> None:
     import cv2
     import edits
+    import respace
     if LOOK == "clay":
-        bgr = edits.apply(cv2.imread(str(ROOT / "assets" / "work" / "v3_strip_full.png")))
+        bgr = respace.apply(edits.apply(cv2.imread(str(ROOT / "assets" / "work" / "v3_strip_full.png"))))
     else:                        # repainted from the edited strip, edits already in
         bgr = cv2.imread(str(ROOT / "assets" / "work" / f"v3_strip{SUFFIX}.png"))
+        if bgr.shape[0] < L.H_END:
+            raise SystemExit(f"{LOOK}: the repainted strip still has the old spacing ({bgr.shape[0]} rows < {L.H_END}); "
+                             "repaint the re-spaced strip first (build/jimeng/restyle.py, build/v3/restyle_stitch.py)")
     strip = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)).convert("RGBA").crop((0, 0, 1080, L.H_END))
     for s in L.STATICS:
         if "stand" in s:
@@ -221,7 +225,7 @@ def main() -> None:
     unique_sizes(man)
     # launch screen: perspective onto the blank stage screen
     scr, x0, y0 = warp_to_quad(Image.open(text_png["screen_src"]),
-                               [(808, 11657), (968, 11693), (966, 11828), (806, 11790)])
+                               [(808, 9877), (968, 9913), (966, 10048), (806, 10010)])
     scr.save(OUT / "screen_l04.png")
     man["screen_l04"] = dict(file="screen_l04.png", w=scr.width, h=scr.height, x=x0, y=y0)
     make_sprites(man)

@@ -308,21 +308,21 @@ def events(k: int, arrive: float) -> list[dict]:
     if k == 1:
         ev.insert(0, dict(t=1.6, dur=0.9, frm=(700, 0), body=card("S01")))
         ev.append(dict(t=arrive, dur=0.001, frm=(0, 0),
-                       body=sparkles([(350, 4420), (500, 4400), (300, 4510), (545, 4500), (430, 4370), (470, 4560),
-                                      (260, 4450), (600, 4440)], 1)))
+                       body=sparkles([(350, 2970), (500, 2950), (300, 3060), (545, 3050), (430, 2920), (470, 3110),
+                                      (260, 3000), (600, 2990)], 1)))
     elif stop == "L02":
         ev.append(dict(t=arrive + 0.1, dur=3.0, frm=(560, -60), spline=EASE_OUT,
-                       body=actor("sp_urban_pilot", "sp_urban_shadow", (690, 7300), 58,
+                       body=actor("sp_urban_pilot", "sp_urban_shadow", (690, 5850), 58,
                                   [(0, 0), (-70, 12), (-30, 34), (40, 14), (0, 0)], 9)))
         ev.append(dict(t=arrive + 0.4, dur=0.001, frm=(0, 0),
-                       body=fireworks([(640, 6760, 70), (840, 6700, 56), (520, 6650, 48), (930, 6830, 44),
-                                       (760, 6600, 60)], 2)))
+                       body=fireworks([(640, 5310, 70), (840, 5250, 56), (520, 5200, 48), (930, 5380, 44),
+                                       (760, 5150, 60)], 2)))
     elif stop == "L03":
-        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(264, 9800, 96, 34)))
+        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(264, 8020, 96, 34)))
     elif stop == "L04":
-        lawn = [("sp_urban_pilot_s", "sp_urban_shadow_s", (165, 11960), 50),
-                ("sp_st_pilot_s", "sp_st_shadow_s", (300, 11905), 62),
-                ("sp_pro_pilot_s", "sp_st_shadow_s", (405, 12010), 62)]
+        lawn = [("sp_urban_pilot_s", "sp_urban_shadow_s", (165, 10180), 50),
+                ("sp_st_pilot_s", "sp_st_shadow_s", (300, 10125), 62),
+                ("sp_pro_pilot_s", "sp_st_shadow_s", (405, 10230), 62)]
         for i, (key, sh, (x, y), alt) in enumerate(lawn):
             ev.append(dict(t=arrive + 0.2 + i * 0.45, dur=0.001, frm=(0, 0), body=img_c(sh, x + 6, y + alt)))
             ev.append(dict(t=arrive + 0.2 + i * 0.45, dur=2.0, frm=(0, alt - 6), spline=EASE_OUT,
@@ -330,28 +330,28 @@ def events(k: int, arrive: float) -> list[dict]:
         m = MAN["screen_l04"]
         ev.append(dict(t=arrive + 1.6, dur=0.001, frm=(0, 0), body=img("screen_l04", m["x"], m["y"])))
     elif stop == "L05":
-        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(585, 13702, 84, 30)))
+        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(585, 11922, 84, 30)))
     elif stop == "L06":
-        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(283, 14774, 80, 28)))
+        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(283, 14394, 80, 28)))
     elif stop == "L07":
         ev.append(dict(t=arrive + 0.1, dur=3.0, frm=(-700, 40), spline=EASE_OUT,
-                       body=actor("sp_urban_robot", "sp_urban_shadow", (520, 15930), 60,
+                       body=actor("sp_urban_robot", "sp_urban_shadow", (520, 16700), 60,
                                   [(0, 0), (90, -30), (150, 20), (40, 60), (-80, 30), (0, 0)], 12)))
     elif stop == "L08":
         ev.append(dict(t=arrive + 0.1, dur=3.2, frm=(-700, -40), spline=EASE_OUT,
-                       body=actor("sp_pro_pilot", "sp_pro_shadow", (520, 17330), 66,
+                       body=actor("sp_pro_pilot", "sp_pro_shadow", (520, 18100), 66,
                                   [(0, 0), (60, 30), (120, 0), (60, -30), (0, 0)], 10)))
     elif stop == "L10":
-        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(365, 19622, 70, 25)))
+        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(365, 22392, 70, 25)))
     elif stop == "L11":
         ev.append(dict(t=arrive, dur=0.001, frm=(0, 0),
-                       body=sparkles([(140, 20050), (700, 20100), (90, 20300), (735, 20330), (330, 20440),
-                                      (560, 20430), (250, 19990)], 9, size=15)))
+                       body=sparkles([(140, 24070), (700, 24120), (90, 24320), (735, 24350), (330, 24460),
+                                      (560, 24450), (250, 24090)], 9, size=15)))
     elif stop == "S11":
         ev.append(dict(t=arrive - 0.2, dur=0.9, frm=card_from("S11"), body=card("S11")))
         ev.append(dict(t=arrive + 0.6, dur=0.001, frm=(0, 0),
-                       body=fireworks([(470, 21180, 64), (700, 21140, 54), (880, 21230, 48), (300, 21300, 46),
-                                       (590, 21290, 40)], 11)))
+                       body=fireworks([(470, 26000, 64), (700, 25960, 54), (880, 26050, 48), (300, 26120, 46),
+                                       (590, 26110, 40)], 11)))
     return ev
 
 
@@ -433,8 +433,8 @@ def chain(k: int, log: list) -> str:
 
 
 def ambient() -> str:
-    return (snow(0, 5350, 1080, 7700, 46, 5)
-            + leaves(560, 16950, 1080, 17700, 16, 7) + leaves(0, 17000, 330, 17900, 8, 8))
+    return (snow(0, 3900, 1080, 6250, 46, 5)
+            + leaves(560, 17720, 1080, 18470, 16, 7) + leaves(0, 17770, 330, 19220, 10, 8))
 
 
 def build(resolve) -> tuple[str, list]:
