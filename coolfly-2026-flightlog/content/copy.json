@@ -3,7 +3,9 @@
  "article": {
   "title": "CoolFly 2026 飞行日志",
   "intro": "这一年，CoolFly 从杭州起飞，又回到拉斯维加斯。点击画面，翻开我们的 2026 飞行日志。",
-  "comment_prompt": "你最想在哪里看到 CoolFly 飞起来？在评论区告诉我们。"
+  "comment_prompt": "你最想在哪里看到 CoolFly 飞起来？在评论区告诉我们。",
+  "sound_hint": "建议打开声音，先播放下方配乐，再点击画面起飞。",
+  "music": "assets/raw/music/M_v1.mp3"
  },
  "S00": {
   "kicker": "FLIGHT LOG 2026",

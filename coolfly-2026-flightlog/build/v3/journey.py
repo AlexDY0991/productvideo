@@ -564,6 +564,8 @@ def build(resolve) -> tuple[str, list]:
     svg = screen(L.H_END, body)
     intro = COPY["article"]["intro"]
     html = article([
+        # the editor's audio block (the track uploaded to 素材库) goes right after this line, by hand
+        paragraph(COPY["article"]["sound_hint"], size=14, color="#8a8478", align="center", margin="0 16px 10px"),
         paragraph(intro, size=15, color="#3e3e3e", margin="0 16px 18px"),
         svg,
         paragraph(COPY["article"]["comment_prompt"], size=15, color="#3e3e3e", margin="22px 16px 8px"),
