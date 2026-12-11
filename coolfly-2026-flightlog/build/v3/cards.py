@@ -86,9 +86,13 @@ def finale_card(kicker: str, place: str, line: str, when: str, sign: str, logo: 
     ln = f'<div style="font:400 40px/1.6 {F_TXT};color:{TEXT};margin-top:30px;{TYPESET}">{E(line)}</div>'
     data = (f'<div style="display:inline-block;margin-top:30px;padding:16px 22px;border-radius:12px;'
             f'background:rgba(255,90,0,.08);font:600 32px/1 {F_TXT};color:{INK};letter-spacing:1px">{E(when)}</div>')
+    # sign: "中文口号  English line" (two spaces) -> two lines, the English small and spaced out
+    sign_cn, _, sign_en = sign.partition("  ")
     foot = (f'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:44px;'
             f'padding-top:30px;border-top:2px solid {RULE}">'
-            f'<div style="font:600 28px/1 {F_TXT};color:{ORANGE};letter-spacing:4px">{E(sign)}</div>'
+            f'<div><div style="font:700 34px/1 {F_TXT};color:{ORANGE};letter-spacing:4px">{E(sign_cn)}</div>'
+            f'<div style="font:600 20px/1 {F_TXT};color:{GREY};letter-spacing:4px;text-transform:uppercase;'
+            f'margin-top:14px">{E(sign_en)}</div></div>'
             f'<img src="{logo}" style="height:44px;display:block"></div>')
     return _box(w, k + dest + ln + data + foot, pad="52px 60px 52px")
 

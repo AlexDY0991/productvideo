@@ -1,7 +1,7 @@
 """Match pasted mmbiz URLs to local image files and update url_map.json.
 
 Input: the text the export script copied ("COOLFLY_URLS [...]"), saved to a file.
-python3 build/match_urls.py pasted.txt assets/phase0 [assets/final ...]
+python3 build/match_urls.py pasted.txt assets/phase0 [assets/final ...] [--map url_map_v3.json]
 
 Each URL is downloaded and compared with every local image (size first, then a
 small grayscale thumbnail), so upload order does not matter.
@@ -34,6 +34,13 @@ def fetch(url: str) -> Image.Image:
 
 
 def main() -> None:
+    global URL_MAP
+    args = sys.argv[1:]
+    if "--map" in args:
+        i = args.index("--map")
+        URL_MAP = ROOT / args[i + 1]
+        del args[i:i + 2]
+    sys.argv = [sys.argv[0]] + args
     raw = Path(sys.argv[1]).read_text(encoding="utf-8")
     m = re.search(r"\[.*\]", raw, re.S)
     items = json.loads(m.group(0))
@@ -41,7 +48,7 @@ def main() -> None:
     local = {}
     for d in dirs:
         for p in sorted(d.iterdir()):
-            if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".gif"):
+            if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".gif") and not p.name.startswith("_"):
                 im = Image.open(p)
                 local[p.name] = (im.size, thumb(im))
 

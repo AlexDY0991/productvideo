@@ -69,6 +69,27 @@ def warp_to_quad(src: Image.Image, quad: list[tuple[float, float]]) -> tuple[Ima
     return Image.fromarray(a, "RGBA"), x0, y0
 
 
+def unique_sizes(man: dict) -> None:
+    """Give every uploaded image its own pixel size (transparent rows at the bottom), so that build/match_urls.py
+    can tell same-layout cards apart after WeChat re-encodes them."""
+    seen: set = set()
+    for key in sorted(man):
+        m = man[key]
+        p = OUT / m["file"]
+        if p.suffix != ".png":
+            continue
+        w, h = m["w"], m["h"]
+        while (w, h) in seen:
+            h += 1
+        if h != m["h"]:
+            im = Image.open(p).convert("RGBA")
+            pad = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            pad.paste(im, (0, 0))
+            pad.save(p)
+            m["h"] = h
+        seen.add((w, h))
+
+
 # ---------------------------------------------------------------- sprites
 
 def hero_shadow(w: int) -> Image.Image:
@@ -197,6 +218,7 @@ def main() -> None:
             man[j["key"]] = dict(file=Path(j["out"]).name, w=w, h=h)
         elif j["key"].startswith("tag"):
             crop_alpha(Path(j["out"]), pad=0)
+    unique_sizes(man)
     # launch screen: perspective onto the blank stage screen
     scr, x0, y0 = warp_to_quad(Image.open(text_png["screen_src"]),
                                [(808, 11657), (968, 11693), (966, 11828), (806, 11790)])

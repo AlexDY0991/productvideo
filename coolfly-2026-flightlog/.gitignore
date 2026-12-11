@@ -50,3 +50,5 @@ assets/raw/world/*
 !assets/raw/world/EDIT_berlin_v2.png
 !assets/raw/world/EDIT_hq_a.png
 !assets/raw/world/EDIT_dte_b.png
+dist/flightlog_v3_upload_images.zip
+dist/flightlog_v3_2d_upload_images.zip
