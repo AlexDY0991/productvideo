@@ -449,19 +449,38 @@ def tip_content(k: int) -> str:
     return (card(prev) if 1 < k and prev != "S11" else "") + tip
 
 
-def music_button() -> str:
-    """The clay music button with the transparent WeChat audio player laid over it (plain HTML, above the SVG).
+# WeChat's audio card (measured on their own page and scripts, build/v3/audio_probe.js): at most 400 css px wide,
+# padding 24/16 px, its 24 px ▶ button at the right end of the bottom row, centred 28 px from the right edge and
+# 36 px above the bottom edge. While it plays a progress bar appears below that row (the ▶ button ends up 48 px above
+# the bottom); a bigger reader font grows the cover and the title above it.
+CARD_W = 400
+PLAY_X = CARD_W - 28
+PLAY_UP = 42          # aim between 36 (stopped) and 48 (playing), counted from the card's bottom edge
+BOX_H = 220           # the card sits at the bottom of a box this tall, so its growth goes upwards
+PLAY_SCALE = 14       # the ▶ button blown up to 336 px: it alone fills the music button, with room for the shifts
 
-    The player keeps the full column width (its own layout, so its whole card stays the play target) and is cut to
-    the button's height; the button sits in the middle of that band, so a tap on it lands on the card."""
+
+def music_button() -> str:
+    """The clay music button with WeChat's audio card over it, invisible.
+
+    A tap on the card body opens WeChat's full-screen player; only its small ▶ button plays in place. So the card is
+    laid out at its full width at the bottom of a box, shifted so its ▶ button sits in the middle of the music
+    button, scaled up around that button until the ▶ alone fills the window, and clipped to the music button."""
     m = MAN["tip_music"]
     pct = m["w"] / 1080 * 100                   # same scale as the buttons inside the SVG
-    band = round(m["h"] * 390 / 1080) + 8       # css px on a 390 px wide column, a little taller than the button
-    return (f'<section style="margin:0 0 14px;">'
-            f'<section style="width:{pct:.2f}%;margin:0 auto;padding:4px 0;font-size:0;line-height:0;">'
+    band = round(m["h"] * 390 / 1080)           # css px on a 390 px wide column
+    oy = BOX_H - PLAY_UP                        # the aim point inside the box
+    fixed = "max-width:none!important;box-sizing:border-box;-webkit-text-size-adjust:100%;text-size-adjust:100%;"
+    return (f'<section style="width:{pct:.2f}%;margin:0 auto 14px;">'
+            f'<section style="padding:4px 0;font-size:0;line-height:0;">'
             f'<img src="{url("tip_music")}" style="display:block;width:100%;"/></section>'
-            f'<section style="height:{band}px;margin-top:-{band}px;overflow:hidden;opacity:{AUDIO_GHOST:g};">'
-            f'{AUDIO}</section></section>')
+            f'<section style="height:{band}px;margin-top:-{band + 4}px;margin-bottom:4px;overflow:hidden;'
+            f'opacity:{AUDIO_GHOST:g};">'
+            f'<section style="margin-left:50%;width:{CARD_W}px;{fixed}">'
+            f'<section style="width:{CARD_W}px;height:{BOX_H}px;{fixed}display:flex;flex-direction:column;'
+            f'justify-content:flex-end;margin-left:-{PLAY_X}px;margin-top:{band / 2 - oy:g}px;'
+            f'transform:scale({PLAY_SCALE});transform-origin:{PLAY_X}px {oy}px;">'
+            f'{AUDIO}</section></section></section></section>')
 
 
 def rect_for(k: int) -> str:

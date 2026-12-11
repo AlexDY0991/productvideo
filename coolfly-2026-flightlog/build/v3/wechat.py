@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -80,6 +81,8 @@ def main() -> None:
     expect = {k: stats[k] for k in ("svg", "animate", "animateTransform", "foreignObject")}
     if J.AUDIO:                  # the audio block over the music button must survive the editor too
         expect["audio"] = html.count("<mp-common-mpaudio")
+        expect["aim"] = len(re.findall(r"scale\(\s*14\s*\)|justify-content:\s*flex-end|max-width:\s*none\s*!important"
+                                       r"|transform-origin:\s*372px", html, re.I))
     js = INSERT_TMPL.format(name=NAME, html_json=json.dumps(html, ensure_ascii=False), expect_json=json.dumps(expect))
     (DIST / f"{NAME}.insert.js").write_text(js, encoding="utf-8")
     print(f"wrote dist/{NAME}.wechat.html ({len(html.encode()) / 1024:.0f} KB) and dist/{NAME}.insert.js", stats)
