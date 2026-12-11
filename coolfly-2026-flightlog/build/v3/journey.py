@@ -48,6 +48,11 @@ ORANGE = "#FF5A00"
 
 URL = {}
 TIMELINE: list = []
+# The WeChat audio block as the editor stores it (tools/export_audio.js). When present it is laid, invisible, over the
+# cover's tap area inside the first tap's group, so the one tap on 「轻触 · 起飞」 starts the music (the player hears it)
+# and the flight (the click bubbles up to the SVG groups whose animations begin on click). No script is involved.
+AUDIO_FILE = ROOT / "content" / "wechat_audio.html"
+AUDIO = AUDIO_FILE.read_text().strip() if AUDIO_FILE.exists() else ""
 
 
 def url(key: str) -> str:
@@ -438,9 +443,22 @@ def tip_content(k: int) -> str:
     return (card(prev) if 1 < k and prev != "S11" else "") + tip
 
 
+def cover_tap() -> str:
+    """The first tap: the click rect, and on top of it (same group) the invisible audio player, stretched to cover it."""
+    r = click_rect(0, 0, 1080, 1250)
+    if not AUDIO:
+        return r
+    fo = ('<foreignObject x="0" y="0" width="1080" height="1250">'
+          '<section style="width:1080px;height:1250px;overflow:hidden;opacity:0;">'
+          f'<section style="width:1080px;transform:scale(1,24);transform-origin:0 0;">{AUDIO}</section>'
+          '</section></foreignObject>')
+    assert r.endswith("</g>")
+    return r[:-4] + fo + "</g>"
+
+
 def rect_for(k: int) -> str:
     if k == 1:
-        return click_rect(0, 0, 1080, 1250)
+        return cover_tap()
     prev = L.SEGMENTS[k - 2]["to"]
     x, y = STOP_AT[prev]
     cx, cy, cw, ch = card_box(prev)
@@ -565,7 +583,8 @@ def build(resolve) -> tuple[str, list]:
     intro = COPY["article"]["intro"]
     html = article([
         # the editor's audio block (the track uploaded to 素材库) goes right after this line, by hand
-        paragraph(COPY["article"]["sound_hint"], size=14, color="#8a8478", align="center", margin="0 16px 10px"),
+        paragraph(COPY["article"]["sound_hint_tap" if AUDIO else "sound_hint"], size=14, color="#8a8478",
+                  align="center", margin="0 16px 10px"),
         paragraph(intro, size=15, color="#3e3e3e", margin="0 16px 18px"),
         svg,
         paragraph(COPY["article"]["comment_prompt"], size=15, color="#3e3e3e", margin="22px 16px 8px"),
