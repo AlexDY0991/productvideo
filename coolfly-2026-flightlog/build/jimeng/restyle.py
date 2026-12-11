@@ -39,7 +39,8 @@ PROMPT = ("把 {ref} 重新画成 2D 手绘动画电影背景的风格：干净�
           "这只是一次画风重绘：画面里的每一样东西都照着原图画，位置、形状、大小、数量和颜色都和原图一致，"
           "不增加、不删除、不替换任何东西，视角和比例不变。"
           "不要加任何文字；没有景深虚化，整幅同样清晰。")
-VERSIONS = {"a": PROMPT_V1, "b": PROMPT}
+# c: the last window (CES 2027 at dusk) came back in daylight with b
+VERSIONS = {"a": PROMPT_V1, "b": PROMPT, "c": PROMPT + "原图下半部分是黄昏，保持一样的黄昏天色和暖色灯光。"}
 
 
 def windows() -> list[int]:

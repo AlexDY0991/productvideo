@@ -23,6 +23,9 @@ dist/flightlog_v2.preview.standalone.html
 dist/flightlog_v3.standalone.html
 dist/flightlog_v3.video.html
 dist/flightlog_v3_walkthrough.mp4
+dist/flightlog_v3_2d.standalone.html
+dist/flightlog_v3_2d.video.html
+dist/flightlog_v3_2d_walkthrough.mp4
 # v3 world: only the picked tiles (chain.json) and the two retouches used by build/v3/edits.py are kept;
 # the other variants, guides and sheets stay on the Jimeng canvas (notes/jimeng_world_submit.jsonl)
 assets/raw/world/*

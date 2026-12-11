@@ -4,7 +4,7 @@ Windows keep the source geometry, so they go straight back to their y. At each o
   * colour: each side gets half of the LAB mean difference, faded out towards the window's middle;
   * cut: least-difference horizontal seam (image quilting, stitch.seam) with a short feather.
 
-python3 build/v3/restyle_stitch.py [--look 2d] [--pick i=FILE ...]
+python3 build/v3/restyle_stitch.py [--look 2d] [--tag R2Db] [--pick i=FILE ...]
 """
 from __future__ import annotations
 
@@ -23,8 +23,8 @@ from stitch import seam  # noqa: E402
 RAW = ROOT / "assets" / "raw" / "world"
 
 
-def load(i: int, look: str, picks: dict) -> np.ndarray:
-    p = picks.get(i) or RAW / f"R{look.upper()}_w{i:02d}.png"
+def load(i: int, tag: str, picks: dict) -> np.ndarray:
+    p = picks.get(i) or RAW / f"{tag}_w{i:02d}.png"
     im = cv2.imread(str(p), cv2.IMREAD_COLOR)
     if im is None:
         raise SystemExit(f"missing window {i}: {p}")
@@ -43,13 +43,14 @@ def main() -> None:
     global WIN_H
     ap = argparse.ArgumentParser()
     ap.add_argument("--look", default="2d")
-    ap.add_argument("--pick", nargs="*", default=[])
+    ap.add_argument("--tag", default="R2Db", help="file prefix of the repainted windows (restyle.py version)")
+    ap.add_argument("--pick", nargs="*", default=[], help="i=FILE: use another file for window i")
     ap.add_argument("--feather", type=int, default=14)
     args = ap.parse_args()
     meta = json.loads((RAW / f"r{args.look}_windows.json").read_text())
     WIN_H, ys, H = meta["win_h"], meta["ys"], meta["h"]
     picks = {int(k): Path(v) for k, v in (s.split("=", 1) for s in args.pick)}
-    wins = [lab(load(i, args.look, picks)) for i in range(len(ys))]
+    wins = [lab(load(i, args.tag, picks)) for i in range(len(ys))]
 
     # colour: meet halfway at every overlap, the correction fading to zero at each window's middle
     corr = [np.zeros((WIN_H, 1, 3), np.float32) for _ in ys]
