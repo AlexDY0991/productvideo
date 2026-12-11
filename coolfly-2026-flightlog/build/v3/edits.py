@@ -31,7 +31,7 @@ HQ = dict(file=ROOT / "assets" / "raw" / "world" / "EDIT_hq_a.png", x=467, y=196
 
 DTE = dict(file=ROOT / "assets" / "raw" / "world" / "EDIT_dte_b.png", x=0, y=14220, w=1080, h=1080,
            tpl=(700, 720, 1040, 1040),
-           polys=[[(0, 60), (560, 40), (700, 120), (705, 420), (650, 700), (610, 880), (0, 905)],
+           polys=[[(0, 60), (560, 40), (748, 120), (742, 420), (650, 700), (610, 880), (0, 905)],
                   [(850, 30), (1080, 30), (1080, 390), (850, 390)]])
 
 # (x0, y0, x1, y1, source shift or None for inpaint)

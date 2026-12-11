@@ -291,8 +291,8 @@ def card_box(stop: str) -> tuple[float, float, float, float]:
 
 
 def card_from(stop: str) -> tuple[float, float]:
-    x, _ = L.CARDS[stop]
-    return (1100, 0) if x >= 250 else (-1100, 0)
+    x, _, w, _ = card_box(stop)
+    return (1100, 0) if x + w / 2 > 540 else (-1100, 0)
 
 
 def events(k: int, arrive: float) -> list[dict]:
@@ -325,15 +325,21 @@ def events(k: int, arrive: float) -> list[dict]:
                            body=leaf(img_c(key, x, y), loop_translate([(0, 0), (0, -6), (0, 0)], 2.4, begin=-i * 0.8))))
         m = MAN["screen_l04"]
         ev.append(dict(t=arrive + 1.6, dur=0.001, frm=(0, 0), body=img("screen_l04", m["x"], m["y"])))
+    elif stop == "L05":
+        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(585, 13702, 84, 30)))
     elif stop == "L06":
+        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(283, 14774, 80, 28)))
+    elif stop == "L07":
         ev.append(dict(t=arrive + 0.1, dur=3.0, frm=(-700, 40), spline=EASE_OUT,
                        body=actor("sp_urban_robot", "sp_urban_shadow", (520, 15930), 60,
                                   [(0, 0), (90, -30), (150, 20), (40, 60), (-80, 30), (0, 0)], 12)))
-    elif stop == "L07":
+    elif stop == "L08":
         ev.append(dict(t=arrive + 0.1, dur=3.2, frm=(-700, -40), spline=EASE_OUT,
                        body=actor("sp_pro_pilot", "sp_pro_shadow", (520, 17330), 66,
                                   [(0, 0), (60, 30), (120, 0), (60, -30), (0, 0)], 10)))
-    elif stop == "L09":
+    elif stop == "L10":
+        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(365, 19622, 70, 25)))
+    elif stop == "L11":
         ev.append(dict(t=arrive, dur=0.001, frm=(0, 0),
                        body=sparkles([(140, 20050), (700, 20100), (90, 20300), (735, 20330), (330, 20440),
                                       (560, 20430), (250, 19990)], 9, size=15)))
