@@ -35,6 +35,7 @@ INSERT_TMPL = r"""// CoolFly 飞行日志 · {name} · 粘贴到公众号「新�
     animate: (s.match(/<animate[\s>]/gi) || []).length,
     animateTransform: (s.match(/<animateTransform/gi) || []).length,
     foreignObject: (s.match(/<foreignObject/gi) || []).length,
+    audio: (s.match(/<mp-common-mpaudio/gi) || []).length,
   }});
   const fail = (step) => (e) => {{ console.error('❌ ' + step + ' 失败', e); alert('❌ ' + step + ' 失败，请截图控制台发给 Claude'); }};
   api.invoke({{ apiName: 'mp_editor_get_isready', sucCb: (r) => {{

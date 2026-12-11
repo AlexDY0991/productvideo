@@ -67,7 +67,8 @@ def main() -> None:
               f"{zn.stat().st_size / 1e6:.1f} MB): {missing}")
         return
     html, _ = J.build(lambda f: url[f])
-    problems, stats = validate_html(html, image_dir=J.A)
+    # the editor's own audio block (class, src) is WeChat's component, not ours: check everything else
+    problems, stats = validate_html(html.replace(J.AUDIO, "") if J.AUDIO else html, image_dir=J.A)
     hard = [p for p in problems if not p.startswith(SOFT)]
     for p in problems:
         print("  ", "FAIL" if p in hard else "note", p)
@@ -75,6 +76,8 @@ def main() -> None:
         raise SystemExit(1)
     (DIST / f"{NAME}.wechat.html").write_text(html, encoding="utf-8")
     expect = {k: stats[k] for k in ("svg", "animate", "animateTransform", "foreignObject")}
+    if J.AUDIO:                  # the audio block under the cover tap must survive the editor too
+        expect["audio"] = html.count("<mp-common-mpaudio")
     js = INSERT_TMPL.format(name=NAME, html_json=json.dumps(html, ensure_ascii=False), expect_json=json.dumps(expect))
     (DIST / f"{NAME}.insert.js").write_text(js, encoding="utf-8")
     print(f"wrote dist/{NAME}.wechat.html ({len(html.encode()) / 1024:.0f} KB) and dist/{NAME}.insert.js", stats)
