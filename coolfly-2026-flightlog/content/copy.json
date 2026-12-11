@@ -112,7 +112,12 @@
   "kicker": "NEXT STOP · 下一站",
   "place": "拉斯维加斯",
   "line": "2026 年的最后一页，写下下一个目的地。",
-  "when": "2027.01.06–09 · LVCC 北馆 #15927",
-  "sign": "高度，由你定义  Your Will Your altitude."
+  "when": "2027.01.06–09 · LVCC 北馆 #15927"
+ },
+ "FIN": {
+  "kicker": "COOLFLY · 2026 → 2027",
+  "lead": "谢谢你，陪我们飞完 2026。",
+  "sign": "高度，由你定义  Your Will Your altitude.",
+  "tap": "轻触 · 飞向更高"
  }
 }

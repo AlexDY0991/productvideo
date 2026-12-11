@@ -76,8 +76,8 @@ def preface_card(kicker: str, title: str, lines: list[str], w: int = 480) -> str
     return _box(w, k + t + rule + ps, pad="52px 50px 56px")
 
 
-def finale_card(kicker: str, place: str, line: str, when: str, sign: str, logo: str, w: int = 960) -> str:
-    """Next stop: CES 2027. Big destination, one line of copy, the booth, the brand sign-off."""
+def finale_card(kicker: str, place: str, line: str, when: str, w: int = 960) -> str:
+    """Next stop: CES 2027. Big destination, one line of copy, the booth (the sign-off moved to finale_sign)."""
     k = (f'<div style="display:flex;align-items:center;font:600 26px/1 {F_CODE};letter-spacing:5px;color:{ORANGE}">'
          f'{E(kicker)}<div style="flex:1;height:2px;background:{RULE};margin-left:26px"></div></div>')
     dest = (f'<div style="display:flex;align-items:baseline;gap:26px;margin-top:34px">'
@@ -86,15 +86,23 @@ def finale_card(kicker: str, place: str, line: str, when: str, sign: str, logo: 
     ln = f'<div style="font:400 40px/1.6 {F_TXT};color:{TEXT};margin-top:30px;{TYPESET}">{E(line)}</div>'
     data = (f'<div style="display:inline-block;margin-top:30px;padding:16px 22px;border-radius:12px;'
             f'background:rgba(255,90,0,.08);font:600 32px/1 {F_TXT};color:{INK};letter-spacing:1px">{E(when)}</div>')
-    # sign: "中文口号  English line" (two spaces) -> two lines, the English small and spaced out
+    return _box(w, k + dest + ln + data, pad="52px 60px 56px")
+
+
+def finale_sign(kicker: str, lead: str, sign: str, logo: str, w: int = 1080) -> str:
+    """The last screen, set straight on the sunset clouds: a thank-you line, the slogan, the logo."""
+    glow = "text-shadow:0 0 26px rgba(255,247,238,.95),0 0 8px rgba(255,247,238,.9)"
     sign_cn, _, sign_en = sign.partition("  ")
-    foot = (f'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:44px;'
-            f'padding-top:30px;border-top:2px solid {RULE}">'
-            f'<div><div style="font:700 34px/1 {F_TXT};color:{ORANGE};letter-spacing:4px">{E(sign_cn)}</div>'
-            f'<div style="font:600 20px/1 {F_TXT};color:{GREY};letter-spacing:4px;text-transform:uppercase;'
-            f'margin-top:14px">{E(sign_en)}</div></div>'
-            f'<img src="{logo}" style="height:44px;display:block"></div>')
-    return _box(w, k + dest + ln + data + foot, pad="52px 60px 52px")
+    return (f'<div style="position:absolute;left:0;top:30px;width:{w}px;text-align:center">'
+            f'<div style="font:600 26px/1 {F_CODE};color:{ORANGE};letter-spacing:8px;{glow}">{E(kicker)}</div>'
+            f'<div style="font:500 42px/1.4 {F_TXT};color:{TEXT};margin-top:40px;letter-spacing:2px;{glow}">{E(lead)}</div>'
+            f'<div style="font:800 124px/1.1 {F_DISP};color:{INK};margin-top:44px;letter-spacing:10px;{glow}">'
+            f'{E(sign_cn)}</div>'
+            f'<div style="font:600 28px/1 {F_TXT};color:{ORANGE};margin-top:34px;letter-spacing:9px;'
+            f'text-transform:uppercase;{glow}">{E(sign_en)}</div>'
+            f'<div style="width:64px;height:5px;border-radius:3px;background:{ORANGE};margin:52px auto 0"></div>'
+            f'<img src="{logo}" style="height:62px;display:block;margin:50px auto 0;'
+            f'filter:drop-shadow(0 0 14px rgba(255,247,238,.95))"></div>')
 
 
 def tag(num: str, label: str) -> str:

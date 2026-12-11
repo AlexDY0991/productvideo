@@ -1,5 +1,6 @@
-"""Render every image of the v3 journey: world slices (with stands, tags and the cover title baked in),
-aircraft sprites and their shadows, event cards, tip pills and the launch-screen text.
+"""Render every image of the v3 journey: world slices (with stands and the cover title baked in, then the finale
+cloud band), aircraft sprites and their shadows, event cards, clay stop pins and tap buttons (build/v3/clay.py),
+the finale sign and the launch-screen text.
 
 python3 build/v3/assets.py            -> assets/v3/*  and assets/v3/manifest.json
 LOOK=2d python3 build/v3/assets.py     -> assets/v3_2d/*: the same journey on the 2D hand-painted world
@@ -136,6 +137,7 @@ def make_sprites(man: dict) -> None:
 
     save("hero", look_sprite("dreamst_pilot", L.HERO_W))
     save("hero_shadow", hero_shadow(L.HERO_W))
+    save("hero_hi", look_sprite("dreamst_pilot", L.HERO_W * 3))          # the finale climb scales it up
     save("urban_pilot", look_sprite("urban_pilot", 140))
     save("urban_robot", look_sprite("urban_robot", 150))
     save("urban_shadow", soft_ellipse(110, 32, 0.32, 8))
@@ -148,14 +150,31 @@ def make_sprites(man: dict) -> None:
     save("urban_shadow_s", soft_ellipse(74, 22, 0.30, 7))
 
 
+# ---------------------------------------------------------------- clay pins and buttons
+
+def make_clay(man: dict) -> None:
+    """Stop pins (anchor = the pin's tip) and tap buttons (anchor = the orange button's centre)."""
+    import clay
+    for i, (im, (ax, ay)) in enumerate(clay.pins([(idx, label) for idx, label, *_ in L.TAGS])):
+        p = OUT / f"pin_{i:02d}.png"
+        im.save(p, optimize=True)
+        man[f"pin_{i:02d}"] = dict(file=p.name, w=im.width, h=im.height, ax=ax, ay=ay)
+    keys = {"tip_go": "轻触 · 起飞", "tip_next": "轻触 · 继续飞行", "tip_up": COPY["FIN"]["tap"]}
+    for key, (im, (ax, ay)) in zip(keys, clay.buttons(list(keys.values()))):
+        p = OUT / f"{key}.png"
+        im.save(p, optimize=True)
+        man[key] = dict(file=p.name, w=im.width, h=im.height, ax=ax, ay=ay)
+
+
 # ---------------------------------------------------------------- world
 
 def bake_world(man: dict, text_png: dict) -> None:
     import cv2
     import edits
+    import finale
     import respace
     if LOOK == "clay":
-        bgr = respace.apply(edits.apply(cv2.imread(str(ROOT / "assets" / "work" / "v3_strip_full.png"))))
+        bgr = finale.extend(respace.apply(edits.apply(cv2.imread(str(ROOT / "assets" / "work" / "v3_strip_full.png")))))
     else:                        # repainted from the edited strip, edits already in
         bgr = cv2.imread(str(ROOT / "assets" / "work" / f"v3_strip{SUFFIX}.png"))
         if bgr.shape[0] < L.H_END:
@@ -173,9 +192,6 @@ def bake_world(man: dict, text_png: dict) -> None:
         strip.alpha_composite(sp, (round(fx - sp.width / 2), round(fy - sp.height * 0.86)))
     title = Image.open(text_png["title"]).convert("RGBA")
     strip.alpha_composite(title, (0, 0))
-    for i, (idx, label, x, y) in enumerate(L.TAGS):
-        t = Image.open(text_png[f"tag{i}"]).convert("RGBA")
-        strip.alpha_composite(t, (x, y))
     full = strip.convert("RGB")
     WORK.mkdir(parents=True, exist_ok=True)
     full.save(WORK / "world_baked.jpg", quality=88)
@@ -201,8 +217,6 @@ def main() -> None:
         text_png[key] = out
 
     job("title", title_html(), 1080, 520, keep_canvas=True)
-    for i, (idx, label, *_ ) in enumerate(L.TAGS):
-        job(f"tag{i}", C.tag(idx, label), 640, 84, keep_canvas=True)
     job("screen_src", C.launch_screen(), 600, 460, keep_canvas=True)
     s01 = COPY["S01"]
     job("card_S01", C.preface_card(s01["kicker"], s01["title"], s01["lines"]), 540, 1200)
@@ -212,16 +226,15 @@ def main() -> None:
     s11 = COPY["S11"]
     import base64
     logo = "data:image/png;base64," + base64.b64encode((ROOT / "assets" / "brand" / "logo_dark.png").read_bytes()).decode()
-    job("card_S11", C.finale_card(s11["kicker"], s11["place"], s11["line"], s11["when"], s11["sign"], logo), 1020, 820)
-    job("tip_go", C.pill("轻触 · 起飞"), 440, 124)
-    job("tip_next", C.pill("轻触 · 继续飞行"), 480, 124)
+    job("card_S11", C.finale_card(s11["kicker"], s11["place"], s11["line"], s11["when"]), 1020, 820)
+    fin = COPY["FIN"]
+    job("finale_sign", C.finale_sign(fin["kicker"], fin["lead"], fin["sign"], logo), 1080, 760)
     render([{k: v for k, v in j.items() if k in ("html", "width", "height", "out")} for j in jobs])
     for j in jobs:
         if not j["keep"]:
             w, h = crop_alpha(Path(j["out"]))
             man[j["key"]] = dict(file=Path(j["out"]).name, w=w, h=h)
-        elif j["key"].startswith("tag"):
-            crop_alpha(Path(j["out"]), pad=0)
+    make_clay(man)
     unique_sizes(man)
     # launch screen: perspective onto the blank stage screen
     scr, x0, y0 = warp_to_quad(Image.open(text_png["screen_src"]),

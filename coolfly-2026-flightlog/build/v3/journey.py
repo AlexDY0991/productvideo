@@ -94,6 +94,20 @@ def a_path(vals: list[tuple[float, float]], kt: list[float], dur: float, sign: i
             f'begin="click" dur="{fmt(dur)}s" fill="freeze" restart="never"/>')
 
 
+def a_keys(keys: list[tuple[float, float]], kt: list[float], splines: list[str], t: float, dur: float,
+           sign: int = 1) -> str:
+    """Translate through several offsets (a drop with a bounce); the last one is 0 0."""
+    v = ";".join(f"{fmt(x * sign)} {fmt(y * sign)}" for x, y in keys)
+    return (f'<animateTransform attributeName="transform" type="translate" values="{v}" calcMode="spline" '
+            f'keyTimes="{";".join(fmt(k) for k in kt)}" keySplines="{";".join(splines)}" begin="{at(t)}" '
+            f'dur="{fmt(dur)}s" fill="freeze" restart="never"/>')
+
+
+def a_fade_in(t: float, dur: float) -> str:
+    return (f'<animate attributeName="opacity" values="0;1" begin="{at(t)}" dur="{fmt(dur)}s" fill="freeze" '
+            f'restart="never"/>')
+
+
 def a_fade_out(t: float, dur: float) -> str:
     return (f'<animate attributeName="opacity" values="1;0" begin="{at(t)}" dur="{fmt(dur)}s" fill="freeze" '
             f'restart="never"/>')
@@ -134,23 +148,23 @@ def catmull(pts: list[tuple[float, float]], step: float) -> list[tuple[float, fl
     return out
 
 
-def hop_times(pts: list[tuple[float, float]]) -> list[float]:
+def hop_times(pts: list[tuple[float, float]], speed: float = SPEED) -> list[float]:
     """Time at each sample of one hop: accelerate over RAMP px, cruise, brake over RAMP px."""
     s = [0.0]
     for a, b in zip(pts, pts[1:]):
         s.append(s[-1] + math.dist(a, b))
     total = s[-1]
     a = min(RAMP, total / 2.5)
-    t_ramp = 2 * a / SPEED
-    t_cruise = (total - 2 * a) / SPEED
+    t_ramp = 2 * a / speed
+    t_cruise = (total - 2 * a) / speed
 
     def t_of(x: float) -> float:
         if x <= a:
-            return math.sqrt(4 * a * x) / SPEED
+            return math.sqrt(4 * a * x) / speed
         if x <= total - a:
-            return t_ramp + (x - a) / SPEED
+            return t_ramp + (x - a) / speed
         r = total - x
-        return 2 * t_ramp + t_cruise - math.sqrt(4 * a * max(r, 0)) / SPEED
+        return 2 * t_ramp + t_cruise - math.sqrt(4 * a * max(r, 0)) / speed
 
     return [t_of(x) for x in s]
 
@@ -162,7 +176,7 @@ def flight(seg: dict) -> tuple[list[tuple[float, float]], list[float], float]:
     vals, times, t0 = [], [], 0.0
     for i, (c0, c1) in enumerate(zip(cuts, cuts[1:])):
         hop = catmull(pts[c0:c1 + 1], STEP)
-        ts = hop_times(hop)
+        ts = hop_times(hop, seg.get("speed", SPEED))
         for j, (p, t) in enumerate(zip(hop, ts)):
             if vals and j == 0:
                 continue
@@ -243,6 +257,34 @@ def rings(cx: float, cy: float, rx: float, ry: float) -> str:
     return "".join(out)
 
 
+def pulse_ring(cx: float, cy: float, r: float) -> str:
+    """Two rings swelling out of the tap button's orange push button."""
+    out = []
+    for b in (0, -0.8):
+        sc = (f'<animateTransform attributeName="transform" type="scale" values="1;1.9" dur="1.6s" begin="{b}s" '
+              f'repeatCount="indefinite"/>')
+        op = f'<animate attributeName="opacity" values="0.9;0" dur="1.6s" begin="{b}s" repeatCount="indefinite"/>'
+        out.append(g(f'<g>{sc}{op}<circle r="{r}" fill="none" stroke="{ORANGE}" stroke-width="4"/></g>', tr=(cx, cy)))
+    return "".join(out)
+
+
+def pin(i: int) -> str:
+    """Stop pin i (layout.TAGS order), placed by its tip."""
+    m = MAN[f"pin_{i:02d}"]
+    _, _, x, y = L.TAGS[i]
+    return image(url(f"pin_{i:02d}"), x - m["ax"], y - m["ay"], m["w"], m["h"])
+
+
+def pin_box(i: int) -> tuple[float, float, float, float]:
+    m = MAN[f"pin_{i:02d}"]
+    _, _, x, y = L.TAGS[i]
+    return x - m["ax"], y - m["ay"], m["w"], m["h"]
+
+
+DROP = dict(keys=[(0, -150), (0, 9), (0, -3), (0, 0)], kt=[0, 0.58, 0.8, 1],
+            splines=["0.55 0 1 0.45", "0 0 0.58 1", "0.42 0 0.58 1"])
+
+
 def snow(x0: float, y0: float, x1: float, y1: float, n: int, seed: int) -> str:
     rnd = random.Random(seed)
     out = []
@@ -303,6 +345,9 @@ def events(k: int, arrive: float) -> list[dict]:
     """Arrival events of segment k (1-based). t is seconds after the tap."""
     stop = L.SEGMENTS[k - 1]["to"]
     ev: list[dict] = []
+    if stop == "FIN":
+        return finale_events(arrive)
+    ev.append(dict(t=arrive - 0.05, dur=0.8, body=pin(k - 1), **DROP))           # the stop's pin drops in
     if stop != "S11":
         ev.append(dict(t=arrive - 0.15, dur=0.75, frm=card_from(stop), body=card(stop), hide=True))
     if k == 1:
@@ -350,20 +395,47 @@ def events(k: int, arrive: float) -> list[dict]:
     elif stop == "S11":
         ev.append(dict(t=arrive - 0.2, dur=0.9, frm=card_from("S11"), body=card("S11")))
         ev.append(dict(t=arrive + 0.6, dur=0.001, frm=(0, 0),
-                       body=fireworks([(470, 26000, 64), (700, 25960, 54), (880, 26050, 48), (300, 26120, 46),
-                                       (590, 26110, 40)], 11)))
+                       body=fireworks([(800, 26170, 62), (700, 25960, 54), (900, 26020, 48), (960, 26250, 44),
+                                       (600, 26080, 40)], 11)))
     return ev
 
 
-def tip_content(k: int) -> str:
-    """Shown at stop k-1 until tap k: the tip pill and (k > 1) a copy of that stop's card."""
+def finale_events(arrive: float) -> list[dict]:
+    """After the climb: the sign fades in on the clouds where the aircraft was, then a few sparkles."""
+    m = MAN["finale_sign"]
+    return [
+        dict(t=arrive + 0.15, dur=1.8, frm=(0, 46), fade=1.6, spline=EASE_OUT,
+             body=img("finale_sign", (1080 - m["w"]) / 2, L.FINALE_Y)),
+        dict(t=arrive + 1.4, dur=0.001, frm=(0, 0),
+             body=sparkles([(150, L.FINALE_Y + 120), (930, L.FINALE_Y + 90), (90, L.FINALE_Y + 420),
+                            (990, L.FINALE_Y + 380), (220, L.FINALE_Y + 640), (860, L.FINALE_Y + 660),
+                            (540, L.FINALE_Y - 40)], 13, size=16)),
+    ]
+
+
+def tip_key(k: int) -> str:
+    return "tip_go" if k == 1 else "tip_up" if L.SEGMENTS[k - 1]["to"] == "FIN" else "tip_next"
+
+
+def tip_box(k: int) -> tuple[float, float, float, float]:
+    """The tap button under the aircraft waiting at the start of segment k."""
     prev = "S00" if k == 1 else L.SEGMENTS[k - 2]["to"]
     x, y = STOP_AT[prev]
-    key = "tip_go" if k == 1 else "tip_next"
-    w, h = size(key)
-    pulse = loop_opacity([1, 0.55, 1], 1.5, begin=-2)
-    tip = leaf(img(key, x - w / 2 + 8, y + L.ALT + 34), pulse)
-    return (card(prev) if k > 1 else "") + tip
+    w, h = size(tip_key(k))
+    return min(max(x - w / 2, 14), 1066 - w), y + L.ALT + 28, w, h
+
+
+def tip_content(k: int) -> str:
+    """Shown at stop k-1 until tap k: the tap button and (k > 1) a copy of that stop's card (S11's card stays)."""
+    prev = "S00" if k == 1 else L.SEGMENTS[k - 2]["to"]
+    key = tip_key(k)
+    bx, by, w, h = tip_box(k)
+    m = MAN[key]
+    tip = img(key, bx, by) + pulse_ring(bx + m["ax"], by + m["ay"], 36)
+    if L.SEGMENTS[k - 1]["to"] == "FIN":           # the climb: its shadow stays behind and fades with the tip
+        x, y = STOP_AT[prev]
+        tip = img_c("sp_hero_shadow", x + 10, y + L.ALT) + tip
+    return (card(prev) if 1 < k and prev != "S11" else "") + tip
 
 
 def rect_for(k: int) -> str:
@@ -382,23 +454,58 @@ def overlaps(a, b) -> bool:
 
 
 def check_layout() -> list[str]:
-    """Card vs. tip pill vs. hovering hero at every stop (all boxes x, y, w, h)."""
+    """Card vs. tap button vs. hovering hero at every stop, and every pin against cards and stops (boxes x, y, w, h)."""
     out = []
     hw, hh = size("sp_hero")
-    for seg in L.SEGMENTS:
+    stops = [seg["to"] for seg in L.SEGMENTS if seg["to"] != "FIN"]
+    heroes = {}
+    for k, seg in enumerate(L.SEGMENTS, 1):
         stop = seg["to"]
+        if stop == "FIN":
+            continue
         x, y = STOP_AT[stop]
-        hero_box = (x - hw / 2, y - hh / 2, hw, hh + L.ALT)
-        tw, th = size("tip_next")
-        tip_box = (x - tw / 2 + 8, y + L.ALT + 34, tw, th)
+        heroes[stop] = hero_box = (x - hw / 2, y - hh / 2, hw, hh + L.ALT)
         cb = card_box(stop)
         if overlaps(cb, hero_box):
             out.append(f"{stop}: card covers the aircraft")
-        if stop != "S11" and overlaps(cb, tip_box):
-            out.append(f"{stop}: card covers the tip pill")
+        tip = tip_box(k + 1)
+        if stop != "S11" and overlaps(cb, tip):
+            out.append(f"{stop}: card covers the tap button")
         if cb[0] < 0 or cb[0] + cb[2] > 1080:
             out.append(f"{stop}: card leaves the page")
+        if tip[0] < 0 or tip[0] + tip[2] > 1080:
+            out.append(f"{stop}: tap button leaves the page")
+    for i, stop in enumerate(stops):
+        pb = pin_box(i)
+        if pb[0] < 0 or pb[0] + pb[2] > 1080:
+            out.append(f"pin {i + 1}: leaves the page")
+        for other in stops:
+            if overlaps(pb, card_box(other)):
+                out.append(f"pin {i + 1}: under the {other} card")
+            if overlaps(pb, heroes[other]):
+                out.append(f"pin {i + 1}: under the aircraft at {other}")
+        for k in range(1, len(L.SEGMENTS) + 1):
+            if overlaps(pb, tip_box(k)):
+                out.append(f"pin {i + 1}: under tap button {k}")
     return out
+
+
+def climb(p0: tuple[float, float], dur: float, cfly: str) -> str:
+    """The finale: the aircraft (a 3x sprite shown at 1/3) grows as it climbs towards the camera, then fades out.
+    Scale and fade sit on an ancestor of the tap rect (clicks only reach ancestors); the tip inside is
+    un-scaled by a static scale(3), exact until the scale starts at 0.5 s, by when the tip has faded."""
+    x, y = p0
+    s0, s1, t0 = 1 / 3, 0.95, 0.5
+    sc = (f'<animateTransform attributeName="transform" type="scale" values="{s0:.4f};{s1}" calcMode="spline" '
+          f'keyTimes="0;1" keySplines="0.5 0 0.85 0.55" begin="{at(t0)}" dur="{fmt(dur - t0)}s" fill="freeze" '
+          f'restart="never"/>')
+    fade = (f'<animate attributeName="opacity" values="1;0" begin="{at(dur - 0.85)}" dur="0.85s" fill="freeze" '
+            f'restart="never"/>')
+    w, h = size("sp_hero_hi")
+    bob = loop_translate([(0, 0), (0, -24), (0, 0)], 2.6)
+    plane = leaf(image(url("sp_hero_hi"), -w / 2, -h / 2, w, h), bob)
+    return (f'<g transform="translate({fmt(x)} {fmt(y)})"><g transform="scale({s0:.4f})">{sc}{fade}'
+            f'<g transform="scale(3) translate({fmt(-x)} {fmt(-y)})">{cfly}</g>{plane}</g></g>')
 
 
 def chain(k: int, log: list) -> str:
@@ -415,17 +522,25 @@ def chain(k: int, log: list) -> str:
     cfly = f"<g>{a_path(vals, kt, dur, sign=-1)}{tip}</g>"
     last = k == len(L.SEGMENTS)
     hide_fly = "" if last else a_set(-OFF, 0, gate_t)
-    inner = f"<g>{a_path(vals, kt, dur)}{hide_fly}{hero(p0)}{cfly}</g>"
+    if seg["to"] == "FIN":
+        inner = f"<g>{a_path(vals, kt, dur)}{climb(p0, dur, cfly)}</g>"
+    else:
+        inner = f"<g>{a_path(vals, kt, dur)}{hide_fly}{hero(p0)}{cfly}</g>"
     for e in reversed(ev):
         spl = e.get("spline", EASE_OUT)
-        if e["dur"] <= 0.01:
+        if "keys" in e:
+            a_in = a_keys(e["keys"], e["kt"], e["splines"], e["t"], e["dur"])
+            c_in = a_keys(e["keys"], e["kt"], e["splines"], e["t"], e["dur"], sign=-1)
+        elif e["dur"] <= 0.01:
             a_in, c_in = a_set(0, 0, e["t"]), a_set(0, 0, e["t"])
         else:
             a_in, c_in = a_slide(e["frm"], e["t"], e["dur"], spl), a_slide(e["frm"], e["t"], e["dur"], spl, sign=-1)
         a_out = a_set(-OFF, 0, gate_t) if e.get("hide") else ""
         c_out = a_set(OFF, 0, gate_t) if e.get("hide") else ""
+        # a fade on an event layer also fades everything inside it: only after the finale's aircraft is gone
+        fade = a_fade_in(e["t"], e["fade"]) if e.get("fade") else ""
         counter = f'<g transform="translate({OFF} 0)">{c_in}{c_out}{inner}</g>'
-        inner = f'<g transform="translate({-OFF} 0)">{a_in}{a_out}{e["body"]}{counter}</g>'
+        inner = f'<g transform="translate({-OFF} 0)">{a_in}{a_out}{fade}{e["body"]}{counter}</g>'
     if last:
         return inner
     cg = f'<g transform="translate({OFF} 0)">{a_set(0, 0, gate_t)}{inner}</g>'

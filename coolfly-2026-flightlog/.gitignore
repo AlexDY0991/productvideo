@@ -63,3 +63,10 @@ dist/flightlog_v3_2d_upload_images.zip
 !assets/raw/world/RS_shanghai_v2.png
 !assets/raw/world/RS_campus_v1.png
 !assets/raw/world/RS_lake_v2.png
+# clay props v3: only the picks used by build/v3/clay.py are kept
+assets/raw/props_v3/P3_pin_v1.png
+assets/raw/props_v3/P3_plaque_v2.png
+assets/raw/props_v3/P3_button_v2.png
+assets/raw/props_v3/P3_flag_v*.png
+# finale cloud band pick (build/v3/finale.py)
+!assets/raw/world/FN_sky_v1.png

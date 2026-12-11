@@ -4,8 +4,8 @@ One aircraft (Dream ST with pilot) flies down the river from stop to stop. Each 
 STOPS[k-1] to STOPS[k] along WAYPOINTS[k]; points are the aircraft's centre. Coordinates were read
 off the re-spaced strip (assets/work/v3_strip_respaced.png, build/v3/respace.py) with a 50/100 px grid.
 """
-H_END = 26540                    # strip is cut here (the last tile's bottom edge is soft)
-SLICE_H = 1810                   # background slices (15 x ~1.8k px, JPEG)
+H_END = 28040                    # the finale cloud band ends here (build/v3/finale.py)
+SLICE_H = 1810                   # background slices (16 x ~1.8k px, JPEG)
 
 HERO_W = 196                     # hero sprite width
 ALT = 80                         # shadow offset below the hero's centre (low flight, 5-10 m)
@@ -48,6 +48,8 @@ SEGMENTS = [
     dict(to="S11", pts=[(430, 24180), (530, 24270), (560, 24370), (610, 24450), (760, 24540), (620, 24750),
                         (520, 24880), (360, 25050), (320, 25250), (380, 25450), (500, 25600),
                         (575, 25700), (820, 25940), (760, 26120), (650, 26240), (615, 26260)]),       # CES 2027
+    # finale: tap 13 climbs out of the plaza into the sunset cloud sea, growing as it nears the camera, and is gone
+    dict(to="FIN", pts=[(615, 26260), (608, 26380), (585, 26560), (556, 26780), (540, 26960)], speed=210),
 ]
 START = (855, 790)               # hovering over the HQ helipad
 
@@ -60,20 +62,21 @@ STATICS = [
     dict(sprite="dreamst_empty", foot=(365, 22392), w=92, stand=(365, 22388, 62)),   # 进博会 hall floor
 ]
 
-# stop tags baked into the world (index, label, x, y = top-left)
+# stop pins (index, label, x, y = where the pin's tip touches the ground). They are overlay images that drop in when
+# the aircraft arrives (build/v3/clay.py), so they can be redesigned without re-uploading the background slices.
 TAGS = [
-    ("01", "CES · 拉斯维加斯", 36, 2812),
-    ("02", "春晚 · 哈尔滨", 690, 5480),
-    ("03", "EAA · 奥什科什", 400, 7780),
-    ("04", "全球发布会 · 杭州", 620, 9820),
-    ("05", "IFA · 柏林", 330, 11660),
-    ("06", "数贸会 · 杭州", 250, 14060),
-    ("07", "珠海 · 东莞", 120, 16400),
-    ("08", "加拿大", 760, 18090),
-    ("09", "马尔代夫", 700, 19490),
-    ("10", "进博会 · 上海", 200, 22470),
-    ("11", "总部 · 杭州", 610, 24210),
-    ("→", "下一站 · CES 2027", 40, 26105),
+    ("01", "CES · 拉斯维加斯", 76, 2916),
+    ("02", "春晚 · 哈尔滨", 730, 5584),
+    ("03", "EAA · 奥什科什", 440, 7884),
+    ("04", "全球发布会 · 杭州", 660, 9924),
+    ("05", "IFA · 柏林", 370, 11764),
+    ("06", "数贸会 · 杭州", 290, 14164),
+    ("07", "珠海 · 东莞", 160, 16504),
+    ("08", "加拿大", 800, 18194),
+    ("09", "马尔代夫", 740, 19594),
+    ("10", "进博会 · 上海", 330, 22335),
+    ("11", "总部 · 杭州", 725, 24295),
+    ("→", "下一站 · CES 2027", 80, 26209),
 ]
 
 # event cards: stop id -> top-left of the card image (stop cards are 962 px wide with their shadow)
@@ -92,3 +95,4 @@ CARDS = {
     "L11": (118, 23410),             # above the stop: sparkles on the lawn
     "S11": (30, 25420),
 }
+FINALE_Y = 27110                 # top of the finale sign, on the calm stretch of the cloud sea
