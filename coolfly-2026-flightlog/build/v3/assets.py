@@ -74,7 +74,9 @@ def unique_sizes(man: dict) -> None:
     """Give every uploaded image its own pixel size (transparent rows at the bottom), so that build/match_urls.py
     can tell same-layout cards apart after WeChat re-encodes them."""
     seen: set = set()
-    for key in sorted(man):
+    old = OUT / "manifest.json"          # images already in the last manifest first: a new one must not shift them
+    known = json.loads(old.read_text()) if old.exists() else {}
+    for key in sorted(man, key=lambda k: (k not in known, k)):
         m = man[key]
         p = OUT / m["file"]
         if p.suffix != ".png":
@@ -159,7 +161,8 @@ def make_clay(man: dict) -> None:
         p = OUT / f"pin_{i:02d}.png"
         im.save(p, optimize=True)
         man[f"pin_{i:02d}"] = dict(file=p.name, w=im.width, h=im.height, ax=ax, ay=ay)
-    keys = {"tip_go": "轻触 · 起飞", "tip_next": "轻触 · 继续飞行", "tip_up": COPY["FIN"]["tap"]}
+    keys = {"tip_go": "轻触 · 起飞", "tip_next": "轻触 · 继续飞行", "tip_up": COPY["FIN"]["tap"],
+            "tip_music": "轻触 · 打开配乐"}
     for key, (im, (ax, ay)) in zip(keys, clay.buttons(list(keys.values()))):
         p = OUT / f"{key}.png"
         im.save(p, optimize=True)

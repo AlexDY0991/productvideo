@@ -32,14 +32,16 @@ from wechat_out import INSERT_TMPL  # noqa: E402
 DIST = ROOT / "dist"
 MAP = ROOT / "url_map_v3.json"
 SHA = ROOT / "url_map_v3.sha1.json"
-NAME = f"flightlog_v3{J.SUFFIX}"
+NAME = f"flightlog_v3{J.TAG}"
 # the gated chain keeps every stop's loops alive (hidden ones too); measured fine in Chromium, judged on the phone
 SOFT = ("too many loops running",)
 
 
 def files() -> list[str]:
-    out = [m["file"] for m in J.MAN.values() if isinstance(m, dict) and "file" in m]
-    return sorted(set(out + [b["file"] for b in J.MAN["bg"]]))
+    """The images this build uses (the music button only with MUSIC=1)."""
+    used: set = set()
+    J.build(lambda f: used.add(f) or f)
+    return sorted(used)
 
 
 def main() -> None:
@@ -76,7 +78,7 @@ def main() -> None:
         raise SystemExit(1)
     (DIST / f"{NAME}.wechat.html").write_text(html, encoding="utf-8")
     expect = {k: stats[k] for k in ("svg", "animate", "animateTransform", "foreignObject")}
-    if J.AUDIO:                  # the audio block under the cover tap must survive the editor too
+    if J.AUDIO:                  # the audio block over the music button must survive the editor too
         expect["audio"] = html.count("<mp-common-mpaudio")
     js = INSERT_TMPL.format(name=NAME, html_json=json.dumps(html, ensure_ascii=False), expect_json=json.dumps(expect))
     (DIST / f"{NAME}.insert.js").write_text(js, encoding="utf-8")

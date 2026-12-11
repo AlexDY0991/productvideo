@@ -18,6 +18,8 @@ has children: they come in with a translate that their counter layer cancels for
 
 python3 build/v3/journey.py   -> dist/flightlog_v3.preview.html (+ .standalone.html with data URIs)
 LOOK=2d python3 build/v3/journey.py   -> dist/flightlog_v3_2d.* (same journey on the hand-painted world)
+MUSIC=1 python3 build/v3/journey.py   -> dist/flightlog_v3_music.* (music button above the cover, needs
+                                         content/wechat_audio.html from tools/export_audio.js)
 """
 from __future__ import annotations
 
@@ -48,15 +50,19 @@ ORANGE = "#FF5A00"
 
 URL = {}
 TIMELINE: list = []
-# The WeChat audio block as the editor stores it (tools/export_audio.js). When present it is laid, invisible, over the
-# cover's tap area inside the first tap's group, so the one tap on 「轻触 · 起飞」 starts the music (the player hears it)
-# and the flight (the click bubbles up to the SVG groups whose animations begin on click). No script is involved.
+# The WeChat audio block as the editor stores it (tools/export_audio.js). Audio cannot start from inside the SVG
+# (tested: a player laid in a foreignObject neither played nor let later taps through), so when present it goes
+# above the cover, transparent, over a clay 「轻触 · 打开配乐」 button: the reader's tap lands on the real player.
+# MUSIC=1 builds that version (dist/flightlog_v3_music.*); the default build has no audio.
 AUDIO_FILE = ROOT / "content" / "wechat_audio.html"
-AUDIO = AUDIO_FILE.read_text().strip() if AUDIO_FILE.exists() else ""
+AUDIO_GHOST = float(os.environ.get("AUDIO_GHOST", "0"))     # >0: show the player faintly, to check its position
+AUDIO = AUDIO_FILE.read_text().strip() if os.environ.get("MUSIC") == "1" and AUDIO_FILE.exists() else ""
+TAG = SUFFIX + ("_music" if AUDIO else "") + ("_ghost" if AUDIO and AUDIO_GHOST else "")   # output name
+RESOLVE: list = [str]                                       # file name -> src, set by build()
 
 
 def url(key: str) -> str:
-    return URL[key]
+    return RESOLVE[0](URL[key])
 
 
 def size(key: str) -> tuple[int, int]:
@@ -443,22 +449,24 @@ def tip_content(k: int) -> str:
     return (card(prev) if 1 < k and prev != "S11" else "") + tip
 
 
-def cover_tap() -> str:
-    """The first tap: the click rect, and on top of it (same group) the invisible audio player, stretched to cover it."""
-    r = click_rect(0, 0, 1080, 1250)
-    if not AUDIO:
-        return r
-    fo = ('<foreignObject x="0" y="0" width="1080" height="1250">'
-          '<section style="width:1080px;height:1250px;overflow:hidden;opacity:0;pointer-events:auto;">'
-          f'<section style="width:1080px;transform:scale(1,24);transform-origin:0 0;">{AUDIO}</section>'
-          '</section></foreignObject>')
-    assert r.endswith("</g>")
-    return r[:-4] + fo + "</g>"
+def music_button() -> str:
+    """The clay music button with the transparent WeChat audio player laid over it (plain HTML, above the SVG).
+
+    The player keeps the full column width (its own layout, so its whole card stays the play target) and is cut to
+    the button's height; the button sits in the middle of that band, so a tap on it lands on the card."""
+    m = MAN["tip_music"]
+    pct = m["w"] / 1080 * 100                   # same scale as the buttons inside the SVG
+    band = round(m["h"] * 390 / 1080) + 8       # css px on a 390 px wide column, a little taller than the button
+    return (f'<section style="margin:0 0 14px;">'
+            f'<section style="width:{pct:.2f}%;margin:0 auto;padding:4px 0;font-size:0;line-height:0;">'
+            f'<img src="{url("tip_music")}" style="display:block;width:100%;"/></section>'
+            f'<section style="height:{band}px;margin-top:-{band}px;overflow:hidden;opacity:{AUDIO_GHOST:g};">'
+            f'{AUDIO}</section></section>')
 
 
 def rect_for(k: int) -> str:
     if k == 1:
-        return cover_tap()
+        return click_rect(0, 0, 1080, 1250)
     prev = L.SEGMENTS[k - 2]["to"]
     x, y = STOP_AT[prev]
     cx, cy, cw, ch = card_box(prev)
@@ -573,19 +581,20 @@ def ambient() -> str:
 def build(resolve) -> tuple[str, list]:
     URL.clear()
     TIMELINE.clear()
+    RESOLVE[0] = resolve                     # resolved on use, so the WeChat build asks only for images it uses
     for k, m in MAN.items():
         if isinstance(m, dict) and "file" in m:
-            URL[k] = resolve(m["file"])
+            URL[k] = m["file"]
     bg = "".join(image(resolve(b["file"]), 0, b["y"], 1080, b["h"]) for b in MAN["bg"])
     log: list = []
     body = bg + ambient() + chain(1, log)
     svg = screen(L.H_END, body)
     intro = COPY["article"]["intro"]
     html = article([
-        # the editor's audio block (the track uploaded to 素材库) goes right after this line, by hand
-        paragraph(COPY["article"]["sound_hint_tap" if AUDIO else "sound_hint"], size=14, color="#8a8478",
-                  align="center", margin="0 16px 10px"),
+        *([] if AUDIO else [paragraph(COPY["article"]["sound_hint"], size=14, color="#8a8478", align="center",
+                                      margin="0 16px 10px")]),
         paragraph(intro, size=15, color="#3e3e3e", margin="0 16px 18px"),
+        *([music_button()] if AUDIO else []),
         svg,
         paragraph(COPY["article"]["comment_prompt"], size=15, color="#3e3e3e", margin="22px 16px 8px"),
     ])
@@ -609,8 +618,8 @@ def main() -> None:
     (ROOT / "assets" / "work" / f"v3{SUFFIX}").mkdir(parents=True, exist_ok=True)
     (ROOT / "assets" / "work" / f"v3{SUFFIX}" / "timeline.json").write_text(json.dumps(dict(h=L.H_END, segs=TIMELINE)))
     print("svg html bytes:", len(html.encode()))
-    (dist / f"flightlog_v3{SUFFIX}.body.html").write_text(html)
-    (dist / f"flightlog_v3{SUFFIX}.preview.html").write_text(page(html, f"CoolFly 2026 飞行日志 · v3{SUFFIX}"))
+    (dist / f"flightlog_v3{TAG}.body.html").write_text(html)
+    (dist / f"flightlog_v3{TAG}.preview.html").write_text(page(html, f"CoolFly 2026 飞行日志 · v3{TAG}"))
     import base64
 
     def data(f: str) -> str:
@@ -619,7 +628,7 @@ def main() -> None:
         return f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()
 
     html2, _ = build(data)
-    (dist / f"flightlog_v3{SUFFIX}.standalone.html").write_text(page(html2, "CoolFly 2026 飞行日志"))
+    (dist / f"flightlog_v3{TAG}.standalone.html").write_text(page(html2, "CoolFly 2026 飞行日志"))
     print("standalone MB:", round(len(html2) / 1e6, 2))
 
 
