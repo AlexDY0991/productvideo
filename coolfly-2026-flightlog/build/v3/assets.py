@@ -2,10 +2,13 @@
 aircraft sprites and their shadows, event cards, tip pills and the launch-screen text.
 
 python3 build/v3/assets.py            -> assets/v3/*  and assets/v3/manifest.json
+LOOK=2d python3 build/v3/assets.py     -> assets/v3_2d/*: the same journey on the 2D hand-painted world
+                                          (assets/work/v3_strip_2d.png, from build/v3/restyle_stitch.py)
 """
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -21,8 +24,10 @@ from kit import BODY, F_CJK, F_MONO, GREY, INK, ORANGE, PAGE, render  # noqa: E4
 import cards as C  # noqa: E402
 import layout as L  # noqa: E402
 
-OUT = ROOT / "assets" / "v3"
-WORK = ROOT / "assets" / "work" / "v3"
+LOOK = os.environ.get("LOOK", "clay")              # clay (miniature) | 2d (hand-painted animation)
+SUFFIX = "" if LOOK == "clay" else f"_{LOOK}"
+OUT = ROOT / "assets" / f"v3{SUFFIX}"
+WORK = ROOT / "assets" / "work" / f"v3{SUFFIX}"
 COPY = json.loads((ROOT / "content" / "copy.json").read_text())
 LEGS = {l["id"]: l for l in COPY["legs"]}
 F_PLEX = "'IBM Plex Sans','Noto Sans CJK SC',sans-serif"
@@ -70,23 +75,55 @@ def hero_shadow(w: int) -> Image.Image:
     return soft_ellipse(w * 0.62, w * 0.17, 0.34, 9)
 
 
+def toon(key: str, width: int) -> Image.Image:
+    """Official render in a cel look for the painted world: flattened colour, soft inner lines, ink outline.
+    Pure image processing of the render (the aircraft is never redrawn by a model)."""
+    import cv2
+    big = np.array(sprite(key, width * 2))
+    rgb, a = big[..., :3].copy(), big[..., 3]
+    sm = rgb
+    for _ in range(2):
+        sm = cv2.bilateralFilter(sm, 7, 38, 7)
+    m = a > 100
+    px = sm[m].reshape(-1, 3).astype(np.float32)
+    k = min(14, max(2, len(px) // 50))
+    _, lab, cen = cv2.kmeans(px, k, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0), 2,
+                             cv2.KMEANS_PP_CENTERS)
+    flat = sm.copy()
+    flat[m] = cen[lab.ravel()].astype(np.uint8)
+    out = (0.6 * flat + 0.4 * sm).astype(np.float32)
+    # lift the darkest greys a little: carbon parts read as painted, not as black holes
+    out = 255 - (255 - out) * 0.9
+    ink = np.array([62, 52, 44], np.float32)
+    body = (a > 128).astype(np.uint8)
+    ring = cv2.dilate(body, np.ones((3, 3), np.uint8)) - body
+    out[ring > 0] = ink
+    alpha = np.maximum(a, (ring * 230).astype(np.uint8))
+    im = Image.fromarray(np.dstack([np.clip(out, 0, 255).astype(np.uint8), alpha]), "RGBA")
+    return im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+
+
+def look_sprite(key: str, width: int) -> Image.Image:
+    return toon(key, width) if LOOK == "2d" else sprite(key, width)
+
+
 def make_sprites(man: dict) -> None:
     def save(key: str, im: Image.Image) -> None:
         p = OUT / f"sp_{key}.png"
         im.save(p)
         man[f"sp_{key}"] = dict(file=p.name, w=im.width, h=im.height)
 
-    save("hero", sprite("dreamst_pilot", L.HERO_W))
+    save("hero", look_sprite("dreamst_pilot", L.HERO_W))
     save("hero_shadow", hero_shadow(L.HERO_W))
-    save("urban_pilot", sprite("urban_pilot", 140))
-    save("urban_robot", sprite("urban_robot", 150))
+    save("urban_pilot", look_sprite("urban_pilot", 140))
+    save("urban_robot", look_sprite("urban_robot", 150))
     save("urban_shadow", soft_ellipse(110, 32, 0.32, 8))
-    save("pro_pilot", sprite("dreampro_pilot", 150))
+    save("pro_pilot", look_sprite("dreampro_pilot", 150))
     save("pro_shadow", hero_shadow(150))
-    save("st_pilot_s", sprite("dreamst_pilot", 132))
+    save("st_pilot_s", look_sprite("dreamst_pilot", 132))
     save("st_shadow_s", hero_shadow(132))
-    save("pro_pilot_s", sprite("dreampro_pilot", 132))
-    save("urban_pilot_s", sprite("urban_pilot", 92))
+    save("pro_pilot_s", look_sprite("dreampro_pilot", 132))
+    save("urban_pilot_s", look_sprite("urban_pilot", 92))
     save("urban_shadow_s", soft_ellipse(74, 22, 0.30, 7))
 
 
@@ -95,13 +132,16 @@ def make_sprites(man: dict) -> None:
 def bake_world(man: dict, text_png: dict) -> None:
     import cv2
     import edits
-    bgr = edits.apply(cv2.imread(str(ROOT / "assets" / "work" / "v3_strip_full.png")))
+    if LOOK == "clay":
+        bgr = edits.apply(cv2.imread(str(ROOT / "assets" / "work" / "v3_strip_full.png")))
+    else:                        # repainted from the edited strip, edits already in
+        bgr = cv2.imread(str(ROOT / "assets" / "work" / f"v3_strip{SUFFIX}.png"))
     strip = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)).convert("RGBA").crop((0, 0, 1080, L.H_END))
     for s in L.STATICS:
         if "stand" in s:
             cx, cy, rx = s["stand"]
             draw_stand(strip, cx, cy, rx)
-        sp = sprite(s["sprite"], s["w"])
+        sp = look_sprite(s["sprite"], s["w"])
         fx, fy = s["foot"]
         sh = soft_ellipse(s["w"] * 0.7, s["w"] * 0.2, 0.38, 6)
         strip.alpha_composite(sh, (round(fx - sh.width / 2), round(fy - sh.height / 2)))

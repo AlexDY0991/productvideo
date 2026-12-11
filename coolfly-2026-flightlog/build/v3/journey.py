@@ -17,11 +17,13 @@ off-canvas until GATE_k opens at the moment the aircraft arrives. Events never a
 has children: they come in with a translate that their counter layer cancels for everything inside.
 
 python3 build/v3/journey.py   -> dist/flightlog_v3.preview.html (+ .standalone.html with data URIs)
+LOOK=2d python3 build/v3/journey.py   -> dist/flightlog_v3_2d.* (same journey on the hand-painted world)
 """
 from __future__ import annotations
 
 import json
 import math
+import os
 import random
 import sys
 from pathlib import Path
@@ -33,7 +35,9 @@ import layout as L  # noqa: E402
 from svgkit import (EASE, EASE_OUT, article, click_rect, fmt, image, leaf, loop_opacity,  # noqa: E402
                     loop_rotate, loop_translate, paragraph, screen)
 
-A = ROOT / "assets" / "v3"
+LOOK = os.environ.get("LOOK", "clay")              # clay | 2d (see assets.py)
+SUFFIX = "" if LOOK == "clay" else f"_{LOOK}"
+A = ROOT / "assets" / f"v3{SUFFIX}"
 MAN = json.loads((A / "manifest.json").read_text())
 COPY = json.loads((ROOT / "content" / "copy.json").read_text())
 SPEED = 470.0          # px/s along the river
@@ -461,15 +465,16 @@ def page(html: str, title: str) -> str:
 def main() -> None:
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
-    html, log = build(lambda f: f"../assets/v3/{f}")
+    html, log = build(lambda f: f"../assets/v3{SUFFIX}/{f}")
     for w in check_layout():
         print("LAYOUT:", w)
     for row in log:
         print(row)
-    (ROOT / "assets" / "work" / "v3" / "timeline.json").write_text(json.dumps(dict(h=L.H_END, segs=TIMELINE)))
+    (ROOT / "assets" / "work" / f"v3{SUFFIX}").mkdir(parents=True, exist_ok=True)
+    (ROOT / "assets" / "work" / f"v3{SUFFIX}" / "timeline.json").write_text(json.dumps(dict(h=L.H_END, segs=TIMELINE)))
     print("svg html bytes:", len(html.encode()))
-    (dist / "flightlog_v3.body.html").write_text(html)
-    (dist / "flightlog_v3.preview.html").write_text(page(html, "CoolFly 2026 飞行日志 · v3"))
+    (dist / f"flightlog_v3{SUFFIX}.body.html").write_text(html)
+    (dist / f"flightlog_v3{SUFFIX}.preview.html").write_text(page(html, f"CoolFly 2026 飞行日志 · v3{SUFFIX}"))
     import base64
 
     def data(f: str) -> str:
@@ -478,7 +483,7 @@ def main() -> None:
         return f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()
 
     html2, _ = build(data)
-    (dist / "flightlog_v3.standalone.html").write_text(page(html2, "CoolFly 2026 飞行日志"))
+    (dist / f"flightlog_v3{SUFFIX}.standalone.html").write_text(page(html2, "CoolFly 2026 飞行日志"))
     print("standalone MB:", round(len(html2) / 1e6, 2))
 
 
