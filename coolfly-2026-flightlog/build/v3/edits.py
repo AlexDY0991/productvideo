@@ -8,6 +8,10 @@ hq_river: from the CIIE river down to the HQ lawn the way ran over an office blo
 on them. Jimeng removed that block (the hidden river now runs openly between the bridges) and cleared both
 bridges (assets/raw/world/EDIT_hq_a.png, from the 540x540 crop at (467, 19625); build/jimeng/retouch.py hq).
 
+dte_expo: France was dropped as a stop, so its lavender fields became the Hangzhou expo for 数贸会 (Sept 2026):
+a cutaway hall with an empty round stand, and a tea garden (assets/raw/world/EDIT_dte_b.png, from the 1080x1080
+crop at (0, 14220); build/jimeng/retouch.py dte).
+
 ces_deck: the aircraft hovers over the wooden deck in front of the CES hall; the one figure standing on the deck
 and the figure and dog right beside it are removed (clone along the planks / inpaint on plain paving), so no one
 is under the aircraft.
@@ -24,6 +28,11 @@ BERLIN = dict(file=ROOT / "assets" / "raw" / "world" / "EDIT_berlin_v2.png", x=5
 HQ = dict(file=ROOT / "assets" / "raw" / "world" / "EDIT_hq_a.png", x=467, y=19625, w=540, h=540,
           poly=[(185, 50), (470, 40), (470, 120), (420, 200), (400, 290), (360, 345), (345, 385), (150, 385),
                 (140, 300), (150, 190), (175, 110)])
+
+DTE = dict(file=ROOT / "assets" / "raw" / "world" / "EDIT_dte_b.png", x=0, y=14220, w=1080, h=1080,
+           tpl=(700, 720, 1040, 1040),
+           polys=[[(0, 60), (560, 40), (700, 120), (705, 420), (650, 700), (610, 880), (0, 905)],
+                  [(850, 30), (1080, 30), (1080, 390), (850, 390)]])
 
 # (x0, y0, x1, y1, source shift or None for inpaint)
 PEOPLE = [(233, 4699, 253, 4723, (31, 25)),     # on the CES deck
@@ -57,15 +66,17 @@ def patch(bgr: np.ndarray, spec: dict, feather: float = 18) -> np.ndarray:
     x, y, w, h = spec["x"], spec["y"], spec["w"], spec["h"]
     new = cv2.resize(cv2.imread(str(spec["file"])), (w, h), interpolation=cv2.INTER_AREA)
     old = bgr[y:y + h, x:x + w]
-    # small shift correction: match the untouched top-left quarter
-    tpl = new[40:h // 3, 20:w // 3]
+    # small shift correction: match an untouched part (top-left third unless the spot names one)
+    tx0, ty0, tx1, ty1 = spec.get("tpl", (20, 40, w // 3, h // 3))
+    tpl = new[ty0:ty1, tx0:tx1]
     r = cv2.matchTemplate(old, tpl, cv2.TM_CCOEFF_NORMED)
     _, score, _, (mx, my) = cv2.minMaxLoc(r)
-    dx, dy = mx - 20, my - 40
+    dx, dy = mx - tx0, my - ty0
     m_shift = np.float32([[1, 0, dx], [0, 1, dy]])
     new = cv2.warpAffine(new, m_shift, (w, h), borderMode=cv2.BORDER_REPLICATE)
     mask = np.zeros((h, w), np.float32)
-    cv2.fillPoly(mask, [np.int32(spec["poly"])], 1.0)
+    for poly in spec.get("polys", [spec.get("poly")]):
+        cv2.fillPoly(mask, [np.int32(poly)], 1.0)
     mask = cv2.GaussianBlur(mask, (0, 0), feather)[..., None]
     out = bgr.copy()
     out[y:y + h, x:x + w] = (new * mask + old * (1 - mask)).astype(np.uint8)
@@ -74,4 +85,4 @@ def patch(bgr: np.ndarray, spec: dict, feather: float = 18) -> np.ndarray:
 
 
 def apply(bgr: np.ndarray) -> np.ndarray:
-    return clear_people(patch(patch(bgr, BERLIN), HQ))
+    return clear_people(patch(patch(patch(bgr, BERLIN), HQ), DTE))

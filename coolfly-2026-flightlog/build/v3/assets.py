@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "build" / "v2"))
 sys.path.insert(0, str(ROOT / "build" / "v3"))
 from compose import draw_stand, soft_ellipse, sprite  # noqa: E402
 from kit import BODY, F_CJK, F_MONO, GREY, INK, ORANGE, PAGE, render  # noqa: E402
+import cards as C  # noqa: E402
 import layout as L  # noqa: E402
 
 OUT = ROOT / "assets" / "v3"
@@ -37,62 +38,15 @@ def crop_alpha(path: Path, pad: int = 2) -> tuple[int, int]:
 
 # ---------------------------------------------------------------- text images
 
-def card_html(idx: str, meta: str, title: str, body: str, w: int = 680, kicker_color: str = ORANGE) -> str:
-    return (
-        f'<div style="position:absolute;left:28px;top:20px;width:{w - 56}px;box-sizing:border-box;padding:38px 44px 42px;'
-        f'background:{PAGE};border-radius:28px;box-shadow:0 22px 44px rgba(52,40,26,.30),0 3px 8px rgba(52,40,26,.16);">'
-        f'<div style="display:flex;align-items:center;gap:18px;font:600 26px/1 {F_MONO};color:{kicker_color};'
-        f'letter-spacing:2px">{idx}<span style="flex:1;height:2px;background:{ORANGE};opacity:.35"></span>'
-        f'<span style="color:{GREY};font-weight:500;letter-spacing:1px">{meta}</span></div>'
-        f'<div style="font:700 52px/1.25 {F_CJK};color:{INK};margin-top:22px;letter-spacing:1px">{title}</div>'
-        f'<div style="font:400 33px/1.62 {F_CJK};color:{BODY};margin-top:14px;text-align:justify">{body}</div>'
-        f'</div>'
-    )
-
-
-def pill_html(text: str, dark: bool = True) -> str:
-    bg, fg = (INK, "#fff") if dark else ("rgba(255,255,255,.94)", INK)
-    return (
-        f'<div style="position:absolute;left:16px;top:12px;display:inline-flex;align-items:center;gap:16px;'
-        f'padding:18px 32px 18px 26px;background:{bg};border-radius:60px;font:500 32px/1 {F_CJK};color:{fg};'
-        f'letter-spacing:3px;box-shadow:0 10px 22px rgba(0,0,0,.26)">'
-        f'<span style="width:16px;height:16px;border-radius:50%;background:{ORANGE};box-shadow:0 0 0 6px rgba(255,90,0,.28)">'
-        f'</span>{text}</div>'
-    )
-
-
-def tag_html(idx: str, label: str) -> str:
-    return (
-        f'<div style="position:absolute;left:10px;top:8px;display:inline-flex;align-items:center;gap:12px;'
-        f'padding:11px 20px 11px 14px;background:rgba(255,255,255,.93);border-radius:40px;'
-        f'font:600 23px/1 {F_MONO};color:{INK};letter-spacing:1.5px;box-shadow:0 6px 14px rgba(40,30,20,.22)">'
-        f'<span style="display:inline-block;min-width:34px;height:34px;line-height:34px;border-radius:17px;'
-        f'background:{ORANGE};color:#fff;text-align:center;font-size:19px;letter-spacing:0">{idx}</span>'
-        f'<span style="font-family:{F_MONO}">{label}</span></div>'
-    )
-
-
 def title_html() -> str:
     return (
         f'<div style="position:absolute;left:0;top:0;width:1080px;text-align:center">'
-        f'<div style="font:600 26px/1 {F_MONO};color:{ORANGE};letter-spacing:9px;margin-top:118px">'
+        f'<div style="font:600 26px/1 {C.F_CODE};color:{ORANGE};letter-spacing:9px;margin-top:118px">'
         f'COOLFLY · FLIGHT LOG 2026</div>'
-        f'<div style="font:700 112px/1.08 {F_PLEX};color:{INK};margin-top:34px;letter-spacing:-1px">CoolFly 2026</div>'
-        f'<div style="font:700 112px/1.08 {F_CJK};color:{INK};letter-spacing:14px;margin-top:4px">飞行日志</div>'
-        f'<div style="font:400 36px/1 {F_CJK};color:{BODY};margin-top:34px;letter-spacing:6px">'
+        f'<div style="font:700 116px/1.08 {C.F_DISP};color:{INK};margin-top:34px;letter-spacing:-2px">CoolFly 2026</div>'
+        f'<div style="font:700 112px/1.08 {C.F_DISP};color:{INK};letter-spacing:14px;margin-top:4px">飞行日志</div>'
+        f'<div style="font:400 38px/1 {C.F_TXT};color:{BODY};margin-top:36px;letter-spacing:6px">'
         f'{COPY["S00"]["title_after_click"]}</div>'
-        f'</div>'
-    )
-
-
-def screen_text_html() -> str:
-    return (
-        f'<div style="position:absolute;left:0;top:0;width:600px;height:460px;display:flex;flex-direction:column;'
-        f'align-items:center;justify-content:center;background:{INK}">'
-        f'<div style="font:600 40px/1 {F_MONO};color:{ORANGE};letter-spacing:10px">COOLFLY</div>'
-        f'<div style="font:700 92px/1.05 {F_PLEX};color:#fff;margin-top:26px;letter-spacing:2px">BORN TO</div>'
-        f'<div style="font:700 92px/1.05 {F_PLEX};color:#fff;letter-spacing:2px">RISE</div>'
-        f'<div style="font:500 44px/1 {F_CJK};color:#fff;opacity:.85;margin-top:26px;letter-spacing:12px">生而向上</div>'
         f'</div>'
     )
 
@@ -183,22 +137,19 @@ def main() -> None:
 
     job("title", title_html(), 1080, 520, keep_canvas=True)
     for i, (idx, label, *_ ) in enumerate(L.TAGS):
-        job(f"tag{i}", tag_html(idx, label), 520, 80, keep_canvas=True)
-    job("screen_src", screen_text_html(), 600, 460, keep_canvas=True)
-    s01 = COPY["S01"]["lines"]
-    job("card_S01", card_html("2026", "HGH", "这一年的航程", "".join(s01), w=490), 490, 760)
-    for lid, leg in LEGS.items():
-        meta = {"L01": "2026.01 · LAS", "L02": "2026.02 · 春晚", "L03": "2026.07 · OSH", "L04": "08.13 · HGH",
-                "L05": "2026.09 · BER/FR", "L06": "2026.09–10", "L07": "2026 Q3", "L08": "2026.10 · MLE",
-                "L09": "2026.11–12"}[lid]
-        job(f"card_{lid}", card_html(lid[1:], meta, leg["title"], leg["body"]), 680, 700)
-    s11 = COPY["S11"]["lines"]
-    job("card_S11", card_html("NEXT", "2027.01 · LAS", "下一站：CES 2027",
-                              f'{s11[0]}<br><span style="color:{INK};font-weight:700">{s11[2]}</span><br>'
-                              f'<span style="font-family:{F_MONO};color:{ORANGE};font-weight:600;letter-spacing:2px">'
-                              f'{s11[3]}</span>', w=960), 960, 620)
-    job("tip_go", pill_html("轻触 · 起飞"), 420, 120)
-    job("tip_next", pill_html("轻触 · 继续飞行"), 460, 120)
+        job(f"tag{i}", C.tag(idx, label), 640, 84, keep_canvas=True)
+    job("screen_src", C.launch_screen(), 600, 460, keep_canvas=True)
+    s01 = COPY["S01"]
+    job("card_S01", C.preface_card(s01["kicker"], s01["title"], s01["lines"]), 540, 1200)
+    for leg in COPY["legs"]:
+        job(f"card_{leg['id']}", C.stop_card(leg["id"][1:], leg["place"], leg["date"], leg["title"], leg["body"],
+                                              of=len(COPY["legs"])), 960, 800)
+    s11 = COPY["S11"]
+    import base64
+    logo = "data:image/png;base64," + base64.b64encode((ROOT / "assets" / "brand" / "logo_dark.png").read_bytes()).decode()
+    job("card_S11", C.finale_card(s11["kicker"], s11["place"], s11["line"], s11["when"], s11["sign"], logo), 1020, 820)
+    job("tip_go", C.pill("轻触 · 起飞"), 440, 124)
+    job("tip_next", C.pill("轻触 · 继续飞行"), 480, 124)
     render([{k: v for k, v in j.items() if k in ("html", "width", "height", "out")} for j in jobs])
     for j in jobs:
         if not j["keep"]:

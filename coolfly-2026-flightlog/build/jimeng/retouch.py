@@ -5,6 +5,7 @@ Variant "a" sends the crop as is; variant "b" first roughs the change in (colour
 exactly where to paint. The result is blended back by build/v3/edits.py.
 
 python3 build/jimeng/retouch.py hq      -> assets/raw/world/EDIT_hq_a.png, EDIT_hq_b.png
+python3 build/jimeng/retouch.py dte     -> assets/raw/world/EDIT_dte_a.png, EDIT_dte_b.png
 """
 from __future__ import annotations
 
@@ -43,6 +44,25 @@ SPOTS = {
     ),
 }
 
+SPOTS["dte"] = dict(
+    # France was dropped as a stop; its lavender fields become the Hangzhou expo (数贸会, Sept 2026) and a tea garden
+    box=(0, 14220, 1080),
+    prompt=("{ref} 是微缩模型世界的一块局部。请只修改两处："
+            "① 把画面左侧那一大片紫色薰衣草田、左上角的石头农舍和橄榄树全部去掉，改成一座现代会展中心的微缩模型："
+            "一座白色、低矮、方正的大展馆，屋顶是镂空的，可以看到馆内整齐的白色展位和少量参观的小人，"
+            "展馆正中央有一个空着的白色圆形展台；展馆朝河的一侧是一条宽敞干净的滨水步道，步道上没有人；"
+            "② 右上角那一小块紫色薰衣草田改成翠绿的茶园（一垄一垄圆润的茶树）。"
+            "河流的位置和形状、石头河岸、右侧的草坡、右下角的过山车和底部的草地都保持完全不变，"
+            "视角、比例、光线和画风都不变。"),
+    prompt_rough=("{ref} 是微缩模型世界的一块局部。画面左侧有一块粗糙涂抹的浅色方块，右上角有一块粗糙涂抹的绿色区域。"
+                  "请只修改这两块：左侧浅色方块画成一座现代会展中心的微缩模型——白色、低矮、方正的大展馆，屋顶镂空，"
+                  "可以看到馆内整齐的白色展位和少量参观的小人，正中央有一个空着的白色圆形展台，朝河一侧是干净的滨水步道；"
+                  "右上角的绿色区域画成翠绿的茶园（一垄一垄圆润的茶树）。去掉所有紫色薰衣草和石头农舍。"
+                  "河流、石头河岸、右侧草坡、右下角的过山车和底部草地都保持完全不变，视角、比例、光线和画风都不变。"),
+    fills=[([(30, 14420), (600, 14340), (640, 14600), (590, 14820), (545, 14990), (60, 15050)], (226, 230, 233)),
+           ([(885, 14290), (1080, 14275), (1080, 14600), (905, 14600)], (90, 150, 95))],
+)
+
 UP = 1600  # upload size (square)
 
 
@@ -55,6 +75,14 @@ def rough(spot: dict, img: np.ndarray) -> np.ndarray:
     x0, y0, _ = spot["box"]
     loc = lambda p: (p[0] - x0, p[1] - y0)  # noqa: E731
     g = img.copy()
+    if "fills" in spot:  # plain colour blocks (BGR given as RGB tuples)
+        m = np.zeros(img.shape[:2], np.float32)
+        for poly, rgb in spot["fills"]:
+            pts = np.int32([loc(p) for p in poly])
+            cv2.fillPoly(g, [pts], rgb[::-1])
+            cv2.fillPoly(m, [pts], 1.0)
+        m = cv2.GaussianBlur(m, (0, 0), 8)[..., None]
+        return (cv2.GaussianBlur(g, (0, 0), 4) * m + img * (1 - m)).astype(np.uint8)
     gx, gy = loc(spot["grass_at"])
     wx, wy = loc(spot["water_at"])
     grass = tuple(int(c) for c in np.median(img[gy - 6:gy + 6, gx - 6:gx + 6].reshape(-1, 3), axis=0))
