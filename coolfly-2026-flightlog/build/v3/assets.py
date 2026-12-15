@@ -200,8 +200,9 @@ def bake_world(man: dict, text_png: dict) -> None:
     full.save(WORK / "world_baked.jpg", quality=88)
     slices = []
     for i, y0 in enumerate(range(0, L.H_END, L.SLICE_H)):
-        # 3 px of overlap with the next slice hides sub-pixel gaps between stacked images
-        part = full.crop((0, y0, 1080, min(L.H_END, y0 + L.SLICE_H + 3)))
+        # 3 px of overlap with the next slice hides sub-pixel gaps between stacked images; one more row per slice
+        # gives every slice its own size, so the registration script (build/v3/package.py) can tell them apart
+        part = full.crop((0, y0, 1080, min(L.H_END, y0 + L.SLICE_H + 3 + i)))
         p = OUT / f"bg_{i:02d}.jpg"
         part.save(p, quality=85, optimize=True, progressive=True)
         slices.append(dict(file=p.name, y=y0, h=part.height, kb=round(p.stat().st_size / 1024)))
