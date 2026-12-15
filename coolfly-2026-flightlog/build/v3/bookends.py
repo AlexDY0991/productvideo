@@ -2,7 +2,9 @@
 
 Opening: above the cover, two Jimeng bands of dawn cloud sea (PR1 grows out of the cover's morning mist, PR2 out
 of PR1's top). The title poster and the preface sit on them; scrolling down, the clouds open onto the world.
-Closing: one more band of sunset cloud sea (FT1) below the finale band, so the ending lines have room.
+Closing: one more band below the finale band, where the clouds open onto a calm, light stretch for the ending lines
+(FS: a dusk sky over a far horizon and still water, after the reference's ending; FC: still water seen from above;
+FT1, the first try, was a sea of puffs and made the lines hard to read).
 
 Each band is one 9:16 frame painted from a guide, as in finale.py: a kept end (KEEP sharp rows of what it joins)
 and a blurred colour sketch for the rest. The pick is aligned and colour-matched to the kept rows and joined with a
@@ -50,11 +52,31 @@ BANDS = {
         "往上整幅都是一片平静辽阔的清晨云海，与最下面已画好的云海连成一片。云是白色、珍珠灰和淡淡的浅蓝，"
         "向光处带一点浅金和浅粉的晨曦。画面上面三分之二尤其平静、干净：云顶平缓，留出大片安静的浅色区域"
         "（这里之后要放标题和文字），只在左右两侧有几朵稍高的云。")),
+    # the ending, second try: the ending lines need a calm, plain stretch (FT1's puffs made them hard to read)
+    "FS": dict(kept="top", sketch="sky", style="plain", prompt=KEEP_TOP + (
+        "往下：上面的云海在画面上部很快散开、变薄，像从云层里穿出来；下面豁然开朗，是黄昏时分辽阔、平静的天空和远方的地平线。"
+        "天空占画面中间的大部分，非常干净、平静，没有云或只有极淡的一两缕薄云，颜色很浅：上方是奶油白和浅杏色，"
+        "越接近地平线越暖，是柔和的浅橙和浅粉。太阳很低，接近地平线，是一团柔和的浅金色光晕，不刺眼。"
+        "地平线在画面靠下的位置，远处是几道很低、很淡的灰紫色黏土山峦剪影；地平线以下是一片平静如镜的水面，"
+        "倒映着浅色的天光和一道柔和的落日倒影，几乎没有波纹。整体是高调、明亮、柔和的浅色画面，"
+        "（天空和水面之后要放结尾的文字，所以必须平静、干净、颜色浅）。")),
+    "FC": dict(kept="top", sketch="sea", style="plain", prompt=KEEP_TOP + (
+        "往下：上面的云海在画面上部很快散开、变薄，露出下面一片辽阔、平静如镜的海面，与上面的云层自然衔接。"
+        "视角与上面已画好的部分相同，是约 45 度的俯视，看不到天空和地平线。海面几乎没有波纹，像一整块柔和的丝绸，"
+        "颜色很浅：奶油白、浅杏色和淡淡的浅粉，被傍晚的天光照亮，中间有一道更亮的柔和倒影。"
+        "只在画面最下面的左右两角各有一小座很低的黏土小岛或几块礁石，其余大片海面完全空着"
+        "（这里之后要放结尾的文字，所以必须平静、干净、颜色浅）。整体是高调、明亮、柔和的浅色画面。")),
     "FT1": dict(kept="top", pal=DUSK, sea=1.0, prompt=KEEP_TOP + (
         "往下继续是一片平静辽阔的云海，与上面已画好的云海连成一片。云顶被落日余晖染成温暖的橙色、奶油色和浅粉色，"
         "云的背光处是淡淡的灰紫色。越往下越平静、干净，留出大片安静的区域（这里之后要放结尾的文字），"
         "只在左右两侧有几朵稍高的云。")),
 }
+
+
+CLOSING = "FS"                   # the ending band in use (see respace_picks.json)
+SKY = dict(top="#F7EDE2", low="#F6D2B2", sun="#FFF1D6", hill="#CDB2B2", water="#F2DCCB", glint="#FBEAD3")
+SEA = dict(water="#F2DFD2", glint="#FAEBDD", rock="#B9A79F")
+PLAIN = "整幅画是哑光黏土和棉花质感的精致微缩模型风格，材质、光线和色调与参考图里已画好的部分统一。"
 
 
 def pick_path(key: str) -> Path:
@@ -95,11 +117,46 @@ def place_kept(g: np.ndarray, kept: np.ndarray, at_bottom: bool) -> np.ndarray:
     return g
 
 
+def sketch_open(kind: str) -> np.ndarray:
+    """Colour sketch for the ending: a short band of thinning clouds under the kept rows, then a plain calm area
+    (a dusk sky over a far horizon and still water, or still water seen from above)."""
+    g = np.zeros((H, W, 3), np.uint8)
+    rows = np.arange(H, dtype=np.float32)
+    if kind == "sky":
+        top, low = np.array(hex_bgr(SKY["top"]), np.float32), np.array(hex_bgr(SKY["low"]), np.float32)
+        hz = 1560
+        u = np.clip((rows - 600) / (hz - 600), 0, 1)[:, None]
+        g[:] = (top * (1 - u) + low * u).astype(np.uint8)[:, None, :]
+        g[hz:] = hex_bgr(SKY["water"])
+        cv2.ellipse(g, (540, hz - 10), (150, 120), 0, 0, 360, hex_bgr(SKY["sun"]), -1)
+        for x0, x1, hgt in ((-60, 420, 70), (300, 620, 40), (640, 1140, 85)):
+            pts = np.array([[x0, hz], [(x0 + x1) // 2, hz - hgt], [x1, hz]], np.int32)
+            cv2.fillPoly(g, [pts], hex_bgr(SKY["hill"]))
+        cv2.rectangle(g, (470, hz + 20), (610, H), hex_bgr(SKY["glint"]), -1)
+    else:
+        g[:] = hex_bgr(SEA["water"])
+        cv2.rectangle(g, (360, 640), (720, H), hex_bgr(SEA["glint"]), -1)
+        for cx in (40, 1040):
+            cv2.ellipse(g, (cx, H - 70), (130, 60), 0, 0, 360, hex_bgr(SEA["rock"]), -1)
+    rnd = np.random.default_rng(len(kind))
+    for _ in range(46):                          # the clouds thinning out under the kept rows
+        y = int(rnd.uniform(KEEP - 40, 640))
+        r = int(rnd.uniform(50, 120) * (1.2 - (y - KEEP) / 400))
+        if r < 20:
+            continue
+        x = int(rnd.uniform(-80, W + 80))
+        cv2.ellipse(g, (x, y), (int(r * 1.8), r), 0, 0, 360, hex_bgr(DUSK["lit"] if rnd.random() < .8 else DUSK["shade"]), -1)
+    return cv2.GaussianBlur(g, (0, 0), 18)
+
+
 def guide(key: str, kept: np.ndarray) -> np.ndarray:
     b = BANDS[key]
-    g = sketch(b["pal"], b["sea"], seed=len(key) * 7 + ord(key[-1]))
-    if b["kept"] == "top":
-        g = g[::-1].copy()                       # sketch densest at the bottom
+    if "sketch" in b:
+        g = sketch_open(b["sketch"])
+    else:
+        g = sketch(b["pal"], b["sea"], seed=len(key) * 7 + ord(key[-1]))
+        if b["kept"] == "top":
+            g = g[::-1].copy()                   # sketch densest at the bottom
     return place_kept(g, kept, at_bottom=b["kept"] == "bottom")
 
 
@@ -157,7 +214,7 @@ def opening(strip: np.ndarray, log=print) -> np.ndarray:
 
 
 def closing(strip: np.ndarray, log=print) -> np.ndarray:
-    return grow(strip, "FT1", log=log)
+    return grow(strip, CLOSING, log=log)
 
 
 def base() -> np.ndarray:
@@ -185,7 +242,8 @@ def submit(keys: list[str]) -> None:
         gp = RAW / f"BE_{key}_guide.png"
         cv2.imwrite(str(gp), cv2.resize(guide(key, kept_for(key, w)), (1440, 2560), interpolation=cv2.INTER_LANCZOS4))
         rid = J.upload(gp)
-        p = BANDS[key]["prompt"].format(ref=f"{{{{res:{rid}}}}}") + STYLE + NO
+        style = PLAIN if BANDS[key].get("style") == "plain" else STYLE
+        p = BANDS[key]["prompt"].format(ref=f"{{{{res:{rid}}}}}") + style + NO
         jobs += [(f"BE_{key}_v{v}", p, [f"res:{rid}"], ["--ratio", "9:16"]) for v in (1, 2)]
     J.fetch(J.submit(jobs))
 

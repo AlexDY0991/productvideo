@@ -410,7 +410,7 @@ def events(k: int, arrive: float) -> list[dict]:
     return ev
 
 
-ENDING = [("end_couplet", 0), ("end_statement", 110), ("end_thanks", 80), ("end_sign", 130)]   # key, gap above
+ENDING = [("end_couplet", 0), ("end_statement", 80), ("end_thanks", 64), ("end_sign", 120)]    # key, gap above
 
 
 def ending_boxes() -> list[tuple[str, float, float, float, float]]:
@@ -425,12 +425,13 @@ def ending_boxes() -> list[tuple[str, float, float, float, float]]:
 
 
 def finale_events(arrive: float) -> list[dict]:
-    """After the climb: the ending lines rise in one group after another on the clouds below, then a few sparkles."""
-    ev = [dict(t=arrive + 0.2 + i * 1.1, dur=1.2, frm=(0, 40), fade=0.9, spline=EASE_OUT, kind="finale",
+    """After the climb: the ending lines rise in one group after another on the calm stretch below, then a few
+    sparkles."""
+    ev = [dict(t=arrive + 1.0 + i * 1.3, dur=1.2, frm=(0, 40), fade=0.9, spline=EASE_OUT, kind="finale",
                body=img(key, x, y)) for i, (key, x, y, w, h) in enumerate(ending_boxes())]
     _, _, ys, _, hs = ending_boxes()[-1]
     y0 = L.ENDING_Y
-    ev.append(dict(t=arrive + 0.2 + len(ENDING) * 1.1, dur=0.001, frm=(0, 0), kind="finale",
+    ev.append(dict(t=arrive + 1.0 + len(ENDING) * 1.3, dur=0.001, frm=(0, 0), kind="finale",
                    body=sparkles([(120, y0 + 60), (960, y0 + 40), (80, y0 + 520), (1000, y0 + 480),
                                   (150, ys + hs * 0.35), (930, ys + hs * 0.3), (540, ys + hs + 90)], 13, size=16)))
     return ev
@@ -492,8 +493,8 @@ def check_layout() -> list[str]:
     if L.POSTER_Y + ph > L.PREFACE_Y or L.PREFACE_Y + fh > tip_box()[1] or L.POSTER_Y < L.TOP:
         out.append("opening: poster, preface and start button overlap or leave the page")
     _, ex, ey, ew, eh = ending_boxes()[-1]
-    if ey + eh > L.H_END - 200:
-        out.append("ending: the last group runs off the clouds")
+    if ey + eh > L.H_END - 16:
+        out.append("ending: the last group runs off the page")
     return out
 
 

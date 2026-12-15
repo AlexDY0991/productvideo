@@ -6,8 +6,8 @@
  },
  "preface": {
   "file": "preface.png",
-  "w": 936,
-  "h": 863
+  "w": 885,
+  "h": 807
  },
  "tip_go": {
   "file": "tip_go.png",
@@ -33,7 +33,7 @@
  "card_L02": {
   "file": "card_L02.png",
   "w": 960,
-  "h": 650
+  "h": 651
  },
  "card_L03": {
   "file": "card_L03.png",
@@ -43,12 +43,12 @@
  "card_L04": {
   "file": "card_L04.png",
   "w": 960,
-  "h": 651
+  "h": 718
  },
  "card_L05": {
   "file": "card_L05.png",
   "w": 960,
-  "h": 649
+  "h": 650
  },
  "card_L06": {
   "file": "card_L06.png",
@@ -83,7 +83,7 @@
  "card_L12": {
   "file": "card_L12.png",
   "w": 960,
-  "h": 585
+  "h": 649
  },
  "card_S11": {
   "file": "card_S11.png",
@@ -92,23 +92,23 @@
  },
  "end_couplet": {
   "file": "end_couplet.png",
-  "w": 728,
-  "h": 217
+  "w": 636,
+  "h": 152
  },
  "end_statement": {
   "file": "end_statement.png",
-  "w": 610,
-  "h": 179
+  "w": 531,
+  "h": 116
  },
  "end_thanks": {
   "file": "end_thanks.png",
-  "w": 607,
-  "h": 178
+  "w": 530,
+  "h": 116
  },
  "end_sign": {
   "file": "end_sign.png",
-  "w": 993,
-  "h": 428
+  "w": 864,
+  "h": 323
  },
  "screen_l04": {
   "file": "screen_l04.png",
@@ -299,13 +299,13 @@
    "file": "bg_17.jpg",
    "y": 27770,
    "h": 1830,
-   "kb": 173
+   "kb": 144
   },
   {
    "file": "bg_18.jpg",
    "y": 29580,
    "h": 880,
-   "kb": 59
+   "kb": 41
   }
  ]
 }

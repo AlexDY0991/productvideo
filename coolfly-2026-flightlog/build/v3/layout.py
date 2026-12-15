@@ -16,7 +16,8 @@ POSTER_FLEET = [
     dict(sprite="hero_hi", src="dreamst_pilot", c=(540, -1835), w=588, drop=165, shadow="hero_shadow"),
 ]
 TIP_Y = 500                      # the start button, over the morning mist above the aircraft (top of its image)
-ENDING_Y = 28420                 # the ending lines on the sunset clouds below the climb (top of the first group)
+ENDING_Y = 29300                 # the ending lines: three groups on the calm dusk sky under the clouds (FS band),
+                                 # the sign and logo on the still water below the horizon (~30085)
 SLICE_H = 1810                   # background slices (~1.8k px each, JPEG, each one row taller than the last)
 
 HERO_W = 196                     # hero sprite width

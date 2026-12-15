@@ -222,7 +222,8 @@ def main() -> None:
     s00 = COPY["S00"]
     job("tip_go", C.start_pill(s00["tap"], s00["tap_sub"]), 1080, 300)
     job("hint_follow", C.hint_pill(s00["follow_hint"]), 1080, 260)
-    job("screen_src", C.launch_screen(), 640, 360, keep_canvas=True)
+    job("screen_src", C.launch_screen(next(l["title"] for l in COPY["legs"] if l["id"] == "L06")), 640, 360,
+        keep_canvas=True)
     for leg in COPY["legs"]:
         job(f"card_{leg['id']}", C.stop_card(leg["id"][1:], leg["place"], leg["date"], leg["title"], leg["body"]),
                   960, 800)

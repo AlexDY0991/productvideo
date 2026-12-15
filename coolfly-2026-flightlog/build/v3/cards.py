@@ -29,6 +29,19 @@ def _box(w: int, inner: str, pad: str = "50px 58px 56px") -> str:
             f'background:{PAPER};border-radius:24px;box-shadow:{SHADOW}">{inner}</div>')
 
 
+# names that must not break across lines
+KEEP_TOGETHER = ["Dream ST", "Dream Pro", "R&A PARK", "FAA Part 103", "A3 Ultra", "T800", "NA80", "CES", "IFA", "EAA"]
+
+
+def nobreak(text: str) -> str:
+    """Escaped text with the names in KEEP_TOGETHER kept on one line."""
+    out = E(text)
+    for name in KEEP_TOGETHER:
+        e = E(name)
+        out = out.replace(e, f'<span style="white-space:nowrap">{e}</span>')
+    return out
+
+
 def stop_card(num: str, place: str, date: str, title: str, body: str, w: int = 900) -> str:
     """One leg of the year: number, place and date, a short title, two or three lines of copy."""
     head = (f'<div style="display:flex;align-items:center">'
@@ -39,8 +52,8 @@ def stop_card(num: str, place: str, date: str, title: str, body: str, w: int = 9
             f'<div style="margin-left:auto;font:500 27px/1 {F_CODE};color:{GREY};letter-spacing:1.5px">{E(date)}</div>'
             f'</div>')
     rule = f'<div style="height:2px;background:{RULE};margin:32px 0 34px"></div>'
-    t = f'<div style="font:700 68px/1.22 {F_DISP};color:{INK};letter-spacing:1px">{E(title)}</div>'
-    b = (f'<div style="font:400 40px/1.72 {F_TXT};color:{TEXT};margin-top:22px;{TYPESET}">{E(body)}</div>')
+    t = f'<div style="font:700 68px/1.22 {F_DISP};color:{INK};letter-spacing:1px">{nobreak(title)}</div>'
+    b = (f'<div style="font:400 40px/1.72 {F_TXT};color:{TEXT};margin-top:22px;{TYPESET}">{nobreak(body)}</div>')
     return _box(w, head + rule + t + b)
 
 
@@ -57,36 +70,34 @@ def finale_card(kicker: str, place: str, line: str, when: str, w: int = 960) -> 
     return _box(w, k + dest + ln + data, pad="52px 60px 56px")
 
 
-GLOW = "text-shadow:0 0 26px rgba(255,250,244,.95),0 0 8px rgba(255,250,244,.9)"
-
-
 def _lines(lines: list[str], css: str, gap: int = 0) -> str:
     return "".join(f'<div style="{css};margin-top:{gap if i else 0}px">{E(t)}</div>' for i, t in enumerate(lines))
 
 
 def preface(title: str, paragraphs: list[list[str]], w: int = 1080) -> str:
-    """The opening note, set straight on the dawn clouds: a title, a short orange rule, two centred paragraphs."""
-    t = f'<div style="font:700 84px/1.2 {F_DISP};color:{INK};letter-spacing:6px;{GLOW}">{E(title)}</div>'
+    """The opening note, set straight on the dawn sea (no glow or shadow): a title, a short orange rule, two centred
+    paragraphs."""
+    t = f'<div style="font:700 84px/1.2 {F_DISP};color:{INK};letter-spacing:6px">{E(title)}</div>'
     rule = f'<div style="width:64px;height:5px;border-radius:3px;background:{ORANGE};margin:44px auto 48px"></div>'
-    body = f"font:400 38px/1.95 {F_TXT};color:{TEXT};letter-spacing:1.5px;{GLOW}"
+    body = f"font:400 38px/1.95 {F_TXT};color:{TEXT};letter-spacing:1.5px"
     ps = "".join(f'<div style="margin-top:{40 if i else 0}px">{_lines(p, body)}</div>' for i, p in enumerate(paragraphs))
     return f'<div style="position:absolute;left:0;top:30px;width:{w}px;text-align:center">{t}{rule}{ps}</div>'
 
 
 def ending(kind: str, lines: list[str], sub: str = "", logo: str = "", w: int = 1080) -> str:
-    """One group of the ending, set on the sunset clouds: couplet, statement, thanks, or the sign with the logo."""
+    """One group of the ending, set straight on the calm dusk sky and water (no glow or shadow): couplet, statement,
+    thanks, or the sign with the logo."""
     box = f'position:absolute;left:0;top:30px;width:{w}px;text-align:center'
     if kind == "couplet":
-        inner = _lines(lines, f"font:700 62px/1.55 {F_DISP};color:{INK};letter-spacing:10px;{GLOW}")
+        inner = _lines(lines, f"font:700 58px/1.55 {F_DISP};color:{INK};letter-spacing:10px")
     elif kind == "sign":
-        inner = (f'<div style="font:800 118px/1.1 {F_DISP};color:{INK};letter-spacing:10px;{GLOW}">{E(lines[0])}</div>'
-                 f'<div style="font:600 32px/1 {F_TXT};color:{ORANGE};margin-top:38px;letter-spacing:9px;{GLOW}">'
+        inner = (f'<div style="font:800 108px/1.1 {F_DISP};color:{INK};letter-spacing:10px">{E(lines[0])}</div>'
+                 f'<div style="font:600 32px/1 {F_TXT};color:{ORANGE};margin-top:30px;letter-spacing:9px">'
                  f'{E(sub)}</div>'
-                 f'<div style="width:64px;height:5px;border-radius:3px;background:{ORANGE};margin:52px auto 0"></div>'
-                 f'<img src="{logo}" style="height:62px;display:block;margin:50px auto 0;'
-                 f'filter:drop-shadow(0 0 14px rgba(255,247,238,.95))">')
+                 f'<div style="width:64px;height:5px;border-radius:3px;background:{ORANGE};margin:40px auto 0"></div>'
+                 f'<img src="{logo}" style="height:56px;display:block;margin:40px auto 0">')
     else:                               # statement, thanks
-        inner = _lines(lines, f"font:500 42px/1.85 {F_TXT};color:{TEXT};letter-spacing:3px;{GLOW}")
+        inner = _lines(lines, f"font:500 40px/1.8 {F_TXT};color:{TEXT};letter-spacing:3px")
     return f'<div style="{box}">{inner}</div>'
 
 
@@ -109,11 +120,13 @@ def hint_pill(text: str) -> str:
             f'{E(text)}<span style="color:{ORANGE};font-weight:700;margin-left:16px">↓</span></div>')
 
 
-def launch_screen(w: int = 640, h: int = 360) -> str:
-    """The launch-event theme on the 16:9 stage screen (warped onto the painted screen afterwards)."""
+def launch_screen(title: str, w: int = 640, h: int = 360) -> str:
+    """The launch stop's title on the 16:9 stage screen, in two lines at its comma (warped onto the painted screen
+    afterwards)."""
+    l1, l2 = title.split("，", 1)
     return (f'<div style="position:absolute;left:0;top:0;width:{w}px;height:{h}px;display:flex;flex-direction:column;'
             f'align-items:center;justify-content:center;background:{INK}">'
             f'<div style="font:600 30px/1 {F_CODE};color:{ORANGE};letter-spacing:10px">COOLFLY 2026</div>'
-            f'<div style="font:900 112px/1.08 {F_DISP};color:#fff;margin-top:22px;letter-spacing:6px">这一次，</div>'
-            f'<div style="font:900 112px/1.08 {F_DISP};color:#fff;letter-spacing:6px">真的能飞</div>'
+            f'<div style="font:900 112px/1.08 {F_DISP};color:#fff;margin-top:22px;letter-spacing:6px">{E(l1)}，</div>'
+            f'<div style="font:900 112px/1.08 {F_DISP};color:#fff;letter-spacing:6px">{E(l2)}</div>'
             f'</div>')
