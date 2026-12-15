@@ -1,8 +1,29 @@
 {
- "card_S01": {
-  "file": "card_S01.png",
-  "w": 540,
-  "h": 879
+ "poster_title": {
+  "file": "poster_title.png",
+  "w": 694,
+  "h": 383
+ },
+ "preface": {
+  "file": "preface.png",
+  "w": 936,
+  "h": 863
+ },
+ "tip_go": {
+  "file": "tip_go.png",
+  "w": 703,
+  "h": 208,
+  "box": [
+   26,
+   8,
+   651,
+   156
+  ]
+ },
+ "hint_follow": {
+  "file": "hint_follow.png",
+  "w": 527,
+  "h": 142
  },
  "card_L01": {
   "file": "card_L01.png",
@@ -69,22 +90,25 @@
   "w": 1020,
   "h": 572
  },
- "finale_sign": {
-  "file": "finale_sign.png",
-  "w": 977,
-  "h": 596
+ "end_couplet": {
+  "file": "end_couplet.png",
+  "w": 728,
+  "h": 217
  },
- "tip_go": {
-  "file": "tip_go.png",
-  "w": 378,
-  "h": 142,
-  "ax": 72,
-  "ay": 61
+ "end_statement": {
+  "file": "end_statement.png",
+  "w": 610,
+  "h": 179
  },
- "hint_follow": {
-  "file": "hint_follow.png",
-  "w": 473,
-  "h": 112
+ "end_thanks": {
+  "file": "end_thanks.png",
+  "w": 607,
+  "h": 178
+ },
+ "end_sign": {
+  "file": "end_sign.png",
+  "w": 993,
+  "h": 428
  },
  "screen_l04": {
   "file": "screen_l04.png",
@@ -161,99 +185,117 @@
  "bg": [
   {
    "file": "bg_00.jpg",
-   "y": 0,
+   "y": -3000,
    "h": 1813,
-   "kb": 318
+   "kb": 124
   },
   {
    "file": "bg_01.jpg",
-   "y": 1810,
+   "y": -1190,
    "h": 1814,
-   "kb": 388
+   "kb": 157
   },
   {
    "file": "bg_02.jpg",
-   "y": 3620,
+   "y": 620,
    "h": 1815,
-   "kb": 349
+   "kb": 369
   },
   {
    "file": "bg_03.jpg",
-   "y": 5430,
+   "y": 2430,
    "h": 1816,
-   "kb": 317
+   "kb": 399
   },
   {
    "file": "bg_04.jpg",
-   "y": 7240,
+   "y": 4240,
    "h": 1817,
-   "kb": 421
+   "kb": 345
   },
   {
    "file": "bg_05.jpg",
-   "y": 9050,
+   "y": 6050,
    "h": 1818,
-   "kb": 405
+   "kb": 353
   },
   {
    "file": "bg_06.jpg",
-   "y": 10860,
+   "y": 7860,
    "h": 1819,
-   "kb": 363
+   "kb": 419
   },
   {
    "file": "bg_07.jpg",
-   "y": 12670,
+   "y": 9670,
    "h": 1820,
-   "kb": 381
+   "kb": 373
   },
   {
    "file": "bg_08.jpg",
-   "y": 14480,
+   "y": 11480,
    "h": 1821,
-   "kb": 281
+   "kb": 378
   },
   {
    "file": "bg_09.jpg",
-   "y": 16290,
+   "y": 13290,
    "h": 1822,
-   "kb": 390
+   "kb": 392
   },
   {
    "file": "bg_10.jpg",
-   "y": 18100,
+   "y": 15100,
    "h": 1823,
-   "kb": 357
+   "kb": 261
   },
   {
    "file": "bg_11.jpg",
-   "y": 19910,
+   "y": 16910,
    "h": 1824,
-   "kb": 354
+   "kb": 408
   },
   {
    "file": "bg_12.jpg",
-   "y": 21720,
+   "y": 18720,
    "h": 1825,
-   "kb": 343
+   "kb": 316
   },
   {
    "file": "bg_13.jpg",
-   "y": 23530,
+   "y": 20530,
    "h": 1826,
-   "kb": 404
+   "kb": 396
   },
   {
    "file": "bg_14.jpg",
-   "y": 25340,
+   "y": 22340,
    "h": 1827,
-   "kb": 340
+   "kb": 321
   },
   {
    "file": "bg_15.jpg",
-   "y": 27150,
-   "h": 1810,
-   "kb": 211
+   "y": 24150,
+   "h": 1828,
+   "kb": 445
+  },
+  {
+   "file": "bg_16.jpg",
+   "y": 25960,
+   "h": 1829,
+   "kb": 284
+  },
+  {
+   "file": "bg_17.jpg",
+   "y": 27770,
+   "h": 1830,
+   "kb": 173
+  },
+  {
+   "file": "bg_18.jpg",
+   "y": 29580,
+   "h": 880,
+   "kb": 59
   }
  ]
 }

@@ -1,7 +1,9 @@
 """Build the v3 article: one continuous world, one aircraft flying down the river from stop to stop.
 
-One tap on the cover starts the whole journey: the aircraft flies a leg, stays DWELL seconds at the stop while its
-card comes in, then flies on by itself, down to CES 2027 and up into the clouds. Every animation is timed from
+The page opens on dawn clouds above the world (the poster and the preface, static, at y < 0), then the cover: the
+aircraft waiting on the helipad under the start button. One tap starts the whole journey: the aircraft flies a leg,
+stays DWELL seconds at the stop while its card comes in, then flies on by itself, down to CES 2027 and up into the
+sunset clouds, where the ending lines come in one group after another. Every animation is timed from
 that one tap (begin="click+Ns"), and a click only reaches the ancestors of the element it lands on, so every timed
 layer sits on one path from the root down to the cover's tap rect (WeChat-safe SMIL only: translate / opacity,
 click triggers, restart="never"):
@@ -9,7 +11,7 @@ click triggers, restart="never"):
   ground events (fireworks, rings, other aircraft)    E > CE > E > CE ...   E slides in, CE cancels it for the rest
     FLY > CFLY                                        the aircraft: one path animation per leg, and the negation
       cards (they stay: a reader can stop and read while the aircraft flies on)
-        finale sign
+        ending lines
           FLY_FIN > climb (scale + fade)              the aircraft grows towards the camera and fades
             SH (the climb's shadow, fading)
               TIP: the cover's tap button and tap rect, fading at the tap
@@ -47,7 +49,7 @@ STEP = 30.0            # px between path keyframes
 OFF = 20000
 ORANGE = "#FF5A00"
 
-DWELL = 2.0           # seconds at each stop before the aircraft flies on by itself
+DWELL = 3.5           # seconds at each stop before the aircraft flies on by itself
 
 URL = {}
 TIMELINE: list = []
@@ -67,6 +69,23 @@ def size(key: str) -> tuple[int, int]:
 def img(key: str, x: float, y: float) -> str:
     w, h = size(key)
     return image(url(key), x, y, w, h)
+
+
+def img_top(key: str, y: float) -> str:
+    """Centred across the page, top at y."""
+    w, h = size(key)
+    return image(url(key), (1080 - w) / 2, y, w, h)
+
+
+def solid_box(key: str) -> tuple[int, int, int, int]:
+    """The opaque part of an image (a capsule without its soft shadow): x, y, w, h inside the image."""
+    if "box" not in MAN[key]:
+        from PIL import Image
+        import numpy as np
+        a = np.asarray(Image.open(A / MAN[key]["file"]).convert("RGBA"))[..., 3]
+        ys, xs = np.where(a > 250)
+        MAN[key]["box"] = [int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)]
+    return tuple(MAN[key]["box"])
 
 
 def img_c(key: str, cx: float, cy: float) -> str:
@@ -262,14 +281,16 @@ def rings(cx: float, cy: float, rx: float, ry: float) -> str:
     return "".join(out)
 
 
-def pulse_ring(cx: float, cy: float, r: float) -> str:
-    """Two rings swelling out of the tap button's orange push button."""
+def pulse_capsule(x: float, y: float, w: float, h: float, r: float, grow: float = 30) -> str:
+    """Two orange outlines breathing out of the start button's capsule (x, y, w, h, corner radius r)."""
+    sx, sy = 1 + 2 * grow / w, 1 + 2 * grow / h
     out = []
-    for b in (0, -0.8):
-        sc = (f'<animateTransform attributeName="transform" type="scale" values="1;1.9" dur="1.6s" begin="{b}s" '
-              f'repeatCount="indefinite"/>')
-        op = f'<animate attributeName="opacity" values="0.9;0" dur="1.6s" begin="{b}s" repeatCount="indefinite"/>'
-        out.append(g(f'<g>{sc}{op}<circle r="{r}" fill="none" stroke="{ORANGE}" stroke-width="4"/></g>', tr=(cx, cy)))
+    for b in (0, -1.0):
+        sc = (f'<animateTransform attributeName="transform" type="scale" values="1 1;{sx:.3f} {sy:.3f}" dur="2s" '
+              f'begin="{b}s" repeatCount="indefinite"/>')
+        op = f'<animate attributeName="opacity" values="0.85;0" dur="2s" begin="{b}s" repeatCount="indefinite"/>'
+        out.append(g(f'<g>{sc}{op}<rect x="{fmt(-w / 2)}" y="{fmt(-h / 2)}" width="{fmt(w)}" height="{fmt(h)}" '
+                     f'rx="{fmt(r)}" fill="none" stroke="{ORANGE}" stroke-width="3"/></g>', tr=(x + w / 2, y + h / 2)))
     return "".join(out)
 
 
@@ -339,7 +360,6 @@ def events(k: int, arrive: float) -> list[dict]:
     if stop != "S11":
         ev.append(dict(t=arrive - 0.15, dur=0.75, frm=card_from(stop), body=card(stop), kind="card"))
     if k == 1:
-        ev.insert(0, dict(t=1.6, dur=0.9, frm=(700, 0), body=card("S01"), kind="card"))
         ev.append(dict(t=arrive, dur=0.001, frm=(0, 0),
                        body=sparkles([(350, 2970), (500, 2950), (300, 3060), (545, 3050), (430, 2920), (470, 3110),
                                       (260, 3000), (600, 2990)], 1)))
@@ -390,38 +410,56 @@ def events(k: int, arrive: float) -> list[dict]:
     return ev
 
 
+ENDING = [("end_couplet", 0), ("end_statement", 110), ("end_thanks", 80), ("end_sign", 130)]   # key, gap above
+
+
+def ending_boxes() -> list[tuple[str, float, float, float, float]]:
+    """The ending groups down the sunset clouds: key, x, y, w, h."""
+    out, y = [], L.ENDING_Y
+    for key, gap in ENDING:
+        w, h = size(key)
+        y += gap
+        out.append((key, (1080 - w) / 2, y, w, h))
+        y += h
+    return out
+
+
 def finale_events(arrive: float) -> list[dict]:
-    """After the climb: the sign fades in on the clouds where the aircraft was, then a few sparkles."""
-    m = MAN["finale_sign"]
-    return [
-        dict(t=arrive + 0.15, dur=1.8, frm=(0, 46), fade=1.6, spline=EASE_OUT, kind="finale",
-             body=img("finale_sign", (1080 - m["w"]) / 2, L.FINALE_Y)),
-        dict(t=arrive + 1.4, dur=0.001, frm=(0, 0), kind="finale",
-             body=sparkles([(150, L.FINALE_Y + 120), (930, L.FINALE_Y + 90), (90, L.FINALE_Y + 420),
-                            (990, L.FINALE_Y + 380), (220, L.FINALE_Y + 640), (860, L.FINALE_Y + 660),
-                            (540, L.FINALE_Y - 40)], 13, size=16)),
-    ]
+    """After the climb: the ending lines rise in one group after another on the clouds below, then a few sparkles."""
+    ev = [dict(t=arrive + 0.2 + i * 1.1, dur=1.2, frm=(0, 40), fade=0.9, spline=EASE_OUT, kind="finale",
+               body=img(key, x, y)) for i, (key, x, y, w, h) in enumerate(ending_boxes())]
+    _, _, ys, _, hs = ending_boxes()[-1]
+    y0 = L.ENDING_Y
+    ev.append(dict(t=arrive + 0.2 + len(ENDING) * 1.1, dur=0.001, frm=(0, 0), kind="finale",
+                   body=sparkles([(120, y0 + 60), (960, y0 + 40), (80, y0 + 520), (1000, y0 + 480),
+                                  (150, ys + hs * 0.35), (930, ys + hs * 0.3), (540, ys + hs + 90)], 13, size=16)))
+    return ev
+
+
+def placed(key: str, cx: float, cy: float) -> tuple[float, float, float, float]:
+    """Image key placed so that its capsule (solid_box) is centred on (cx, cy): the image's x, y, w, h."""
+    bx, by, bw, bh = solid_box(key)
+    w, h = size(key)
+    return cx - bx - bw / 2, cy - by - bh / 2, w, h
 
 
 def tip_box() -> tuple[float, float, float, float]:
-    """The cover's tap button, under the waiting aircraft."""
-    x, y = STOP_AT["S00"]
-    w, h = size("tip_go")
-    return min(max(x - w / 2, 14), 1066 - w), y + L.ALT + 28, w, h
+    """The cover's start button, centred over the morning mist above the waiting aircraft."""
+    _, by, _, bh = solid_box("tip_go")
+    return placed("tip_go", 540, L.TIP_Y + by + bh / 2)
 
 
 def hint_box() -> tuple[float, float, float, float]:
-    """The scroll hint that takes the tap button's place once the aircraft has left."""
-    bx, by, bw, bh = tip_box()
-    w, h = size("hint_follow")
-    return min(max(bx + bw / 2 - w / 2, 14), 1066 - w), by + (bh - h) / 2, w, h
+    """The scroll hint that takes the start button's place once the aircraft has left."""
+    _, by, _, bh = solid_box("tip_go")
+    return placed("hint_follow", 540, L.TIP_Y + by + bh / 2)
 
 
 def tip() -> str:
-    """Innermost layer: the tap button with its pulse and the cover's tap rect, fading at the tap."""
-    bx, by, _, _ = tip_box()
-    m = MAN["tip_go"]
-    return (f'<g>{a_fade_out(0, 0.45)}{img("tip_go", bx, by)}{pulse_ring(bx + m["ax"], by + m["ay"], 36)}'
+    """Innermost layer: the start button with its breathing outline and the cover's tap rect, fading at the tap."""
+    x, y, _, _ = tip_box()
+    bx, by, bw, bh = solid_box("tip_go")
+    return (f'<g>{a_fade_out(0, 0.45)}{pulse_capsule(x + bx, y + by, bw, bh, 56)}{img("tip_go", x, y)}'
             f'{click_rect(0, 0, 1080, 1250)}</g>')
 
 
@@ -443,11 +481,19 @@ def check_layout() -> list[str]:
             out.append(f"{stop}: card covers the aircraft")
         if cb[0] < 0 or cb[0] + cb[2] > 1080:
             out.append(f"{stop}: card leaves the page")
-    for name, box in (("tap button", tip_box()), ("scroll hint", hint_box())):
+    x, y = L.START
+    for name, box in (("start button", tip_box()), ("scroll hint", hint_box())):
         if box[0] < 0 or box[0] + box[2] > 1080:
             out.append(f"{name} leaves the page")
-        if overlaps(box, card_box("S01")):
-            out.append(f"{name} under the S01 card")
+        if overlaps(box, (x - hw / 2, y - hh / 2, hw, hh + L.ALT)):
+            out.append(f"{name} covers the waiting aircraft")
+    pw, ph = size("poster_title")
+    fw, fh = size("preface")
+    if L.POSTER_Y + ph > L.PREFACE_Y or L.PREFACE_Y + fh > tip_box()[1] or L.POSTER_Y < L.TOP:
+        out.append("opening: poster, preface and start button overlap or leave the page")
+    _, ex, ey, ew, eh = ending_boxes()[-1]
+    if ey + eh > L.H_END - 200:
+        out.append("ending: the last group runs off the clouds")
     return out
 
 
@@ -558,12 +604,12 @@ def build(resolve) -> tuple[str, list]:
             URL[k] = m["file"]
     bg = "".join(image(resolve(b["file"]), 0, b["y"], 1080, b["h"]) for b in MAN["bg"])
     log: list = []
-    body = bg + ambient() + journey(log)
-    svg = screen(L.H_END, body)
-    intro = COPY["article"]["intro"]
+    opening = img_top("poster_title", L.POSTER_Y) + img_top("preface", L.PREFACE_Y)
+    body = bg + opening + ambient() + journey(log)
+    # world y runs from layout.TOP (< 0, the opening) to layout.H_END
+    svg = screen(L.H_END - L.TOP, f'<g transform="translate(0 {-L.TOP})">{body}</g>')
     html = article([
         paragraph(COPY["article"]["sound_hint"], size=14, color="#8a8478", align="center", margin="0 16px 10px"),
-        paragraph(intro, size=15, color="#3e3e3e", margin="0 16px 18px"),
         svg,
         paragraph(COPY["article"]["comment_prompt"], size=15, color="#3e3e3e", margin="22px 16px 8px"),
     ])
@@ -585,7 +631,7 @@ def main() -> None:
     for row in log:
         print(row)
     (ROOT / "assets" / "work" / f"v3{SUFFIX}").mkdir(parents=True, exist_ok=True)
-    (ROOT / "assets" / "work" / f"v3{SUFFIX}" / "timeline.json").write_text(json.dumps(dict(h=L.H_END, segs=TIMELINE)))
+    (ROOT / "assets" / "work" / f"v3{SUFFIX}" / "timeline.json").write_text(json.dumps(dict(h=L.H_END, top=L.TOP, tip=L.TIP_Y, ending=L.ENDING_Y, segs=TIMELINE)))
     print("svg html bytes:", len(html.encode()))
     (dist / f"flightlog_v3{TAG}.body.html").write_text(html)
     (dist / f"flightlog_v3{TAG}.preview.html").write_text(page(html, f"CoolFly 2026 飞行日志 · v3{TAG}"))

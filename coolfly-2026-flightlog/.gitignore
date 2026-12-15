@@ -55,6 +55,11 @@ dist/flightlog_v3_upload_new.zip
 dist/flightlog_v3_2d_upload_images.zip
 # re-spacing bands picked for build/v3/respace.py (the other candidates stay on the Jimeng canvas)
 !assets/raw/world/respace_picks.json
+!assets/raw/world/RS_unicorn_v1.png
+!assets/raw/world/RS_insure_v1.png
+!assets/raw/world/BE_PR1_v1.png
+!assets/raw/world/BE_PR2_v2.png
+!assets/raw/world/BE_FT1_v2.png
 !assets/raw/world/RS_desert_v1.png
 !assets/raw/world/RS_farm_v2.png
 !assets/raw/world/RS_dte_v2.png

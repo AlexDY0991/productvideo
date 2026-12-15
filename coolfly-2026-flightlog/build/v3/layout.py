@@ -4,8 +4,13 @@ One aircraft (Dream ST with pilot) flies down the river from stop to stop. Each 
 STOPS[k-1] to STOPS[k] along WAYPOINTS[k]; points are the aircraft's centre. Coordinates were read
 off the re-spaced strip (assets/work/v3_strip_respaced.png, build/v3/respace.py) with a 50/100 px grid.
 """
-H_END = 28960                    # the finale cloud band ends here (build/v3/finale.py)
-SLICE_H = 1810                   # background slices (16 x ~1.8k px, JPEG)
+TOP = -3000                      # the opening: two dawn cloud bands above the cover (build/v3/bookends.py), y < 0
+H_END = 30460                    # the closing sunset cloud band ends here (build/v3/finale.py, bookends.py)
+POSTER_Y = TOP + 210             # the cover title on the dawn clouds (top of its image)
+PREFACE_Y = TOP + 1480           # the preface (top of its image)
+TIP_Y = 500                      # the start button, over the morning mist above the aircraft (top of its image)
+ENDING_Y = 28420                 # the ending lines on the sunset clouds below the climb (top of the first group)
+SLICE_H = 1810                   # background slices (~1.8k px each, JPEG, each one row taller than the last)
 
 HERO_W = 196                     # hero sprite width
 ALT = 80                         # shadow offset below the hero's centre (low flight, 5-10 m)
@@ -66,7 +71,6 @@ STATICS = [
 
 # event cards: stop id -> top-left of the card image (stop cards are 962 px wide with their shadow)
 CARDS = {
-    "S01": (548, 2070),
     "L01": (118, 3565),
     "L02": (118, 5945),
     "L03": (118, 7760),
@@ -81,4 +85,3 @@ CARDS = {
     "L12": (0, 25555),
     "S11": (30, 26340),
 }
-FINALE_Y = 28030                 # top of the finale sign, on the calm stretch of the cloud sea

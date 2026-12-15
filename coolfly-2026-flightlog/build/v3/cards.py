@@ -44,20 +44,8 @@ def stop_card(num: str, place: str, date: str, title: str, body: str, w: int = 9
     return _box(w, head + rule + t + b)
 
 
-def preface_card(kicker: str, title: str, lines: list[str], w: int = 480) -> str:
-    """The opening note: short lines, one thought per line, the last line in ink."""
-    k = f'<div style="font:600 24px/1 {F_CODE};color:{ORANGE};letter-spacing:5px">{E(kicker)}</div>'
-    t = f'<div style="font:700 54px/1.22 {F_DISP};color:{INK};letter-spacing:3px;margin-top:30px">{E(title)}</div>'
-    rule = f'<div style="width:56px;height:4px;background:{ORANGE};margin:32px 0 30px;border-radius:2px"></div>'
-    ps = "".join(
-        f'<div style="font:{"600" if i == len(lines) - 1 else "400"} 38px/1.66 {F_TXT};'
-        f'color:{INK if i == len(lines) - 1 else TEXT};margin-top:{0 if i == 0 else 20}px;{TYPESET}">{E(s)}</div>'
-        for i, s in enumerate(lines))
-    return _box(w, k + t + rule + ps, pad="52px 50px 56px")
-
-
 def finale_card(kicker: str, place: str, line: str, when: str, w: int = 960) -> str:
-    """Next stop: CES 2027. Big destination, one line of copy, the booth (the sign-off moved to finale_sign)."""
+    """Next stop: CES 2027. Big destination, one line of copy, the booth (the sign-off is in the ending lines)."""
     k = (f'<div style="display:flex;align-items:center;font:600 26px/1 {F_CODE};letter-spacing:5px;color:{ORANGE}">'
          f'{E(kicker)}<div style="flex:1;height:2px;background:{RULE};margin-left:26px"></div></div>')
     dest = (f'<div style="display:flex;align-items:baseline;gap:26px;margin-top:34px">'
@@ -69,40 +57,56 @@ def finale_card(kicker: str, place: str, line: str, when: str, w: int = 960) -> 
     return _box(w, k + dest + ln + data, pad="52px 60px 56px")
 
 
-def finale_sign(kicker: str, lead: str, sign: str, logo: str, w: int = 1080) -> str:
-    """The last screen, set straight on the sunset clouds: a thank-you line, the slogan, the logo."""
-    glow = "text-shadow:0 0 26px rgba(255,247,238,.95),0 0 8px rgba(255,247,238,.9)"
-    sign_cn, _, sign_en = sign.partition("  ")
-    return (f'<div style="position:absolute;left:0;top:30px;width:{w}px;text-align:center">'
-            f'<div style="font:600 26px/1 {F_CODE};color:{ORANGE};letter-spacing:8px;{glow}">{E(kicker)}</div>'
-            f'<div style="font:500 42px/1.4 {F_TXT};color:{TEXT};margin-top:40px;letter-spacing:2px;{glow}">{E(lead)}</div>'
-            f'<div style="font:800 124px/1.1 {F_DISP};color:{INK};margin-top:44px;letter-spacing:10px;{glow}">'
-            f'{E(sign_cn)}</div>'
-            f'<div style="font:600 28px/1 {F_TXT};color:{ORANGE};margin-top:34px;letter-spacing:9px;'
-            f'text-transform:uppercase;{glow}">{E(sign_en)}</div>'
-            f'<div style="width:64px;height:5px;border-radius:3px;background:{ORANGE};margin:52px auto 0"></div>'
-            f'<img src="{logo}" style="height:62px;display:block;margin:50px auto 0;'
-            f'filter:drop-shadow(0 0 14px rgba(255,247,238,.95))"></div>')
+GLOW = "text-shadow:0 0 26px rgba(255,250,244,.95),0 0 8px rgba(255,250,244,.9)"
 
 
-def tag(num: str, label: str) -> str:
-    """Place label baked into the world."""
-    n = (f'<span style="display:inline-block;min-width:40px;height:40px;line-height:40px;border-radius:20px;'
-         f'background:{ORANGE};color:#fff;text-align:center;font:600 22px/40px {F_DISP};padding:0 4px;'
-         f'box-sizing:border-box">{E(num)}</span>') if num else ""
-    return (f'<div style="position:absolute;left:12px;top:10px;display:inline-flex;align-items:center;gap:14px;'
-            f'padding:10px 24px 10px {12 if num else 24}px;background:rgba(252,250,246,.95);border-radius:40px;'
-            f'font:600 26px/1 {F_TXT};color:{INK};letter-spacing:2px;'
-            f'box-shadow:0 8px 18px -6px rgba(38,26,12,.45)">{n}<span>{E(label)}</span></div>')
+def _lines(lines: list[str], css: str, gap: int = 0) -> str:
+    return "".join(f'<div style="{css};margin-top:{gap if i else 0}px">{E(t)}</div>' for i, t in enumerate(lines))
 
 
-def pill(text: str) -> str:
-    """Tap hint under the hovering aircraft."""
-    return (f'<div style="position:absolute;left:16px;top:12px;display:inline-flex;align-items:center;gap:18px;'
-            f'padding:20px 36px 20px 28px;background:{INK};border-radius:60px;font:500 32px/1 {F_TXT};color:#fff;'
-            f'letter-spacing:4px;box-shadow:0 12px 24px -8px rgba(0,0,0,.5)">'
-            f'<span style="width:16px;height:16px;border-radius:50%;background:{ORANGE};'
-            f'box-shadow:0 0 0 7px rgba(255,90,0,.3)"></span>{E(text)}</div>')
+def preface(title: str, paragraphs: list[list[str]], w: int = 1080) -> str:
+    """The opening note, set straight on the dawn clouds: a title, a short orange rule, two centred paragraphs."""
+    t = f'<div style="font:700 84px/1.2 {F_DISP};color:{INK};letter-spacing:6px;{GLOW}">{E(title)}</div>'
+    rule = f'<div style="width:64px;height:5px;border-radius:3px;background:{ORANGE};margin:44px auto 48px"></div>'
+    body = f"font:400 38px/1.95 {F_TXT};color:{TEXT};letter-spacing:1.5px;{GLOW}"
+    ps = "".join(f'<div style="margin-top:{40 if i else 0}px">{_lines(p, body)}</div>' for i, p in enumerate(paragraphs))
+    return f'<div style="position:absolute;left:0;top:30px;width:{w}px;text-align:center">{t}{rule}{ps}</div>'
+
+
+def ending(kind: str, lines: list[str], sub: str = "", logo: str = "", w: int = 1080) -> str:
+    """One group of the ending, set on the sunset clouds: couplet, statement, thanks, or the sign with the logo."""
+    box = f'position:absolute;left:0;top:30px;width:{w}px;text-align:center'
+    if kind == "couplet":
+        inner = _lines(lines, f"font:700 62px/1.55 {F_DISP};color:{INK};letter-spacing:10px;{GLOW}")
+    elif kind == "sign":
+        inner = (f'<div style="font:800 118px/1.1 {F_DISP};color:{INK};letter-spacing:10px;{GLOW}">{E(lines[0])}</div>'
+                 f'<div style="font:600 32px/1 {F_TXT};color:{ORANGE};margin-top:38px;letter-spacing:9px;{GLOW}">'
+                 f'{E(sub)}</div>'
+                 f'<div style="width:64px;height:5px;border-radius:3px;background:{ORANGE};margin:52px auto 0"></div>'
+                 f'<img src="{logo}" style="height:62px;display:block;margin:50px auto 0;'
+                 f'filter:drop-shadow(0 0 14px rgba(255,247,238,.95))">')
+    else:                               # statement, thanks
+        inner = _lines(lines, f"font:500 42px/1.85 {F_TXT};color:{TEXT};letter-spacing:3px;{GLOW}")
+    return f'<div style="{box}">{inner}</div>'
+
+
+def start_pill(line: str, sub: str) -> str:
+    """The cover's tap button, after the reference pack: a paper capsule, two centred lines, nothing else."""
+    return (f'<div style="position:absolute;left:{M}px;top:{M - 6}px;padding:30px 64px 28px;background:{PAPER};'
+            f'border:2px solid rgba(255,90,0,.38);border-radius:56px;text-align:center;'
+            f'box-shadow:0 18px 36px -16px rgba(38,26,12,.45),0 2px 6px rgba(38,26,12,.10)">'
+            f'<div style="font:600 38px/1.2 {F_TXT};color:{INK};letter-spacing:4px;white-space:nowrap">{E(line)}</div>'
+            f'<div style="font:500 29px/1.2 {F_TXT};color:{ORANGE};letter-spacing:5px;margin-top:14px;white-space:nowrap">'
+            f'{E(sub)}</div></div>')
+
+
+def hint_pill(text: str) -> str:
+    """Takes the tap button's place after the tap: the same paper capsule, one line and an arrow."""
+    return (f'<div style="position:absolute;left:{M}px;top:{M - 6}px;padding:24px 52px;background:{PAPER};'
+            f'border:2px solid rgba(29,29,31,.10);border-radius:50px;white-space:nowrap;'
+            f'box-shadow:0 18px 36px -16px rgba(38,26,12,.45),0 2px 6px rgba(38,26,12,.10);'
+            f'font:500 32px/1.2 {F_TXT};color:{INK};letter-spacing:4px">'
+            f'{E(text)}<span style="color:{ORANGE};font-weight:700;margin-left:16px">↓</span></div>')
 
 
 def launch_screen(w: int = 600, h: int = 460) -> str:

@@ -1,6 +1,6 @@
-"""Render every image of the v3 journey: world slices (with stands and the cover title baked in, then the finale
-cloud band), aircraft sprites and their shadows, event cards, clay stop pins and tap buttons (build/v3/clay.py),
-the finale sign and the launch-screen text.
+"""Render every image of the v3 journey: world slices (stands baked in; the opening and closing cloud bands of
+build/v3/bookends.py above and below), aircraft sprites and their shadows, the stop cards, the cover's title, the
+preface, the start button and scroll hint, the ending lines and the launch-screen text.
 
 python3 build/v3/assets.py            -> assets/v3/*  and assets/v3/manifest.json
 LOOK=2d python3 build/v3/assets.py     -> assets/v3_2d/*: the same journey on the 2D hand-painted world
@@ -155,20 +155,6 @@ def make_sprites(man: dict) -> None:
     save("urban_shadow_s", soft_ellipse(74, 22, 0.30, 7))
 
 
-# ---------------------------------------------------------------- clay pins and buttons
-
-def make_clay(man: dict) -> None:
-    """The cover's tap button (anchor = the orange button's centre) and the scroll hint that replaces it after the
-    tap (a cream clay plaque: no push button, so it does not read as something to tap)."""
-    import clay
-    (im, (ax, ay)), = clay.buttons([COPY["S00"]["tap"]])
-    im.save(OUT / "tip_go.png", optimize=True)
-    man["tip_go"] = dict(file="tip_go.png", w=im.width, h=im.height, ax=ax, ay=ay)
-    im = clay.plaque(COPY["S00"]["follow_hint"])
-    im.save(OUT / "hint_follow.png", optimize=True)
-    man["hint_follow"] = dict(file="hint_follow.png", w=im.width, h=im.height)
-
-
 # ---------------------------------------------------------------- world
 
 def bake_world(man: dict, text_png: dict) -> None:
@@ -176,33 +162,33 @@ def bake_world(man: dict, text_png: dict) -> None:
     import edits
     import finale
     import respace
-    if LOOK == "clay":
-        bgr = finale.extend(respace.apply(edits.apply(cv2.imread(str(ROOT / "assets" / "work" / "v3_strip_full.png")))))
-    else:                        # repainted from the edited strip, edits already in
-        bgr = cv2.imread(str(ROOT / "assets" / "work" / f"v3_strip{SUFFIX}.png"))
-        if bgr.shape[0] < L.H_END:
-            raise SystemExit(f"{LOOK}: the repainted strip still has the old spacing ({bgr.shape[0]} rows < {L.H_END}); "
-                             "repaint the re-spaced strip first (build/jimeng/restyle.py, build/v3/restyle_stitch.py)")
-    strip = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)).convert("RGBA").crop((0, 0, 1080, L.H_END))
+    import bookends
+    if LOOK != "clay":
+        raise SystemExit(f"{LOOK}: the opening and closing cloud bands are painted for the clay world only")
+    world = finale.extend(respace.apply(edits.apply(cv2.imread(str(ROOT / "assets" / "work" / "v3_strip_full.png")))))
+    bgr = bookends.opening(bookends.closing(world))
+    if bgr.shape[0] < L.H_END - L.TOP:
+        raise SystemExit(f"world {bgr.shape[0]} rows < {L.H_END - L.TOP} (layout.TOP .. layout.H_END)")
+    # image row r is world y = r + layout.TOP (the opening sits above y = 0)
+    strip = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)).convert("RGBA").crop((0, 0, 1080, L.H_END - L.TOP))
     for s in L.STATICS:
         if "stand" in s:
             cx, cy, rx = s["stand"]
-            draw_stand(strip, cx, cy, rx)
+            draw_stand(strip, cx, cy - L.TOP, rx)
         sp = look_sprite(s["sprite"], s["w"])
         fx, fy = s["foot"]
+        fy -= L.TOP
         sh = soft_ellipse(s["w"] * 0.7, s["w"] * 0.2, 0.38, 6)
         strip.alpha_composite(sh, (round(fx - sh.width / 2), round(fy - sh.height / 2)))
         strip.alpha_composite(sp, (round(fx - sp.width / 2), round(fy - sp.height * 0.86)))
-    title = Image.open(text_png["title"]).convert("RGBA")
-    strip.alpha_composite(title, (0, 0))
     full = strip.convert("RGB")
     WORK.mkdir(parents=True, exist_ok=True)
     full.save(WORK / "world_baked.jpg", quality=88)
     slices = []
-    for i, y0 in enumerate(range(0, L.H_END, L.SLICE_H)):
+    for i, y0 in enumerate(range(L.TOP, L.H_END, L.SLICE_H)):
         # 3 px of overlap with the next slice hides sub-pixel gaps between stacked images; one more row per slice
         # gives every slice its own size, so the registration script (build/v3/package.py) can tell them apart
-        part = full.crop((0, y0, 1080, min(L.H_END, y0 + L.SLICE_H + 3 + i)))
+        part = full.crop((0, y0 - L.TOP, 1080, min(L.H_END, y0 + L.SLICE_H + 3 + i) - L.TOP))
         p = OUT / f"bg_{i:02d}.jpg"
         part.save(p, quality=85, optimize=True, progressive=True)
         slices.append(dict(file=p.name, y=y0, h=part.height, kb=round(p.stat().st_size / 1024)))
@@ -220,10 +206,13 @@ def main() -> None:
         jobs.append(dict(html=html, width=w, height=h, out=str(out), key=key, keep=keep_canvas))
         text_png[key] = out
 
-    job("title", title_html(), 1080, 520, keep_canvas=True)
+    job("poster_title", title_html(), 1080, 520)
+    pre = COPY["PRE"]
+    job("preface", C.preface(pre["title"], pre["paragraphs"]), 1080, 1100)
+    s00 = COPY["S00"]
+    job("tip_go", C.start_pill(s00["tap"], s00["tap_sub"]), 1080, 300)
+    job("hint_follow", C.hint_pill(s00["follow_hint"]), 1080, 260)
     job("screen_src", C.launch_screen(), 600, 460, keep_canvas=True)
-    s01 = COPY["S01"]
-    job("card_S01", C.preface_card(s01["kicker"], s01["title"], s01["lines"]), 540, 1200)
     for leg in COPY["legs"]:
         job(f"card_{leg['id']}", C.stop_card(leg["id"][1:], leg["place"], leg["date"], leg["title"], leg["body"]),
                   960, 800)
@@ -231,14 +220,19 @@ def main() -> None:
     import base64
     logo = "data:image/png;base64," + base64.b64encode((ROOT / "assets" / "brand" / "logo_dark.png").read_bytes()).decode()
     job("card_S11", C.finale_card(s11["kicker"], s11["place"], s11["line"], s11["when"]), 1020, 820)
-    fin = COPY["FIN"]
-    job("finale_sign", C.finale_sign(fin["kicker"], fin["lead"], fin["sign"], logo), 1080, 760)
+    end = COPY["END"]
+    for kind in ("couplet", "statement", "thanks"):
+        job(f"end_{kind}", C.ending(kind, end[kind]), 1080, 400)
+    job("end_sign", C.ending("sign", [end["sign"]], end["sign_en"], logo), 1080, 600)
     render([{k: v for k, v in j.items() if k in ("html", "width", "height", "out")} for j in jobs])
     for j in jobs:
         if not j["keep"]:
             w, h = crop_alpha(Path(j["out"]))
             man[j["key"]] = dict(file=Path(j["out"]).name, w=w, h=h)
-    make_clay(man)
+    # the start button's paper capsule inside its image (without the shadow): the pulse ring follows it
+    a = np.array(Image.open(OUT / "tip_go.png"))[..., 3]
+    ys, xs = np.where(a > 250)
+    man["tip_go"]["box"] = [int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)]
     unique_sizes(man)
     # launch screen: perspective onto the blank stage screen
     scr, x0, y0 = warp_to_quad(Image.open(text_png["screen_src"]),
