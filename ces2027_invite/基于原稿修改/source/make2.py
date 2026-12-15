@@ -15,10 +15,10 @@ def poster_a(lang):
     if lang=='en':
         kick="YOU'RE INVITED &nbsp;·&nbsp; CES 2027"
         tag='<div class="tag cond">STARTS HERE.</div>'
-        cols=[('DATE','JAN 6–9, 2027',''),('VENUE','LVCC NORTH HALL · LAS VEGAS',''),('BOOTH','15927','o')]
+        cols=[('DATE','JAN 6–9, 2027',''),('VENUE','LVCC NORTH HALL · LAS VEGAS',''),('BOOTH','#15927','o')]
         foot=('COOLFLY PERSONAL AIRCRAFT','MEET US AT CES 2027')
     else:
-        kick="诚挚邀请 &nbsp;·&nbsp; 相约 CES 2027"
+        kick="CES 2027 &nbsp;·&nbsp; 拉斯维加斯见"
         tag='<div class="tag cn">你的飞行，从这里开始</div>'
         cols=[('日期 DATE','2027.1.6 – 1.9',''),('地点 VENUE','拉斯维加斯 · LVCC 北馆',''),('展位 BOOTH','15927','o')]
         foot=('COOLFLY PERSONAL AIRCRAFT','CES 2027 · LAS VEGAS')
@@ -51,9 +51,9 @@ def poster_a(lang):
 def poster_b(lang):
     if lang=='en':
         kick="YOU'RE INVITED TO CES 2027"
-        L=('LAS VEGAS, USA','JAN 6–9, 2027'); R=('LVCC NORTH HALL','BOOTH 15927')
+        L=('LAS VEGAS, USA','JAN 6–9, 2027'); R=('LVCC NORTH HALL','BOOTH #15927')
     else:
-        kick="诚挚邀请 · 相约 CES 2027"
+        kick="CES 2027 · 拉斯维加斯见"
         L=('美国 · 拉斯维加斯','2027.1.6 – 1.9'); R=('LVCC 北馆','展位 15927')
     css=BASE+"""
 .bg{background-image:url(file://%s/clean/b1.png)}
