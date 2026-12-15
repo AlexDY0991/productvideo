@@ -29,28 +29,8 @@ def _box(w: int, inner: str, pad: str = "50px 58px 56px") -> str:
             f'background:{PAPER};border-radius:24px;box-shadow:{SHADOW}">{inner}</div>')
 
 
-def progress(i: int, n: int, w: int) -> str:
-    """The year as a route: n stops on a hairline, the ones flown in ink, this one orange."""
-    gap = w / (n - 1)
-    dots = []
-    for k in range(n):
-        x = k * gap
-        if k == i:
-            dots.append(f'<div style="position:absolute;left:{x - 11:.1f}px;top:-11px;width:22px;height:22px;'
-                        f'border-radius:50%;background:{ORANGE};box-shadow:0 0 0 7px rgba(255,90,0,.16)"></div>')
-        else:
-            fill = INK if k < i else PAPER
-            dots.append(f'<div style="position:absolute;left:{x - 6:.1f}px;top:-6px;width:12px;height:12px;'
-                        f'border-radius:50%;box-sizing:border-box;background:{fill};'
-                        f'border:2px solid {INK};opacity:{.5 if k < i else .28}"></div>')
-    done = i * gap
-    return (f'<div style="position:relative;height:2px;margin:46px 8px 6px;background:{RULE}">'
-            f'<div style="position:absolute;left:0;top:0;width:{done:.1f}px;height:2px;background:{INK};opacity:.4">'
-            f'</div>{"".join(dots)}</div>')
-
-
-def stop_card(num: str, place: str, date: str, title: str, body: str, w: int = 900, of: int = 11) -> str:
-    """One leg of the year: number, place and date, a short title, two or three lines of copy, the route."""
+def stop_card(num: str, place: str, date: str, title: str, body: str, w: int = 900) -> str:
+    """One leg of the year: number, place and date, a short title, two or three lines of copy."""
     head = (f'<div style="display:flex;align-items:center">'
             f'<div style="font:600 60px/1 {F_DISP};color:{ORANGE};letter-spacing:-1px;'
             f'font-variant-numeric:tabular-nums">{E(num)}</div>'
@@ -61,7 +41,7 @@ def stop_card(num: str, place: str, date: str, title: str, body: str, w: int = 9
     rule = f'<div style="height:2px;background:{RULE};margin:32px 0 34px"></div>'
     t = f'<div style="font:700 68px/1.22 {F_DISP};color:{INK};letter-spacing:1px">{E(title)}</div>'
     b = (f'<div style="font:400 40px/1.72 {F_TXT};color:{TEXT};margin-top:22px;{TYPESET}">{E(body)}</div>')
-    return _box(w, head + rule + t + b + progress(int(num) - 1, of, w - 116 - 16))
+    return _box(w, head + rule + t + b)
 
 
 def preface_card(kicker: str, title: str, lines: list[str], w: int = 480) -> str:

@@ -64,24 +64,6 @@ STATICS = [
     dict(sprite="dreamst_empty", foot=(365, 25362), w=92, stand=(365, 25358, 62)),   # 进博会 hall floor
 ]
 
-# stop pins (index, label, x, y = where the pin's tip touches the ground). They are overlay images that drop in when
-# the aircraft arrives (build/v3/clay.py), so they can be redesigned without re-uploading the background slices.
-TAGS = [
-    ("01", "CES · 拉斯维加斯", 76, 2916),
-    ("02", "春晚 · 哈尔滨", 730, 5584),
-    ("03", "种子独角兽 · 杭州", 150, 7300),
-    ("04", "保险方案 · 杭州", 190, 9560),
-    ("05", "EAA · 奥什科什", 440, 10854),
-    ("06", "全球发布会 · 杭州", 660, 12894),
-    ("07", "IFA · 柏林", 370, 14734),
-    ("08", "数贸会 · 杭州", 290, 17134),
-    ("09", "珠海 · 东莞", 160, 19474),
-    ("10", "全球交付", 800, 21164),
-    ("11", "马尔代夫", 740, 22564),
-    ("12", "进博会 · 上海", 330, 25305),
-    ("→", "下一站 · CES 2027", 80, 27129),
-]
-
 # event cards: stop id -> top-left of the card image (stop cards are 962 px wide with their shadow)
 CARDS = {
     "S01": (548, 2070),

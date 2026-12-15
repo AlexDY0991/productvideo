@@ -4,15 +4,15 @@
   "title": "CoolFly 2026 飞行日志",
   "intro": "这一年，CoolFly 从杭州起飞，又回到拉斯维加斯。点击画面，翻开我们的 2026 飞行日志。",
   "comment_prompt": "你最想在哪里看到 CoolFly 飞起来？在评论区告诉我们。",
-  "sound_hint": "建议打开声音，先播放下方配乐，再点击画面起飞。",
+  "sound_hint": "建议先打开配乐，再轻触画面起飞。",
   "music": "assets/raw/music/M_v1.mp3"
  },
  "S00": {
   "kicker": "FLIGHT LOG 2026",
   "name": "CoolFly 飞行日志",
-  "tap": "点击起飞",
+  "tap": "轻触 · 起飞",
   "title_after_click": "2026，从能飞，到在飞",
-  "scroll_hint": "向下滑动，开始航程"
+  "follow_hint": "往下滑 · 跟着它飞"
  },
  "S01": {
   "kicker": "FLIGHT LOG 2026",
@@ -128,7 +128,6 @@
  "FIN": {
   "kicker": "COOLFLY · 2026 → 2027",
   "lead": "谢谢你，陪我们飞完 2026。",
-  "sign": "高度，由你定义  Your Will Your altitude.",
-  "tap": "轻触 · 飞向更高"
+  "sign": "高度，由你定义  Your Will Your altitude."
  }
 }

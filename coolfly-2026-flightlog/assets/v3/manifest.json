@@ -7,62 +7,62 @@
  "card_L01": {
   "file": "card_L01.png",
   "w": 960,
-  "h": 635
+  "h": 581
  },
  "card_L02": {
   "file": "card_L02.png",
   "w": 960,
-  "h": 704
+  "h": 650
  },
  "card_L03": {
   "file": "card_L03.png",
   "w": 960,
-  "h": 637
+  "h": 583
  },
  "card_L04": {
   "file": "card_L04.png",
   "w": 960,
-  "h": 705
+  "h": 651
  },
  "card_L05": {
   "file": "card_L05.png",
   "w": 960,
-  "h": 703
+  "h": 649
  },
  "card_L06": {
   "file": "card_L06.png",
   "w": 960,
-  "h": 706
+  "h": 652
  },
  "card_L07": {
   "file": "card_L07.png",
   "w": 960,
-  "h": 638
+  "h": 584
  },
  "card_L08": {
   "file": "card_L08.png",
   "w": 960,
-  "h": 707
+  "h": 653
  },
  "card_L09": {
   "file": "card_L09.png",
   "w": 960,
-  "h": 708
+  "h": 654
  },
  "card_L10": {
   "file": "card_L10.png",
   "w": 960,
-  "h": 636
+  "h": 582
  },
  "card_L11": {
   "file": "card_L11.png",
   "w": 960,
-  "h": 709
+  "h": 655
  },
  "card_L12": {
   "file": "card_L12.png",
   "w": 960,
-  "h": 639
+  "h": 585
  },
  "card_S11": {
   "file": "card_S11.png",
@@ -74,97 +74,6 @@
   "w": 977,
   "h": 596
  },
- "pin_00": {
-  "file": "pin_00.png",
-  "w": 423,
-  "h": 150,
-  "ax": 51,
-  "ay": 123
- },
- "pin_01": {
-  "file": "pin_01.png",
-  "w": 356,
-  "h": 150,
-  "ax": 51,
-  "ay": 123
- },
- "pin_02": {
-  "file": "pin_02.png",
-  "w": 420,
-  "h": 150,
-  "ax": 51,
-  "ay": 123
- },
- "pin_03": {
-  "file": "pin_03.png",
-  "w": 387,
-  "h": 150,
-  "ax": 51,
-  "ay": 123
- },
- "pin_04": {
-  "file": "pin_04.png",
-  "w": 391,
-  "h": 150,
-  "ax": 51,
-  "ay": 123
- },
- "pin_05": {
-  "file": "pin_05.png",
-  "w": 420,
-  "h": 151,
-  "ax": 51,
-  "ay": 123
- },
- "pin_06": {
-  "file": "pin_06.png",
-  "w": 308,
-  "h": 150,
-  "ax": 51,
-  "ay": 123
- },
- "pin_07": {
-  "file": "pin_07.png",
-  "w": 354,
-  "h": 150,
-  "ax": 51,
-  "ay": 123
- },
- "pin_08": {
-  "file": "pin_08.png",
-  "w": 322,
-  "h": 150,
-  "ax": 51,
-  "ay": 123
- },
- "pin_09": {
-  "file": "pin_09.png",
-  "w": 292,
-  "h": 150,
-  "ax": 51,
-  "ay": 123
- },
- "pin_10": {
-  "file": "pin_10.png",
-  "w": 291,
-  "h": 150,
-  "ax": 51,
-  "ay": 123
- },
- "pin_11": {
-  "file": "pin_11.png",
-  "w": 356,
-  "h": 151,
-  "ax": 51,
-  "ay": 123
- },
- "pin_12": {
-  "file": "pin_12.png",
-  "w": 451,
-  "h": 150,
-  "ax": 51,
-  "ay": 123
- },
  "tip_go": {
   "file": "tip_go.png",
   "w": 378,
@@ -172,26 +81,10 @@
   "ax": 72,
   "ay": 61
  },
- "tip_next": {
-  "file": "tip_next.png",
-  "w": 452,
-  "h": 142,
-  "ax": 72,
-  "ay": 61
- },
- "tip_up": {
-  "file": "tip_up.png",
-  "w": 452,
-  "h": 143,
-  "ax": 72,
-  "ay": 61
- },
- "tip_music": {
-  "file": "tip_music.png",
-  "w": 452,
-  "h": 144,
-  "ax": 72,
-  "ay": 61
+ "hint_follow": {
+  "file": "hint_follow.png",
+  "w": 473,
+  "h": 112
  },
  "screen_l04": {
   "file": "screen_l04.png",

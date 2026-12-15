@@ -1,10 +1,10 @@
-"""Clay stop pins and tap buttons: blank clay props painted by Jimeng (build/jimeng/props_v3.py), text set in code.
+"""Clay tap button and hint plaque: blank clay props painted by Jimeng (build/jimeng/props_v3.py), text set in code.
 
-  pin(num, label)  -> an orange clay location pin (number on its cream disc) with a cream clay name plaque beside it
-  button(text)     -> a graphite clay capsule with an orange push button; the text is printed on the capsule
+  buttons(texts) -> graphite clay capsules with an orange push button; the text is printed on the capsule.
+                    Each comes with its anchor, the centre of the orange push button (the pulse ring is drawn there).
+  plaque(text)   -> a cream clay plaque with dark text: a label, nothing to press.
 
-Both return (RGBA image, anchor): for a pin the anchor is the pin's tip (where it points on the ground), for a button
-the centre of the orange push button (the pulse ring is drawn there). The props are 3-sliced, so any text fits.
+The props are 3-sliced, so any text fits. (The clay map pins of rounds 3-5 were dropped in round 6.)
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ INK, ORANGE = "#1D1D1F", "#FF5A00"
 F_TXT = "'Inter','Noto Sans CJK SC',sans-serif"
 F_DISP = "'Inter Display','Noto Sans CJK SC',sans-serif"
 
-PIN_H, PLAQUE_H, BUTTON_H = 120, 66, 100
+PLAQUE_H, BUTTON_H = 84, 100
 
 
 def _prop(name: str, height: int) -> tuple[Image.Image, float, tuple[int, int]]:
@@ -78,47 +78,6 @@ def _shadow(im: Image.Image, dx: int, dy: int, blur: float, alpha: float) -> Ima
     return big, pad
 
 
-# ---------------------------------------------------------------- stop pins
-
-def pins(items: list[tuple[str, str]]) -> list[tuple[Image.Image, tuple[int, int]]]:
-    """items: (number, label). Each -> (image, pin tip in image coordinates)."""
-    pin, s, (ox, oy) = _prop("P3_pin_v2.png", PIN_H)
-    disc = ((929 - ox) * s, (836 - oy) * s)                       # cream disc centre, measured on the raw prop
-    plaque, _, _ = _prop("P3_plaque_v1.png", PLAQUE_H)
-    num_css = f"font:700 27px/1 {F_DISP};color:{INK};letter-spacing:0"
-    lab_css = (f"font:600 31px/1 {F_TXT};color:{INK};letter-spacing:2px;"
-               "text-shadow:0 1px 0 rgba(255,255,255,.75)")
-    rendered = _texts([(num_css, n) for n, _ in items] + [(lab_css, l) for _, l in items])
-    nums, labs = rendered[:len(items)], rendered[len(items):]
-    out = []
-    for num_im, lab_im in zip(nums, labs):
-        px = 0
-        pl_x = round(pin.width * 0.52)                            # the plaque starts behind the pin's head
-        text_x = pin.width + 16
-        pl_w = text_x - pl_x + lab_im.width + 30
-        pl = _hslice(plaque, 34, 34, pl_w)
-        cy = round(disc[1])
-        W = pl_x + pl.width + 2
-        canvas = Image.new("RGBA", (W, PIN_H + 8))
-        pl_y = cy - PLAQUE_H // 2
-        canvas.alpha_composite(pl, (pl_x, pl_y))
-        canvas.alpha_composite(lab_im, (text_x, pl_y + (PLAQUE_H - lab_im.height) // 2 - 1))
-        # contact shadow where the pin meets the ground
-        tip = (px + round(pin.width * 0.5), PIN_H - 2)
-        cs = Image.new("RGBA", (40, 14))
-        from PIL import ImageDraw
-        ImageDraw.Draw(cs).ellipse((4, 3, 36, 11), fill=(40, 26, 14, 120))
-        cs = cs.filter(ImageFilter.GaussianBlur(3))
-        canvas.alpha_composite(cs, (tip[0] - 20 + 4, tip[1] - 7))
-        canvas.alpha_composite(pin, (px, 0))
-        canvas.alpha_composite(num_im, (round(px + disc[0] - num_im.width / 2), round(disc[1] - num_im.height / 2)))
-        img, pad = _shadow(canvas, 7, 9, 6, 0.32)
-        bb = img.getbbox()
-        img = img.crop(bb)
-        out.append((img, (tip[0] + pad - bb[0], tip[1] + pad - bb[1])))
-    return out
-
-
 # ---------------------------------------------------------------- tap buttons
 
 def buttons(texts: list[str]) -> list[tuple[Image.Image, tuple[int, int]]]:
@@ -139,16 +98,24 @@ def buttons(texts: list[str]) -> list[tuple[Image.Image, tuple[int, int]]]:
     return out
 
 
+def plaque(text: str) -> Image.Image:
+    """Cream clay plaque, text centred, with an orange arrow pointing down the page."""
+    pl, _, _ = _prop("P3_plaque_v1.png", PLAQUE_H)
+    cap = round(34 * PLAQUE_H / 66)
+    css = (f"font:600 33px/1 {F_TXT};color:{INK};letter-spacing:3px;"
+           "text-shadow:0 1px 0 rgba(255,255,255,.75)")
+    t_im, = _texts([(css, f'{text}<span style="color:{ORANGE};margin-left:16px;font-weight:700">↓</span>')])
+    b = _hslice(pl, cap, cap, t_im.width + 2 * (cap + 14))
+    b.alpha_composite(t_im, ((b.width - t_im.width) // 2, (PLAQUE_H - t_im.height) // 2 - 1))
+    img, _ = _shadow(b, 5, 9, 6, 0.32)
+    return img.crop(img.getbbox())
+
+
 if __name__ == "__main__":
-    import layout as L  # noqa: E402
-    sheet = Image.new("RGBA", (1080, 1400), (120, 150, 120, 255))
+    sheet = Image.new("RGBA", (1080, 400), (120, 150, 120, 255))
     y = 20
-    for (im, tip), x in zip(pins([(i, l) for i, l, *_ in L.TAGS]), [20, 540] * 8):
-        sheet.alpha_composite(im, (x, y))
-        if x == 540:
-            y += im.height + 10
-    y += 150
-    for im, dot in buttons(["轻触 · 起飞", "轻触 · 继续飞行", "轻触 · 飞向更高"]):
+    for im, dot in buttons(["轻触 · 起飞"]):
         sheet.alpha_composite(im, (40, y))
-        y += im.height + 10
+        y += im.height + 20
+    sheet.alpha_composite(plaque("往下滑 · 跟着它飞"), (40, y))
     sheet.convert("RGB").save(sys.argv[1] if len(sys.argv) > 1 else "/tmp/clay_sheet.jpg", quality=90)

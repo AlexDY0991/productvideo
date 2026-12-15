@@ -158,18 +158,15 @@ def make_sprites(man: dict) -> None:
 # ---------------------------------------------------------------- clay pins and buttons
 
 def make_clay(man: dict) -> None:
-    """Stop pins (anchor = the pin's tip) and tap buttons (anchor = the orange button's centre)."""
+    """The cover's tap button (anchor = the orange button's centre) and the scroll hint that replaces it after the
+    tap (a cream clay plaque: no push button, so it does not read as something to tap)."""
     import clay
-    for i, (im, (ax, ay)) in enumerate(clay.pins([(idx, label) for idx, label, *_ in L.TAGS])):
-        p = OUT / f"pin_{i:02d}.png"
-        im.save(p, optimize=True)
-        man[f"pin_{i:02d}"] = dict(file=p.name, w=im.width, h=im.height, ax=ax, ay=ay)
-    keys = {"tip_go": "轻触 · 起飞", "tip_next": "轻触 · 继续飞行", "tip_up": COPY["FIN"]["tap"],
-            "tip_music": "轻触 · 打开配乐"}
-    for key, (im, (ax, ay)) in zip(keys, clay.buttons(list(keys.values()))):
-        p = OUT / f"{key}.png"
-        im.save(p, optimize=True)
-        man[key] = dict(file=p.name, w=im.width, h=im.height, ax=ax, ay=ay)
+    (im, (ax, ay)), = clay.buttons([COPY["S00"]["tap"]])
+    im.save(OUT / "tip_go.png", optimize=True)
+    man["tip_go"] = dict(file="tip_go.png", w=im.width, h=im.height, ax=ax, ay=ay)
+    im = clay.plaque(COPY["S00"]["follow_hint"])
+    im.save(OUT / "hint_follow.png", optimize=True)
+    man["hint_follow"] = dict(file="hint_follow.png", w=im.width, h=im.height)
 
 
 # ---------------------------------------------------------------- world
@@ -227,8 +224,8 @@ def main() -> None:
     s01 = COPY["S01"]
     job("card_S01", C.preface_card(s01["kicker"], s01["title"], s01["lines"]), 540, 1200)
     for leg in COPY["legs"]:
-        job(f"card_{leg['id']}", C.stop_card(leg["id"][1:], leg["place"], leg["date"], leg["title"], leg["body"],
-                                              of=len(COPY["legs"])), 960, 800)
+        job(f"card_{leg['id']}", C.stop_card(leg["id"][1:], leg["place"], leg["date"], leg["title"], leg["body"]),
+                  960, 800)
     s11 = COPY["S11"]
     import base64
     logo = "data:image/png;base64," + base64.b64encode((ROOT / "assets" / "brand" / "logo_dark.png").read_bytes()).decode()

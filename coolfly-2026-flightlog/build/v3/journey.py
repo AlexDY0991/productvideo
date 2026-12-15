@@ -1,25 +1,24 @@
 """Build the v3 article: one continuous world, one aircraft flying down the river from stop to stop.
 
-Structure (one SVG, WeChat-safe SMIL only: translate / opacity, click triggers, restart="never"):
+One tap on the cover starts the whole journey: the aircraft flies a leg, stays DWELL seconds at the stop while its
+card comes in, then flies on by itself, down to CES 2027 and up into the clouds. Every animation is timed from
+that one tap (begin="click+Ns"), and a click only reaches the ancestors of the element it lands on, so every timed
+layer sits on one path from the root down to the cover's tap rect (WeChat-safe SMIL only: translate / opacity,
+click triggers, restart="never"):
 
-  background slices, ambient loops (snow, leaves), then chain(1):
+  ground events (fireworks, rings, other aircraft)    E > CE > E > CE ...   E slides in, CE cancels it for the rest
+    FLY > CFLY                                        the aircraft: one path animation per leg, and the negation
+      cards (they stay: a reader can stop and read while the aircraft flies on)
+        finale sign
+          FLY_FIN > climb (scale + fade)              the aircraft grows towards the camera and fades
+            SH (the climb's shadow, fading)
+              TIP: the cover's tap button and tap rect, fading at the tap
 
-  chain(k) = GATE_k  [static -20000; set 0 at click+T_k]      content: chain(k+1) (drawn last, on top)
-               CG_k  [static +20000; set 0 at click+T_k]      cancels GATE_k for segment k itself
-                 E_1 > CE_1 > E_2 > CE_2 ...                  arrival events; E slides in, CE cancels it
-                   FLY_k  [path translate from click]          shadow + hovering hero
-                     CFLY_k [negated path]                     keeps the tip in place
-                       TIP_k [opacity 1 -> 0 at click]          tip pill + copy of the previous stop's card
-                         rect_k [translate 20000 at click]
-
-Clicks only reach ancestors, so segment k+1 (inside GATE_k, beside CG_k) never hears tap k, and its rect is
-off-canvas until GATE_k opens at the moment the aircraft arrives. Events never animate opacity on a layer that
-has children: they come in with a translate that their counter layer cancels for everything inside.
+Nesting order is drawing order, so the aircraft passes under the cards. Layers never animate opacity while what is
+inside them must stay visible: they come in with a translate that their counter layer cancels.
 
 python3 build/v3/journey.py   -> dist/flightlog_v3.preview.html (+ .standalone.html with data URIs)
 LOOK=2d python3 build/v3/journey.py   -> dist/flightlog_v3_2d.* (same journey on the hand-painted world)
-MUSIC=1 python3 build/v3/journey.py   -> dist/flightlog_v3_music.* (music button above the cover, needs
-                                         content/wechat_audio.html from tools/export_audio.js)
 """
 from __future__ import annotations
 
@@ -48,16 +47,11 @@ STEP = 30.0            # px between path keyframes
 OFF = 20000
 ORANGE = "#FF5A00"
 
+DWELL = 2.0           # seconds at each stop before the aircraft flies on by itself
+
 URL = {}
 TIMELINE: list = []
-# The WeChat audio block as the editor stores it (tools/export_audio.js). Audio cannot start from inside the SVG
-# (tested: a player laid in a foreignObject neither played nor let later taps through), so when present it goes
-# above the cover, transparent, over a clay 「轻触 · 打开配乐」 button: the reader's tap lands on the real player.
-# MUSIC=1 builds that version (dist/flightlog_v3_music.*); the default build has no audio.
-AUDIO_FILE = ROOT / "content" / "wechat_audio.html"
-AUDIO_GHOST = float(os.environ.get("AUDIO_GHOST", "0"))     # >0: show the player faintly, to check its position
-AUDIO = AUDIO_FILE.read_text().strip() if os.environ.get("MUSIC") == "1" and AUDIO_FILE.exists() else ""
-TAG = SUFFIX + ("_music" if AUDIO else "") + ("_ghost" if AUDIO and AUDIO_GHOST else "")   # output name
+TAG = SUFFIX                                                # output name suffix
 RESOLVE: list = [str]                                       # file name -> src, set by build()
 
 
@@ -98,11 +92,11 @@ def a_slide(frm: tuple[float, float], t: float, dur: float, spline: str = EASE_O
             f'fill="freeze" restart="never"/>')
 
 
-def a_path(vals: list[tuple[float, float]], kt: list[float], dur: float, sign: int = 1) -> str:
+def a_path(vals: list[tuple[float, float]], kt: list[float], t: float, dur: float, sign: int = 1) -> str:
     v = ";".join(f"{fmt(x * sign)} {fmt(y * sign)}" for x, y in vals)
     k = ";".join(f"{t:.4f}".rstrip("0").rstrip(".") if t not in (0, 1) else str(int(t)) for t in kt)
     return (f'<animateTransform attributeName="transform" type="translate" values="{v}" keyTimes="{k}" '
-            f'begin="click" dur="{fmt(dur)}s" fill="freeze" restart="never"/>')
+            f'begin="{at(t)}" dur="{fmt(dur)}s" fill="freeze" restart="never"/>')
 
 
 def a_keys(keys: list[tuple[float, float]], kt: list[float], splines: list[str], t: float, dur: float,
@@ -279,23 +273,6 @@ def pulse_ring(cx: float, cy: float, r: float) -> str:
     return "".join(out)
 
 
-def pin(i: int) -> str:
-    """Stop pin i (layout.TAGS order), placed by its tip."""
-    m = MAN[f"pin_{i:02d}"]
-    _, _, x, y = L.TAGS[i]
-    return image(url(f"pin_{i:02d}"), x - m["ax"], y - m["ay"], m["w"], m["h"])
-
-
-def pin_box(i: int) -> tuple[float, float, float, float]:
-    m = MAN[f"pin_{i:02d}"]
-    _, _, x, y = L.TAGS[i]
-    return x - m["ax"], y - m["ay"], m["w"], m["h"]
-
-
-DROP = dict(keys=[(0, -150), (0, 9), (0, -3), (0, 0)], kt=[0, 0.58, 0.8, 1],
-            splines=["0.55 0 1 0.45", "0 0 0.58 1", "0.42 0 0.58 1"])
-
-
 def snow(x0: float, y0: float, x1: float, y1: float, n: int, seed: int) -> str:
     rnd = random.Random(seed)
     out = []
@@ -353,16 +330,16 @@ def card_from(stop: str) -> tuple[float, float]:
 
 
 def events(k: int, arrive: float) -> list[dict]:
-    """Arrival events of segment k (1-based). t is seconds after the tap."""
+    """Arrival events of segment k (1-based). t is seconds after the segment's departure. kind: ground (under the
+    aircraft), card (over it) or finale."""
     stop = L.SEGMENTS[k - 1]["to"]
     ev: list[dict] = []
     if stop == "FIN":
         return finale_events(arrive)
-    ev.append(dict(t=arrive - 0.05, dur=0.8, body=pin(k - 1), **DROP))           # the stop's pin drops in
     if stop != "S11":
-        ev.append(dict(t=arrive - 0.15, dur=0.75, frm=card_from(stop), body=card(stop), hide=True))
+        ev.append(dict(t=arrive - 0.15, dur=0.75, frm=card_from(stop), body=card(stop), kind="card"))
     if k == 1:
-        ev.insert(0, dict(t=1.6, dur=0.9, frm=(700, 0), body=card("S01")))
+        ev.insert(0, dict(t=1.6, dur=0.9, frm=(700, 0), body=card("S01"), kind="card"))
         ev.append(dict(t=arrive, dur=0.001, frm=(0, 0),
                        body=sparkles([(350, 2970), (500, 2950), (300, 3060), (545, 3050), (430, 2920), (470, 3110),
                                       (260, 3000), (600, 2990)], 1)))
@@ -406,7 +383,7 @@ def events(k: int, arrive: float) -> list[dict]:
     elif stop == "L12":
         ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(365, 25362, 70, 25)))
     elif stop == "S11":
-        ev.append(dict(t=arrive - 0.2, dur=0.9, frm=card_from("S11"), body=card("S11")))
+        ev.append(dict(t=arrive - 0.2, dur=0.9, frm=card_from("S11"), body=card("S11"), kind="card"))
         ev.append(dict(t=arrive + 0.6, dur=0.001, frm=(0, 0),
                        body=fireworks([(800, 27090, 62), (700, 26880, 54), (900, 26940, 48), (960, 27170, 44),
                                        (600, 27000, 40)], 11)))
@@ -417,83 +394,35 @@ def finale_events(arrive: float) -> list[dict]:
     """After the climb: the sign fades in on the clouds where the aircraft was, then a few sparkles."""
     m = MAN["finale_sign"]
     return [
-        dict(t=arrive + 0.15, dur=1.8, frm=(0, 46), fade=1.6, spline=EASE_OUT,
+        dict(t=arrive + 0.15, dur=1.8, frm=(0, 46), fade=1.6, spline=EASE_OUT, kind="finale",
              body=img("finale_sign", (1080 - m["w"]) / 2, L.FINALE_Y)),
-        dict(t=arrive + 1.4, dur=0.001, frm=(0, 0),
+        dict(t=arrive + 1.4, dur=0.001, frm=(0, 0), kind="finale",
              body=sparkles([(150, L.FINALE_Y + 120), (930, L.FINALE_Y + 90), (90, L.FINALE_Y + 420),
                             (990, L.FINALE_Y + 380), (220, L.FINALE_Y + 640), (860, L.FINALE_Y + 660),
                             (540, L.FINALE_Y - 40)], 13, size=16)),
     ]
 
 
-def tip_key(k: int) -> str:
-    return "tip_go" if k == 1 else "tip_up" if L.SEGMENTS[k - 1]["to"] == "FIN" else "tip_next"
-
-
-def tip_box(k: int) -> tuple[float, float, float, float]:
-    """The tap button under the aircraft waiting at the start of segment k."""
-    prev = "S00" if k == 1 else L.SEGMENTS[k - 2]["to"]
-    x, y = STOP_AT[prev]
-    w, h = size(tip_key(k))
+def tip_box() -> tuple[float, float, float, float]:
+    """The cover's tap button, under the waiting aircraft."""
+    x, y = STOP_AT["S00"]
+    w, h = size("tip_go")
     return min(max(x - w / 2, 14), 1066 - w), y + L.ALT + 28, w, h
 
 
-def tip_content(k: int) -> str:
-    """Shown at stop k-1 until tap k: the tap button and (k > 1) a copy of that stop's card (S11's card stays)."""
-    prev = "S00" if k == 1 else L.SEGMENTS[k - 2]["to"]
-    key = tip_key(k)
-    bx, by, w, h = tip_box(k)
-    m = MAN[key]
-    tip = img(key, bx, by) + pulse_ring(bx + m["ax"], by + m["ay"], 36)
-    if L.SEGMENTS[k - 1]["to"] == "FIN":           # the climb: its shadow stays behind and fades with the tip
-        x, y = STOP_AT[prev]
-        tip = img_c("sp_hero_shadow", x + 10, y + L.ALT) + tip
-    return (card(prev) if 1 < k and prev != "S11" else "") + tip
+def hint_box() -> tuple[float, float, float, float]:
+    """The scroll hint that takes the tap button's place once the aircraft has left."""
+    bx, by, bw, bh = tip_box()
+    w, h = size("hint_follow")
+    return min(max(bx + bw / 2 - w / 2, 14), 1066 - w), by + (bh - h) / 2, w, h
 
 
-# WeChat's audio card (measured on their own page and scripts, build/v3/audio_probe.js): at most 400 css px wide,
-# padding 24/16 px, its 24 px ▶ button at the right end of the bottom row, centred 28 px from the right edge and
-# 36 px above the bottom edge. While it plays a progress bar appears below that row (the ▶ button ends up 48 px above
-# the bottom); a bigger reader font grows the cover and the title above it.
-CARD_W = 400
-PLAY_X = CARD_W - 28
-PLAY_UP = 42          # aim between 36 (stopped) and 48 (playing), counted from the card's bottom edge
-BOX_H = 220           # the card sits at the bottom of a box this tall, so its growth goes upwards
-PLAY_SCALE = 14       # the ▶ button blown up to 336 px: it alone fills the music button, with room for the shifts
-
-
-def music_button() -> str:
-    """The clay music button with WeChat's audio card over it, invisible.
-
-    A tap on the card body opens WeChat's full-screen player; only its small ▶ button plays in place. So the card is
-    laid out at its full width at the bottom of a box, shifted so its ▶ button sits in the middle of the music
-    button, scaled up around that button until the ▶ alone fills the window, and clipped to the music button."""
-    m = MAN["tip_music"]
-    pct = m["w"] / 1080 * 100                   # same scale as the buttons inside the SVG
-    band = round(m["h"] * 390 / 1080)           # css px on a 390 px wide column
-    oy = BOX_H - PLAY_UP                        # the aim point inside the box
-    fixed = "max-width:none!important;box-sizing:border-box;-webkit-text-size-adjust:100%;text-size-adjust:100%;"
-    return (f'<section style="width:{pct:.2f}%;margin:0 auto 14px;">'
-            f'<section style="padding:4px 0;font-size:0;line-height:0;">'
-            f'<img src="{url("tip_music")}" style="display:block;width:100%;"/></section>'
-            f'<section style="height:{band}px;margin-top:-{band + 4}px;margin-bottom:4px;overflow:hidden;'
-            f'opacity:{AUDIO_GHOST:g};">'
-            f'<section style="margin-left:50%;width:{CARD_W}px;{fixed}">'
-            f'<section style="width:{CARD_W}px;height:{BOX_H}px;{fixed}display:flex;flex-direction:column;'
-            f'justify-content:flex-end;margin-left:-{PLAY_X}px;margin-top:{band / 2 - oy:g}px;'
-            f'transform:scale({PLAY_SCALE});transform-origin:{PLAY_X}px {oy}px;">'
-            f'{AUDIO}</section></section></section></section>')
-
-
-def rect_for(k: int) -> str:
-    if k == 1:
-        return click_rect(0, 0, 1080, 1250)
-    prev = L.SEGMENTS[k - 2]["to"]
-    x, y = STOP_AT[prev]
-    cx, cy, cw, ch = card_box(prev)
-    top = min(y - 360, cy - 40)
-    bot = max(y + 330, cy + ch + 40)
-    return click_rect(0, top, 1080, bot - top)
+def tip() -> str:
+    """Innermost layer: the tap button with its pulse and the cover's tap rect, fading at the tap."""
+    bx, by, _, _ = tip_box()
+    m = MAN["tip_go"]
+    return (f'<g>{a_fade_out(0, 0.45)}{img("tip_go", bx, by)}{pulse_ring(bx + m["ax"], by + m["ay"], 36)}'
+            f'{click_rect(0, 0, 1080, 1250)}</g>')
 
 
 def overlaps(a, b) -> bool:
@@ -501,52 +430,38 @@ def overlaps(a, b) -> bool:
 
 
 def check_layout() -> list[str]:
-    """Card vs. tap button vs. hovering hero at every stop, and every pin against cards and stops (boxes x, y, w, h)."""
+    """Card vs. the aircraft waiting at its stop, cards inside the page, the cover's button and hint (x, y, w, h)."""
     out = []
     hw, hh = size("sp_hero")
-    stops = [seg["to"] for seg in L.SEGMENTS if seg["to"] != "FIN"]
-    heroes = {}
-    for k, seg in enumerate(L.SEGMENTS, 1):
+    for seg in L.SEGMENTS:
         stop = seg["to"]
         if stop == "FIN":
             continue
         x, y = STOP_AT[stop]
-        heroes[stop] = hero_box = (x - hw / 2, y - hh / 2, hw, hh + L.ALT)
         cb = card_box(stop)
-        if overlaps(cb, hero_box):
+        if overlaps(cb, (x - hw / 2, y - hh / 2, hw, hh + L.ALT)):
             out.append(f"{stop}: card covers the aircraft")
-        tip = tip_box(k + 1)
-        if stop != "S11" and overlaps(cb, tip):
-            out.append(f"{stop}: card covers the tap button")
         if cb[0] < 0 or cb[0] + cb[2] > 1080:
             out.append(f"{stop}: card leaves the page")
-        if tip[0] < 0 or tip[0] + tip[2] > 1080:
-            out.append(f"{stop}: tap button leaves the page")
-    for i, stop in enumerate(stops):
-        pb = pin_box(i)
-        if pb[0] < 0 or pb[0] + pb[2] > 1080:
-            out.append(f"pin {i + 1}: leaves the page")
-        for other in stops:
-            if overlaps(pb, card_box(other)):
-                out.append(f"pin {i + 1}: under the {other} card")
-            if overlaps(pb, heroes[other]):
-                out.append(f"pin {i + 1}: under the aircraft at {other}")
-        for k in range(1, len(L.SEGMENTS) + 1):
-            if overlaps(pb, tip_box(k)):
-                out.append(f"pin {i + 1}: under tap button {k}")
+    for name, box in (("tap button", tip_box()), ("scroll hint", hint_box())):
+        if box[0] < 0 or box[0] + box[2] > 1080:
+            out.append(f"{name} leaves the page")
+        if overlaps(box, card_box("S01")):
+            out.append(f"{name} under the S01 card")
     return out
 
 
-def climb(p0: tuple[float, float], dur: float, cfly: str) -> str:
+def climb(p0: tuple[float, float], t0: float, dur: float, cfly: str) -> str:
     """The finale: the aircraft (a 3x sprite shown at 1/3) grows as it climbs towards the camera, then fades out.
-    Scale and fade sit on an ancestor of the tap rect (clicks only reach ancestors); the tip inside is
-    un-scaled by a static scale(3), exact until the scale starts at 0.5 s, by when the tip has faded."""
+    Scale and fade sit on an ancestor of the tap rect (clicks only reach ancestors); what is inside is un-scaled by a
+    static scale(3), exact until the scale starts 0.5 s into the climb, by when the shadow has faded and the tap
+    button has long gone."""
     x, y = p0
-    s0, s1, t0 = 1 / 3, 0.95, 0.5
+    s0, s1, ts = 1 / 3, 0.95, 0.5
     sc = (f'<animateTransform attributeName="transform" type="scale" values="{s0:.4f};{s1}" calcMode="spline" '
-          f'keyTimes="0;1" keySplines="0.5 0 0.85 0.55" begin="{at(t0)}" dur="{fmt(dur - t0)}s" fill="freeze" '
+          f'keyTimes="0;1" keySplines="0.5 0 0.85 0.55" begin="{at(t0 + ts)}" dur="{fmt(dur - ts)}s" fill="freeze" '
           f'restart="never"/>')
-    fade = (f'<animate attributeName="opacity" values="1;0" begin="{at(dur - 0.85)}" dur="0.85s" fill="freeze" '
+    fade = (f'<animate attributeName="opacity" values="1;0" begin="{at(t0 + dur - 0.85)}" dur="0.85s" fill="freeze" '
             f'restart="never"/>')
     w, h = size("sp_hero_hi")
     bob = loop_translate([(0, 0), (0, -24), (0, 0)], 2.6)
@@ -555,43 +470,78 @@ def climb(p0: tuple[float, float], dur: float, cfly: str) -> str:
             f'<g transform="scale(3) translate({fmt(-x)} {fmt(-y)})">{cfly}</g>{plane}</g></g>')
 
 
-def chain(k: int, log: list) -> str:
-    seg = L.SEGMENTS[k - 1]
-    vals, kt, dur = flight(seg)
-    p0 = seg["pts"][0]
-    ev = events(k, dur)
-    gate_t = max([dur + 0.2] + [e["t"] + e["dur"] + 0.05 for e in ev if e.get("hide")])
-    log.append(dict(k=k, to=seg["to"], dur=round(dur, 2), gate=round(gate_t, 2), keys=len(vals)))
-    TIMELINE.append(dict(k=k, to=seg["to"], p0=p0, vals=vals, kt=kt, dur=dur, gate=gate_t,
-                         tap=(STOP_AT["S00"] if k == 1 else STOP_AT[L.SEGMENTS[k - 2]["to"]])))
-
-    tip = f'<g>{a_fade_out(0, 0.45)}{tip_content(k)}{rect_for(k)}</g>'
-    cfly = f"<g>{a_path(vals, kt, dur, sign=-1)}{tip}</g>"
-    last = k == len(L.SEGMENTS)
-    hide_fly = "" if last else a_set(-OFF, 0, gate_t)
-    if seg["to"] == "FIN":
-        inner = f"<g>{a_path(vals, kt, dur)}{climb(p0, dur, cfly)}</g>"
+def wrap(e: dict, inner: str) -> str:
+    """Event layer e around `inner`: e's body comes in (a slide, a drop or a jump) at e["t"], optionally fades in,
+    and leaves at e["hide"]; a counter layer undoes e's movement for `inner`. Before it comes in it waits off-canvas
+    (static -OFF), unless e["static"] says otherwise."""
+    spl = e.get("spline", EASE_OUT)
+    if "path" in e:
+        vals, kt = e["path"]
+        a_in, c_in = a_path(vals, kt, e["t"], e["dur"]), a_path(vals, kt, e["t"], e["dur"], sign=-1)
+    elif "keys" in e:
+        a_in = a_keys(e["keys"], e["kt"], e["splines"], e["t"], e["dur"])
+        c_in = a_keys(e["keys"], e["kt"], e["splines"], e["t"], e["dur"], sign=-1)
+    elif e["dur"] <= 0.01:
+        a_in, c_in = a_set(0, 0, e["t"]), a_set(0, 0, e["t"])
     else:
-        inner = f"<g>{a_path(vals, kt, dur)}{hide_fly}{hero(p0)}{cfly}</g>"
-    for e in reversed(ev):
-        spl = e.get("spline", EASE_OUT)
-        if "keys" in e:
-            a_in = a_keys(e["keys"], e["kt"], e["splines"], e["t"], e["dur"])
-            c_in = a_keys(e["keys"], e["kt"], e["splines"], e["t"], e["dur"], sign=-1)
-        elif e["dur"] <= 0.01:
-            a_in, c_in = a_set(0, 0, e["t"]), a_set(0, 0, e["t"])
-        else:
-            a_in, c_in = a_slide(e["frm"], e["t"], e["dur"], spl), a_slide(e["frm"], e["t"], e["dur"], spl, sign=-1)
-        a_out = a_set(-OFF, 0, gate_t) if e.get("hide") else ""
-        c_out = a_set(OFF, 0, gate_t) if e.get("hide") else ""
-        # a fade on an event layer also fades everything inside it: only after the finale's aircraft is gone
-        fade = a_fade_in(e["t"], e["fade"]) if e.get("fade") else ""
-        counter = f'<g transform="translate({OFF} 0)">{c_in}{c_out}{inner}</g>'
-        inner = f'<g transform="translate({-OFF} 0)">{a_in}{a_out}{fade}{e["body"]}{counter}</g>'
-    if last:
-        return inner
-    cg = f'<g transform="translate({OFF} 0)">{a_set(0, 0, gate_t)}{inner}</g>'
-    return f'<g transform="translate({-OFF} 0)">{a_set(0, 0, gate_t)}{cg}{chain(k + 1, log)}</g>'
+        a_in, c_in = a_slide(e["frm"], e["t"], e["dur"], spl), a_slide(e["frm"], e["t"], e["dur"], spl, sign=-1)
+    hide = e.get("hide")
+    a_out = a_set(-OFF, 0, hide) if hide is not None else ""
+    c_out = a_set(OFF, 0, hide) if hide is not None else ""
+    # a fade on a layer also fades everything inside it: only where that is invisible at the time
+    fade = a_fade_in(e["t"], e["fade"]) if e.get("fade") else ""
+    fade += a_fade_out(e["fade_out"][0], e["fade_out"][1]) if e.get("fade_out") else ""
+    st = e.get("static", -OFF)
+    tr = (lambda v: f' transform="translate({fmt(v)} 0)"') if st else (lambda v: "")
+    return f'<g{tr(st)}>{a_in}{a_out}{fade}{e["body"]}<g{tr(-st)}>{c_in}{c_out}{inner}</g></g>'
+
+
+def journey(log: list) -> str:
+    """Every layer of the journey on one path down to the tap rect, in drawing order (see the module docstring)."""
+    plan, t = [], 0.0
+    for k, seg in enumerate(L.SEGMENTS, 1):
+        vals, kt, dur = flight(seg)
+        plan.append(dict(k=k, seg=seg, t0=t, vals=vals, kt=kt, dur=dur))
+        t += dur + DWELL
+    ground, cards, finale = [], [], []
+    for i, p in enumerate(plan):
+        seg, t0, dur = p["seg"], p["t0"], p["dur"]
+        log.append(dict(k=p["k"], to=seg["to"], depart=round(t0, 2), arrive=round(t0 + dur, 2), keys=len(p["vals"])))
+        TIMELINE.append(dict(k=p["k"], to=seg["to"], p0=seg["pts"][0], vals=p["vals"], kt=p["kt"], t0=t0, dur=dur))
+        for e in events(p["k"], dur):
+            e = dict(e, t=t0 + e["t"])
+            {"card": cards, "finale": finale}.get(e.get("kind"), ground).append(e)
+    cards.append(dict(t=0.5, dur=0.7, frm=(0, 26), fade=0.6, hide=plan[1]["t0"],
+                      body=img("hint_follow", *hint_box()[:2])))
+    fin = plan[-1]
+    fx, fy = fin["seg"]["pts"][0]
+    # the climb's shadow: takes over from the last hero's at departure and fades before the scale starts
+    inner = wrap(dict(t=fin["t0"], dur=0.001, fade_out=(fin["t0"], 0.45),
+                      body=img_c("sp_hero_shadow", fx + 10, fy + L.ALT)), tip())
+    cfly = f'<g transform="translate({OFF} 0)">{a_path(fin["vals"], fin["kt"], fin["t0"], fin["dur"], sign=-1)}{inner}</g>'
+    inner = (f'<g transform="translate({-OFF} 0)">{a_path(fin["vals"], fin["kt"], fin["t0"], fin["dur"])}'
+             f'{climb((fx, fy), fin["t0"], fin["dur"], cfly)}</g>')
+    by_time = lambda es: sorted(es, key=lambda e: e["t"])  # noqa: E731
+    for e in reversed(by_time(cards) + by_time(finale)):
+        inner = wrap(e, inner)
+    inner = flyer(plan[:-1], fin["t0"], inner)
+    for e in reversed(by_time(ground)):
+        inner = wrap(e, inner)
+    return inner
+
+
+def flyer(plan: list[dict], t_off: float, inner: str) -> str:
+    """One aircraft for every leg: one layer, one path animation per leg (each leg starts where the last one
+    ended, so the frozen end of one is the start of the next), gone at t_off when the climb takes over."""
+    x0, y0 = L.START
+    fly, back = [], []
+    for p in plan:
+        px, py = p["seg"]["pts"][0]
+        vals = [(x + px - x0, y + py - y0) for x, y in p["vals"]]
+        fly.append(a_path(vals, p["kt"], p["t0"], p["dur"]))
+        back.append(a_path(vals, p["kt"], p["t0"], p["dur"], sign=-1))
+    return (f'<g>{"".join(fly)}{a_set(-OFF, 0, t_off)}{hero(L.START)}'
+            f'<g>{"".join(back)}{a_set(OFF, 0, t_off)}{inner}</g></g>')
 
 
 def ambient() -> str:
@@ -608,14 +558,12 @@ def build(resolve) -> tuple[str, list]:
             URL[k] = m["file"]
     bg = "".join(image(resolve(b["file"]), 0, b["y"], 1080, b["h"]) for b in MAN["bg"])
     log: list = []
-    body = bg + ambient() + chain(1, log)
+    body = bg + ambient() + journey(log)
     svg = screen(L.H_END, body)
     intro = COPY["article"]["intro"]
     html = article([
-        *([] if AUDIO else [paragraph(COPY["article"]["sound_hint"], size=14, color="#8a8478", align="center",
-                                      margin="0 16px 10px")]),
+        paragraph(COPY["article"]["sound_hint"], size=14, color="#8a8478", align="center", margin="0 16px 10px"),
         paragraph(intro, size=15, color="#3e3e3e", margin="0 16px 18px"),
-        *([music_button()] if AUDIO else []),
         svg,
         paragraph(COPY["article"]["comment_prompt"], size=15, color="#3e3e3e", margin="22px 16px 8px"),
     ])

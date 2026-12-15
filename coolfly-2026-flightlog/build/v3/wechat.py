@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import sys
 import zipfile
 from pathlib import Path
@@ -34,12 +33,12 @@ DIST = ROOT / "dist"
 MAP = ROOT / "url_map_v3.json"
 SHA = ROOT / "url_map_v3.sha1.json"
 NAME = f"flightlog_v3{J.TAG}"
-# the gated chain keeps every stop's loops alive (hidden ones too); measured fine in Chromium, judged on the phone
+# the timed chain keeps every stop's loops alive (hidden ones too); measured fine in Chromium, judged on the phone
 SOFT = ("too many loops running",)
 
 
 def files() -> list[str]:
-    """The images this build uses (the music button only with MUSIC=1)."""
+    """The images this build uses."""
     used: set = set()
     J.build(lambda f: used.add(f) or f)
     return sorted(used)
@@ -70,8 +69,7 @@ def main() -> None:
               f"{zn.stat().st_size / 1e6:.1f} MB): {missing}")
         return
     html, _ = J.build(lambda f: url[f])
-    # the editor's own audio block (class, src) is WeChat's component, not ours: check everything else
-    problems, stats = validate_html(html.replace(J.AUDIO, "") if J.AUDIO else html, image_dir=J.A)
+    problems, stats = validate_html(html, image_dir=J.A)
     hard = [p for p in problems if not p.startswith(SOFT)]
     for p in problems:
         print("  ", "FAIL" if p in hard else "note", p)
@@ -79,10 +77,6 @@ def main() -> None:
         raise SystemExit(1)
     (DIST / f"{NAME}.wechat.html").write_text(html, encoding="utf-8")
     expect = {k: stats[k] for k in ("svg", "animate", "animateTransform", "foreignObject")}
-    if J.AUDIO:                  # the audio block over the music button must survive the editor too
-        expect["audio"] = html.count("<mp-common-mpaudio")
-        expect["aim"] = len(re.findall(r"scale\(\s*14\s*\)|justify-content:\s*flex-end|max-width:\s*none\s*!important"
-                                       r"|transform-origin:\s*372px", html, re.I))
     js = INSERT_TMPL.format(name=NAME, html_json=json.dumps(html, ensure_ascii=False), expect_json=json.dumps(expect))
     (DIST / f"{NAME}.insert.js").write_text(js, encoding="utf-8")
     print(f"wrote dist/{NAME}.wechat.html ({len(html.encode()) / 1024:.0f} KB) and dist/{NAME}.insert.js", stats)
