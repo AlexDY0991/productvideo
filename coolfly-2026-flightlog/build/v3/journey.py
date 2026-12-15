@@ -374,8 +374,8 @@ def events(k: int, arrive: float) -> list[dict]:
         ev.append(dict(t=arrive + 0.3, dur=0.001, frm=(0, 0),
                        body=fireworks([(800, 7300, 64), (690, 7380, 46), (935, 7390, 50), (870, 7210, 40),
                                        (720, 7230, 38)], 3)))
-    elif stop == "L04":                           # 保险方案: rings round the Dream ST parked under the umbrella
-        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(700, 9900, 92, 32)))
+    elif stop == "L04":                           # 保险方案: rings round the three models under the umbrella
+        ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(788, 9852, 150, 50)))
     elif stop == "L05":
         ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(264, 10990, 96, 34)))
     elif stop == "L06":
@@ -590,6 +590,24 @@ def flyer(plan: list[dict], t_off: float, inner: str) -> str:
             f'<g>{"".join(back)}{a_set(OFF, 0, t_off)}{inner}</g></g>')
 
 
+def poster_fleet() -> str:
+    """The opening poster: Urban, Dream Pro and Dream ST flying in formation over the dawn clouds, each bobbing on its
+    own beat above its shadow (loops from page load, outside the tap's path)."""
+    out = []
+    for i, f in enumerate(L.POSTER_FLEET):
+        key = f"sp_{f['sprite']}"
+        w, h = size(key)
+        dw, dh = f["w"], h * f["w"] / w
+        cx, cy = f["c"]
+        sk = f"sp_{f['shadow']}"
+        sw, shh = size(sk)
+        k = dw * 0.9 / sw
+        out.append(image(url(sk), cx + dw * 0.04 - sw * k / 2, cy + f["drop"] - shh * k / 2, sw * k, shh * k))
+        bob = loop_translate([(0, 0), (0, -dw * 0.035), (0, 0)], 2.8 + i * 0.35, begin=-i * 0.9)
+        out.append(leaf(image(url(key), cx - dw / 2, cy - dh / 2, dw, dh), bob))
+    return "".join(out)
+
+
 def ambient() -> str:
     return (snow(0, 3900, 1080, 6250, 46, 5)
             + leaves(560, 20690, 1080, 21440, 16, 7) + leaves(0, 20740, 330, 22190, 10, 8))
@@ -604,7 +622,7 @@ def build(resolve) -> tuple[str, list]:
             URL[k] = m["file"]
     bg = "".join(image(resolve(b["file"]), 0, b["y"], 1080, b["h"]) for b in MAN["bg"])
     log: list = []
-    opening = img_top("poster_title", L.POSTER_Y) + img_top("preface", L.PREFACE_Y)
+    opening = img_top("poster_title", L.POSTER_Y) + poster_fleet() + img_top("preface", L.PREFACE_Y)
     body = bg + opening + ambient() + journey(log)
     # world y runs from layout.TOP (< 0, the opening) to layout.H_END
     svg = screen(L.H_END - L.TOP, f'<g transform="translate(0 {-L.TOP})">{body}</g>')

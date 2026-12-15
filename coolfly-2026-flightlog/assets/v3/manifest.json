@@ -112,10 +112,10 @@
  },
  "screen_l04": {
   "file": "screen_l04.png",
-  "w": 168,
-  "h": 177,
-  "x": 804,
-  "y": 12845
+  "w": 169,
+  "h": 157,
+  "x": 801,
+  "y": 12950
  },
  "sp_hero": {
   "file": "sp_hero.png",
@@ -182,6 +182,16 @@
   "w": 120,
   "h": 68
  },
+ "sp_poster_pro": {
+  "file": "sp_poster_pro.png",
+  "w": 300,
+  "h": 169
+ },
+ "sp_poster_urban": {
+  "file": "sp_poster_urban.png",
+  "w": 230,
+  "h": 220
+ },
  "bg": [
   {
    "file": "bg_00.jpg",
@@ -229,7 +239,7 @@
    "file": "bg_07.jpg",
    "y": 9670,
    "h": 1820,
-   "kb": 373
+   "kb": 375
   },
   {
    "file": "bg_08.jpg",

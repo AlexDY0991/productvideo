@@ -63,10 +63,12 @@ def warp_to_quad(src: Image.Image, quad: list[tuple[float, float]]) -> tuple[Ima
     xs, ys = [p[0] for p in quad], [p[1] for p in quad]
     x0, y0 = int(min(xs)) - 2, int(min(ys)) - 2
     w, h = int(max(xs)) - x0 + 4, int(max(ys)) - y0 + 4
+    k = 4                                            # warp at 4x, then scale down: smooth slanted edges
     s = np.float32([[0, 0], [src.width, 0], [src.width, src.height], [0, src.height]])
-    d = np.float32([[x - x0, y - y0] for x, y in quad])
+    d = np.float32([[(x - x0) * k, (y - y0) * k] for x, y in quad])
     m = cv2.getPerspectiveTransform(s, d)
-    a = cv2.warpPerspective(np.asarray(src.convert("RGBA")), m, (w, h), flags=cv2.INTER_AREA)
+    big = cv2.warpPerspective(np.asarray(src.convert("RGBA")), m, (w * k, h * k), flags=cv2.INTER_LINEAR)
+    a = cv2.resize(big, (w, h), interpolation=cv2.INTER_AREA)
     return Image.fromarray(a, "RGBA"), x0, y0
 
 
@@ -153,6 +155,9 @@ def make_sprites(man: dict) -> None:
     save("pro_pilot_s", look_sprite("dreampro_pilot", 132))
     save("urban_pilot_s", look_sprite("urban_pilot", 92))
     save("urban_shadow_s", soft_ellipse(74, 22, 0.30, 7))
+    for f in L.POSTER_FLEET:                                             # the opening poster's formation
+        if f["sprite"] != "hero_hi":
+            save(f["sprite"], look_sprite(f["src"], f["w"]))
 
 
 # ---------------------------------------------------------------- world
@@ -176,11 +181,16 @@ def bake_world(man: dict, text_png: dict) -> None:
             cx, cy, rx = s["stand"]
             draw_stand(strip, cx, cy - L.TOP, rx)
         sp = look_sprite(s["sprite"], s["w"])
+        if s.get("tone"):                                # in shade (the insurance umbrella)
+            a = np.asarray(sp).astype(np.float32)
+            a[..., :3] *= s["tone"]
+            sp = Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
         fx, fy = s["foot"]
         fy -= L.TOP
-        sh = soft_ellipse(s["w"] * 0.7, s["w"] * 0.2, 0.38, 6)
+        sw = s.get("shadow_w", s["w"])
+        sh = soft_ellipse(sw * 0.7, sw * 0.2, 0.38, 6)
         strip.alpha_composite(sh, (round(fx - sh.width / 2), round(fy - sh.height / 2)))
-        strip.alpha_composite(sp, (round(fx - sp.width / 2), round(fy - sp.height * 0.86)))
+        strip.alpha_composite(sp, (round(fx - sp.width / 2), round(fy - sp.height * s.get("foot_k", 0.86))))
     full = strip.convert("RGB")
     WORK.mkdir(parents=True, exist_ok=True)
     full.save(WORK / "world_baked.jpg", quality=88)
@@ -212,7 +222,7 @@ def main() -> None:
     s00 = COPY["S00"]
     job("tip_go", C.start_pill(s00["tap"], s00["tap_sub"]), 1080, 300)
     job("hint_follow", C.hint_pill(s00["follow_hint"]), 1080, 260)
-    job("screen_src", C.launch_screen(), 600, 460, keep_canvas=True)
+    job("screen_src", C.launch_screen(), 640, 360, keep_canvas=True)
     for leg in COPY["legs"]:
         job(f"card_{leg['id']}", C.stop_card(leg["id"][1:], leg["place"], leg["date"], leg["title"], leg["body"]),
                   960, 800)
@@ -234,9 +244,10 @@ def main() -> None:
     ys, xs = np.where(a > 250)
     man["tip_go"]["box"] = [int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)]
     unique_sizes(man)
-    # launch screen: perspective onto the blank stage screen
+    # launch screen: perspective onto the blank stage screen (its white panel inside the truss, measured on
+    # assets/work/v3/world_baked.jpg: top-left, top-right, bottom-right, bottom-left)
     scr, x0, y0 = warp_to_quad(Image.open(text_png["screen_src"]),
-                               [(808, 12847), (968, 12883), (966, 13018), (806, 12980)])
+                               [(805, 12952), (966.5, 13013.5), (964, 13103), (803.5, 13038.5)])
     scr.save(OUT / "screen_l04.png")
     man["screen_l04"] = dict(file="screen_l04.png", w=scr.width, h=scr.height, x=x0, y=y0)
     make_sprites(man)

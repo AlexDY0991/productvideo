@@ -7,7 +7,14 @@ off the re-spaced strip (assets/work/v3_strip_respaced.png, build/v3/respace.py)
 TOP = -3000                      # the opening: two dawn cloud bands above the cover (build/v3/bookends.py), y < 0
 H_END = 30460                    # the closing sunset cloud band ends here (build/v3/finale.py, bookends.py)
 POSTER_Y = TOP + 210             # the cover title on the dawn clouds (top of its image)
-PREFACE_Y = TOP + 1480           # the preface (top of its image)
+PREFACE_Y = TOP + 1900           # the preface (top of its image), below the poster (one phone screen)
+# the opening poster: the three aircraft flying in formation over the dawn clouds, under the title (back to front).
+# sprite (assets/v3/sp_<sprite>.png, from the official renders), src render, centre, width, shadow drop below
+POSTER_FLEET = [
+    dict(sprite="poster_pro", src="dreampro_pilot", c=(255, -2150), w=300, drop=105, shadow="hero_shadow"),
+    dict(sprite="poster_urban", src="urban_pilot", c=(840, -2165), w=230, drop=150, shadow="urban_shadow"),
+    dict(sprite="hero_hi", src="dreamst_pilot", c=(540, -1835), w=588, drop=165, shadow="hero_shadow"),
+]
 TIP_Y = 500                      # the start button, over the morning mist above the aircraft (top of its image)
 ENDING_Y = 28420                 # the ending lines on the sunset clouds below the climb (top of the first group)
 SLICE_H = 1810                   # background slices (~1.8k px each, JPEG, each one row taller than the last)
@@ -62,7 +69,10 @@ START = (855, 790)               # hovering over the HQ helipad
 # exhibition stands: static aircraft baked into the world (never flying)
 STATICS = [
     dict(sprite="dreamst_empty", foot=(425, 3032), w=150),                 # CES round stand
-    dict(sprite="dreamst_empty", foot=(700, 9905), w=104),                 # 保险方案: parked under the umbrella
+    # 保险方案: the three models parked under the orange umbrella (Urban behind, by the pole), in its shade
+    dict(sprite="urban_empty", foot=(790, 9808), w=80, foot_k=0.95, shadow_w=104, tone=0.86),
+    dict(sprite="dreamst_empty", foot=(708, 9866), w=108, tone=0.92),
+    dict(sprite="dreampro_empty", foot=(866, 9870), w=108, tone=0.88),
     dict(sprite="dreamst_empty", foot=(264, 10984), w=112),                 # EAA white stand
     dict(sprite="dreamst_empty", foot=(585, 14887), w=108),                # IFA Berlin round stand
     dict(sprite="dreamst_empty", foot=(283, 17360), w=96),                 # 数贸会 hall, painted round stand

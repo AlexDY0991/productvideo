@@ -109,11 +109,11 @@ def hint_pill(text: str) -> str:
             f'{E(text)}<span style="color:{ORANGE};font-weight:700;margin-left:16px">↓</span></div>')
 
 
-def launch_screen(w: int = 600, h: int = 460) -> str:
-    """The launch-event theme on the stage screen (warped onto the screen afterwards)."""
+def launch_screen(w: int = 640, h: int = 360) -> str:
+    """The launch-event theme on the 16:9 stage screen (warped onto the painted screen afterwards)."""
     return (f'<div style="position:absolute;left:0;top:0;width:{w}px;height:{h}px;display:flex;flex-direction:column;'
             f'align-items:center;justify-content:center;background:{INK}">'
-            f'<div style="font:600 34px/1 {F_CODE};color:{ORANGE};letter-spacing:10px">COOLFLY 2026</div>'
-            f'<div style="font:900 118px/1.12 {F_DISP};color:#fff;margin-top:30px;letter-spacing:6px">这一次，</div>'
-            f'<div style="font:900 118px/1.12 {F_DISP};color:#fff;letter-spacing:6px">真的能飞</div>'
+            f'<div style="font:600 30px/1 {F_CODE};color:{ORANGE};letter-spacing:10px">COOLFLY 2026</div>'
+            f'<div style="font:900 112px/1.08 {F_DISP};color:#fff;margin-top:22px;letter-spacing:6px">这一次，</div>'
+            f'<div style="font:900 112px/1.08 {F_DISP};color:#fff;letter-spacing:6px">真的能飞</div>'
             f'</div>')
