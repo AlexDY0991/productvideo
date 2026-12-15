@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "build" / "v3"))
 sys.path.insert(0, str(ROOT / "build" / "jimeng"))
 from respace import FADE, H, PICKS, RAW, WORK, W, hex_bgr, join, lab, shift_of  # noqa: E402
 
-A, B = 26120, 26540            # kept rows of the re-spaced strip at the top of the band
+A, B = 27040, 27460            # kept rows of the re-spaced strip at the top of the band
 KEEP = B - A
 DUSK, RIVER = "#4A3F3E", "#2F4A5E"
 CLOUD, CLOUD_LIT, CLOUD_SHADE = "#E9CDBE", "#F6DFC8", "#A99AAE"

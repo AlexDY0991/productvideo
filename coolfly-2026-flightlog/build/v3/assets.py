@@ -76,7 +76,10 @@ def unique_sizes(man: dict) -> None:
     seen: set = set()
     old = OUT / "manifest.json"          # images already in the last manifest first: a new one must not shift them
     known = json.loads(old.read_text()) if old.exists() else {}
-    for key in sorted(man, key=lambda k: (k not in known, k)):
+    def order(k):                         # known images in the order of their old height, so each keeps it
+        o = known.get(k)
+        return (not isinstance(o, dict), o.get("h", 0) if isinstance(o, dict) else 0, k)
+    for key in sorted(man, key=order):
         m = man[key]
         p = OUT / m["file"]
         if p.suffix != ".png":
@@ -241,7 +244,7 @@ def main() -> None:
     unique_sizes(man)
     # launch screen: perspective onto the blank stage screen
     scr, x0, y0 = warp_to_quad(Image.open(text_png["screen_src"]),
-                               [(808, 9877), (968, 9913), (966, 10048), (806, 10010)])
+                               [(808, 12847), (968, 12883), (966, 13018), (806, 12980)])
     scr.save(OUT / "screen_l04.png")
     man["screen_l04"] = dict(file="screen_l04.png", w=scr.width, h=scr.height, x=x0, y=y0)
     make_sprites(man)
