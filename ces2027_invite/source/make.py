@@ -12,8 +12,8 @@ html,body{width:864px;height:1152px;background:#191B1F}
 .hd .cf{height:27px}.hd .sep{width:1px;height:28px;background:rgba(255,255,255,.45)}.hd .ces{height:24px}
 .kick{position:absolute;left:56px;top:142px;display:flex;align-items:center;gap:14px;color:#FF5A00;font-weight:500;font-size:14px;letter-spacing:.3em}
 .kick i{display:block;width:30px;height:2px;background:#FF5A00}
-.h1{position:absolute;left:52px;top:172px;font-weight:300;line-height:1.0;letter-spacing:-.01em}
-.h1 .o{color:#FF5A00;font-weight:400}
+.h1{position:absolute;left:52px;top:166px;font-weight:700;font-stretch:75%;line-height:.96;letter-spacing:-.01em}
+.h1 .o{color:#FF5A00;font-weight:700}
 .sub{position:absolute;left:56px;color:rgba(255,255,255,.82);font-weight:400}
 .info{position:absolute;left:56px;right:56px;bottom:92px;border-top:1px solid rgba(255,255,255,.28);padding-top:22px;display:grid;gap:0}
 .info .c{padding-right:18px}
@@ -27,21 +27,21 @@ html,body{width:864px;height:1152px;background:#191B1F}
 def page(lang):
     if lang=='en':
         kick="YOU'RE INVITED"
-        h1='<div style="font-size:88px">YOUR FLIGHT</div><div class="o" style="font-size:88px">STARTS HERE</div>'
-        sub_top=372; sub='<div style="font-size:19px;line-height:1.55">Meet CoolFly personal aircraft up close<br>at CES 2027 in Las Vegas.</div>'
+        h1='<div style="font-size:96px">YOUR FLIGHT</div><div class="o" style="font-size:96px">STARTS HERE</div>'
+        sub_top=392; sub='<div style="font-size:19px;line-height:1.55">Meet CoolFly personal aircraft up close<br>at CES 2027 in Las Vegas.</div>'
         cols='grid-template-columns:1.05fr 1.25fr .9fr'
         info=[('DATE','JAN 6–9, 2027','CES 2027',''),('VENUE','LVCC North Hall','Las Vegas Convention Center',''),('BOOTH','15927','See you there','o')]
         ft=('COOLFLY  PERSONAL  AIRCRAFT','LAS VEGAS · USA')
     else:
         kick="诚挚邀请"
         h1='<div style="font-size:76px;letter-spacing:.02em">你的飞行</div><div class="o" style="font-size:76px;letter-spacing:.02em">从这里开始</div>'
-        sub_top=356; sub='<div style="font-size:20px;line-height:1.7;letter-spacing:.04em">酷飞（CoolFly）个人飞行器亮相 CES 2027<br>诚邀您莅临展位，近距离了解个人飞行</div>'
+        sub_top=366; sub='<div style="font-size:20px;line-height:1.7;letter-spacing:.04em">酷飞（CoolFly）个人飞行器亮相 CES 2027<br>诚邀您莅临展位，近距离了解个人飞行</div>'
         cols='grid-template-columns:1.2fr 1.2fr .85fr'
         info=[('日期 DATE','2027 年 1 月 6—9 日','CES 2027',''),('地点 VENUE','LVCC 北馆','美国拉斯维加斯会展中心',''),('展位 BOOTH','15927','现场见','o')]
         ft=('COOLFLY  PERSONAL  AIRCRAFT','LAS VEGAS · USA')
     cells=''.join(f'<div class="c"><div class="lb">{a}</div><div class="v {o}">{b}</div><div class="v2">{c}</div></div>' for a,b,c,o in info)
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wdth,wght@62.5..100,100..900&family=Noto+Sans+SC:wght@100..900&display=swap" rel="stylesheet">
 <style>{CSS.replace('KV','file://'+S+'/kv/kv2.png')}</style></head><body><div class="p">
 <div class="bg"></div><div class="shade"></div>
 <div class="hd"><img class="cf" src="file://{S}/assets/lockup_white.png"><div class="sep"></div><img class="ces" src="file://{S}/assets/ces_white.png"></div>
