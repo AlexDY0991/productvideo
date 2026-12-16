@@ -56,6 +56,14 @@
         0.5,
         0.92
       ]
+    },
+    "urban_robot2": {
+      "src": "assets/raw/round1/P_urban_robot_v2.png",
+      "grade": "light",
+      "foot": [
+        0.5,
+        0.92
+      ]
     }
   },
   "scenes": {

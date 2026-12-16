@@ -107,7 +107,7 @@
  },
  "end_sign": {
   "file": "end_sign.png",
-  "w": 530,
+  "w": 497,
   "h": 220
  },
  "screen_l04": {
@@ -141,6 +141,11 @@
   "file": "sp_urban_robot.png",
   "w": 150,
   "h": 106
+ },
+ "sp_urban_robot2": {
+  "file": "sp_urban_robot2.png",
+  "w": 150,
+  "h": 101
  },
  "sp_urban_shadow": {
   "file": "sp_urban_shadow.png",

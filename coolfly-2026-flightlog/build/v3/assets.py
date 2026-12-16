@@ -147,6 +147,7 @@ def make_sprites(man: dict) -> None:
     save("hero_hi", look_sprite("dreamst_pilot", L.HERO_W * 3))          # the finale climb scales it up
     save("urban_pilot", look_sprite("urban_pilot", 140))
     save("urban_robot", look_sprite("urban_robot", 150))
+    save("urban_robot2", look_sprite("urban_robot2", 150))                # the second robot at L09
     save("urban_shadow", soft_ellipse(110, 32, 0.32, 8))
     save("pro_pilot", look_sprite("dreampro_pilot", 150))
     save("pro_shadow", hero_shadow(150))

@@ -392,10 +392,13 @@ def events(k: int, arrive: float) -> list[dict]:
         ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(585, 14892, 84, 30)))
     elif stop == "L08":
         ev.append(dict(t=arrive, dur=0.001, frm=(0, 0), body=rings(283, 17364, 80, 28)))
-    elif stop == "L09":
+    elif stop == "L09":                           # two robots, each on an Urban, flying over the park's stage
         ev.append(dict(t=arrive + 0.1, dur=3.0, frm=(-700, 40), spline=EASE_OUT,
                        body=actor("sp_urban_robot", "sp_urban_shadow", (520, 19670), 60,
                                   [(0, 0), (90, -30), (150, 20), (40, 60), (-80, 30), (0, 0)], 12)))
+        ev.append(dict(t=arrive + 0.7, dur=3.0, frm=(-700, 140), spline=EASE_OUT,
+                       body=actor("sp_urban_robot2", "sp_urban_shadow", (300, 19820), 56,
+                                  [(0, 0), (40, 25), (90, -10), (50, -35), (0, 0)], 10)))
     elif stop == "L10":
         ev.append(dict(t=arrive + 0.1, dur=3.2, frm=(-700, -40), spline=EASE_OUT,
                        body=actor("sp_pro_pilot", "sp_pro_shadow", (520, 21070), 66,
