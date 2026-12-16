@@ -226,11 +226,11 @@ def main() -> None:
         keep_canvas=True)
     for leg in COPY["legs"]:
         job(f"card_{leg['id']}", C.stop_card(leg["id"][1:], leg["place"], leg["date"], leg["title"], leg["body"]),
-                  960, 800)
+            C.CARD_W + 80, 900)
     s11 = COPY["S11"]
     import base64
     logo = "data:image/png;base64," + base64.b64encode((ROOT / "assets" / "brand" / "logo_dark.png").read_bytes()).decode()
-    job("card_S11", C.finale_card(s11["kicker"], s11["place"], s11["line"], s11["when"]), 1020, 820)
+    job("card_S11", C.finale_card(s11["kicker"], s11["place"], s11["line"], s11["when"]), 900, 800)
     end = COPY["END"]
     for kind in ("couplet", "statement", "thanks"):
         job(f"end_{kind}", C.ending(kind, end[kind]), 1080, 400)

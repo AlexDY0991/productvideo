@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "build" / "v3"))
 sys.path.insert(0, str(ROOT / "build" / "jimeng"))
 from respace import FADE, H, PICKS, RAW, WORK, W, hex_bgr, join, lab, shift_of  # noqa: E402
+import layout as L  # noqa: E402
 
 KEEP = 420
 NEW = H - KEEP                   # rows each band adds
@@ -209,12 +210,52 @@ def grow(img: np.ndarray, key: str, band: np.ndarray | None = None, log=print) -
     return np.clip(np.vstack([s[:n - KEEP + t0], mix, Bn[KEEP - FADE - 10:]]), 0, 255).astype(np.uint8)
 
 
+PAPER_BGR = hex_bgr("#F3F0EA")      # plain paper for the preface, between the dawn clouds and the morning mist
+SKY_STRETCH = (740, 1130, 700)       # FS band rows of plain dusk sky, stretched by 700 rows for the ending lines
+
+
+def paper(h: int, w: int, seed: int = 7) -> np.ndarray:
+    """Plain warm paper: a flat colour, a faint low-frequency mottle and a fine grain (keeps JPEG from banding)."""
+    rnd = np.random.default_rng(seed)
+    low = cv2.resize(cv2.GaussianBlur(rnd.normal(0, 1, (h // 16 + 2, w // 16 + 2)).astype(np.float32), (0, 0), 3),
+                     (w, h), interpolation=cv2.INTER_CUBIC)
+    low *= 1.6 / (low.std() + 1e-6)
+    grain = rnd.normal(0, 1.4, (h, w)).astype(np.float32)
+    return np.array(PAPER_BGR, np.float32)[None, None, :] + (low + grain)[..., None]
+
+
+def lay_paper(img: np.ndarray, y0: int, y1: int, fade: int) -> np.ndarray:
+    """Rows y0..y1 (world y; img row = y - layout.TOP) fade into plain paper over `fade` rows at both ends."""
+    r0, r1 = y0 - L.TOP, y1 - L.TOP
+    part = img[r0:r1].astype(np.float32)
+    d = np.arange(r1 - r0, dtype=np.float32)
+    a = np.clip(np.minimum(d, r1 - r0 - 1 - d) / fade, 0, 1)
+    a = (a * a * (3 - 2 * a))[:, None, None]
+    out = img.copy()
+    out[r0:r1] = np.clip(part * (1 - a) + paper(r1 - r0, img.shape[1]) * a, 0, 255).astype(np.uint8)
+    return out
+
+
+def stretch_sky(img: np.ndarray, band0: int) -> np.ndarray:
+    """Make room for the ending lines: the plain sky rows of the FS band (band row 0 = img row band0) re-drawn
+    taller, as their smooth gradient plus fresh grain (stretching the grain itself would streak)."""
+    a, z, extra = SKY_STRETCH
+    src = img[band0 + a:band0 + z].astype(np.float32)
+    smooth = cv2.GaussianBlur(src, (0, 0), sigmaX=40, sigmaY=12)
+    tall = cv2.resize(smooth, (img.shape[1], z - a + extra), interpolation=cv2.INTER_LINEAR)
+    grain = np.random.default_rng(3).normal(0, 1.2, tall.shape[:2]).astype(np.float32)[..., None]
+    tall = np.clip(tall + grain, 0, 255).astype(np.uint8)
+    return np.vstack([img[:band0 + a], tall, img[band0 + z:]])
+
+
 def opening(strip: np.ndarray, log=print) -> np.ndarray:
-    return grow(grow(strip, "PR1", log=log), "PR2", log=log)
+    out = grow(grow(strip, "PR1", log=log), "PR2", log=log)
+    return lay_paper(out, *L.PAPER_Y, L.PAPER_FADE)
 
 
 def closing(strip: np.ndarray, log=print) -> np.ndarray:
-    return grow(strip, CLOSING, log=log)
+    out = grow(strip, CLOSING, log=log)
+    return stretch_sky(out, strip.shape[0] - KEEP) if CLOSING == "FS" else out
 
 
 def base() -> np.ndarray:

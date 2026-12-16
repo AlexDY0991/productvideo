@@ -6,8 +6,8 @@
  },
  "preface": {
   "file": "preface.png",
-  "w": 885,
-  "h": 807
+  "w": 874,
+  "h": 800
  },
  "tip_go": {
   "file": "tip_go.png",
@@ -27,88 +27,88 @@
  },
  "card_L01": {
   "file": "card_L01.png",
-  "w": 960,
-  "h": 581
+  "w": 764,
+  "h": 415
  },
  "card_L02": {
   "file": "card_L02.png",
-  "w": 960,
-  "h": 651
+  "w": 764,
+  "h": 478
  },
  "card_L03": {
   "file": "card_L03.png",
-  "w": 960,
-  "h": 583
+  "w": 764,
+  "h": 417
  },
  "card_L04": {
   "file": "card_L04.png",
-  "w": 960,
-  "h": 718
+  "w": 764,
+  "h": 543
  },
  "card_L05": {
   "file": "card_L05.png",
-  "w": 960,
-  "h": 650
+  "w": 764,
+  "h": 541
  },
  "card_L06": {
   "file": "card_L06.png",
-  "w": 960,
-  "h": 652
+  "w": 764,
+  "h": 479
  },
  "card_L07": {
   "file": "card_L07.png",
-  "w": 960,
-  "h": 584
+  "w": 764,
+  "h": 418
  },
  "card_L08": {
   "file": "card_L08.png",
-  "w": 960,
-  "h": 653
+  "w": 764,
+  "h": 539
  },
  "card_L09": {
   "file": "card_L09.png",
-  "w": 960,
-  "h": 654
+  "w": 764,
+  "h": 542
  },
  "card_L10": {
   "file": "card_L10.png",
-  "w": 960,
-  "h": 582
+  "w": 764,
+  "h": 416
  },
  "card_L11": {
   "file": "card_L11.png",
-  "w": 960,
-  "h": 655
+  "w": 764,
+  "h": 480
  },
  "card_L12": {
   "file": "card_L12.png",
-  "w": 960,
-  "h": 649
+  "w": 764,
+  "h": 472
  },
  "card_S11": {
   "file": "card_S11.png",
-  "w": 1020,
-  "h": 572
+  "w": 824,
+  "h": 442
  },
  "end_couplet": {
   "file": "end_couplet.png",
-  "w": 636,
-  "h": 152
+  "w": 580,
+  "h": 156
  },
  "end_statement": {
   "file": "end_statement.png",
-  "w": 531,
-  "h": 116
+  "w": 296,
+  "h": 268
  },
  "end_thanks": {
   "file": "end_thanks.png",
-  "w": 530,
+  "w": 493,
   "h": 116
  },
  "end_sign": {
   "file": "end_sign.png",
-  "w": 864,
-  "h": 323
+  "w": 530,
+  "h": 220
  },
  "screen_l04": {
   "file": "screen_l04.png",
@@ -197,13 +197,13 @@
    "file": "bg_00.jpg",
    "y": -3000,
    "h": 1813,
-   "kb": 124
+   "kb": 113
   },
   {
    "file": "bg_01.jpg",
    "y": -1190,
    "h": 1814,
-   "kb": 157
+   "kb": 69
   },
   {
    "file": "bg_02.jpg",
@@ -299,13 +299,13 @@
    "file": "bg_17.jpg",
    "y": 27770,
    "h": 1830,
-   "kb": 144
+   "kb": 143
   },
   {
    "file": "bg_18.jpg",
    "y": 29580,
-   "h": 880,
-   "kb": 41
+   "h": 1580,
+   "kb": 58
   }
  ]
 }

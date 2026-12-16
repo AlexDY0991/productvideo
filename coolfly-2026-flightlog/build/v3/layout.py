@@ -5,9 +5,11 @@ STOPS[k-1] to STOPS[k] along WAYPOINTS[k]; points are the aircraft's centre. Coo
 off the re-spaced strip (assets/work/v3_strip_respaced.png, build/v3/respace.py) with a 50/100 px grid.
 """
 TOP = -3000                      # the opening: two dawn cloud bands above the cover (build/v3/bookends.py), y < 0
-H_END = 30460                    # the closing sunset cloud band ends here (build/v3/finale.py, bookends.py)
+H_END = 31160                    # the closing dusk band ends here (build/v3/bookends.py FS, its sky stretched 700 rows)
 POSTER_Y = TOP + 210             # the cover title on the dawn clouds (top of its image)
-PREFACE_Y = TOP + 1900           # the preface (top of its image), below the poster (one phone screen)
+PAPER_Y = (-1650, 150)           # under the poster the clouds fade into plain paper and back into the mist above HQ
+PAPER_FADE = 380                 # rows of each fade (build/v3/bookends.py)
+PREFACE_Y = -1190                # the preface (top of its image), on the plain paper
 # the opening poster: the three aircraft flying in formation over the dawn clouds, under the title (back to front).
 # sprite (assets/v3/sp_<sprite>.png, from the official renders), src render, centre, width, shadow drop below
 POSTER_FLEET = [
@@ -16,8 +18,8 @@ POSTER_FLEET = [
     dict(sprite="hero_hi", src="dreamst_pilot", c=(540, -1835), w=588, drop=165, shadow="hero_shadow"),
 ]
 TIP_Y = 500                      # the start button, over the morning mist above the aircraft (top of its image)
-ENDING_Y = 29300                 # the ending lines: three groups on the calm dusk sky under the clouds (FS band),
-                                 # the sign and logo on the still water below the horizon (~30085)
+ENDING_Y = 29420                 # the ending lines on the plain dusk sky under the clouds (FS band, stretched),
+                                 # above the sunset (~30675)
 SLICE_H = 1810                   # background slices (~1.8k px each, JPEG, each one row taller than the last)
 
 HERO_W = 196                     # hero sprite width
@@ -81,18 +83,18 @@ STATICS = [
 ]
 
 # event cards: stop id -> top-left of the card image (stop cards are 962 px wide with their shadow)
-CARDS = {
-    "L01": (118, 3565),
-    "L02": (118, 5945),
-    "L03": (118, 7760),
-    "L04": (118, 9960),
-    "L05": (118, 11285),
-    "L06": (0, 13435),
-    "L07": (0, 15435),
-    "L08": (0, 17495),
-    "L09": (0, 18630),               # above the stop: the Urban + robot fly below it
-    "L10": (118, 21495),
-    "L11": (118, 23485),
-    "L12": (0, 25555),
-    "S11": (30, 26340),
+CARDS = {                        # 764-wide paper cards (with margin), on the side away from the stop
+    "L01": (280, 3565),
+    "L02": (280, 5945),
+    "L03": (280, 7760),
+    "L04": (280, 9960),
+    "L05": (280, 11285),
+    "L06": (36, 13435),
+    "L07": (36, 15435),
+    "L08": (36, 17495),
+    "L09": (36, 18630),              # above the stop: the Urban + robot fly below it
+    "L10": (280, 21495),
+    "L11": (280, 23485),
+    "L12": (36, 25555),
+    "S11": (128, 26340),
 }
