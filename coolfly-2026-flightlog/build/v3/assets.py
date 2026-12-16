@@ -233,7 +233,7 @@ def main() -> None:
     logo = "data:image/png;base64," + base64.b64encode((ROOT / "assets" / "brand" / "logo_dark.png").read_bytes()).decode()
     job("card_S11", C.finale_card(s11["kicker"], s11["place"], s11["line"], s11["when"]), 900, 800)
     end = COPY["END"]
-    for kind in ("couplet", "statement", "thanks"):
+    for kind in ("couplet", "statement", "close"):
         job(f"end_{kind}", C.ending(kind, end[kind]), 1080, 400)
     job("end_sign", C.ending("sign", [end["sign"]], end["sign_en"], logo), 1080, 600)
     render([{k: v for k, v in j.items() if k in ("html", "width", "height", "out")} for j in jobs])

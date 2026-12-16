@@ -93,17 +93,17 @@
  "end_couplet": {
   "file": "end_couplet.png",
   "w": 580,
-  "h": 156
+  "h": 155
  },
  "end_statement": {
   "file": "end_statement.png",
-  "w": 296,
-  "h": 268
+  "w": 816,
+  "h": 191
  },
- "end_thanks": {
-  "file": "end_thanks.png",
-  "w": 493,
-  "h": 116
+ "end_close": {
+  "file": "end_close.png",
+  "w": 582,
+  "h": 156
  },
  "end_sign": {
   "file": "end_sign.png",

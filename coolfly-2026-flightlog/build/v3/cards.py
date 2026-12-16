@@ -125,14 +125,14 @@ def ending(kind: str, lines: list[str], sub: str = "", logo: str = "", w: int = 
     """One group of the ending on the plain dusk sky, after the reference pack: a bold couplet, airy short lines,
     the slogan in orange and a small logo."""
     box = f'position:absolute;left:0;top:30px;width:{w}px;text-align:center'
-    if kind == "couplet":
+    if kind in ("couplet", "close"):         # the opening and closing couplets
         inner = _lines(lines, f"font:700 54px/1.8 {F_DISP};color:{INK};letter-spacing:8px")
     elif kind == "sign":
         inner = (f'<div style="font:700 64px/1.2 {F_DISP};color:{ORANGE};letter-spacing:8px">{E(lines[0])}</div>'
                  f'<div style="font:600 22px/1 {F_TXT};color:{ORANGE};opacity:.8;margin-top:24px;letter-spacing:8px">'
                  f'{E(sub)}</div>'
                  f'<img src="{logo}" style="height:40px;display:block;margin:58px auto 0">')
-    else:                               # statement, thanks
+    else:                               # statement
         inner = _lines(lines, f"font:400 37px/2.05 {F_TXT};color:{TEXT};letter-spacing:3px")
     return f'<div style="{box}">{inner}</div>'
 

@@ -413,7 +413,7 @@ def events(k: int, arrive: float) -> list[dict]:
     return ev
 
 
-ENDING = [("end_couplet", 0), ("end_statement", 96), ("end_thanks", 84), ("end_sign", 116)]   # key, gap above
+ENDING = [("end_couplet", 0), ("end_statement", 100), ("end_close", 100), ("end_sign", 120)]    # key, gap above
 
 
 def ending_boxes() -> list[tuple[str, float, float, float, float]]:
