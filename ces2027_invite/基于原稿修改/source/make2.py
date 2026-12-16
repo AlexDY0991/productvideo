@@ -11,17 +11,23 @@ html,body{width:864px;height:1152px}
 """
 LOCK=f'<img class="cf" src="file://{S}/assets/lockup_white.png"><div class="sep"></div><img class="ces" src="file://{S}/assets/ces_white.png">'
 
+SUBS=None
+VENUE_EN='LVCC NORTH HALL'
+VENUE_CN='LVCC 北馆'
+FOOT_EN='LAS VEGAS, USA'
 def poster_a(lang):
     if lang=='en':
         kick="YOU'RE INVITED &nbsp;·&nbsp; CES 2027"
         tag='<div class="tag cond">STARTS HERE.</div>'
-        cols=[('DATE','JAN 6–9, 2027',''),('VENUE','LVCC NORTH HALL · LAS VEGAS',''),('BOOTH','#15927','o')]
+        cols=[('DATE','JAN 6–9, 2027',''),('VENUE',VENUE_EN,''),('BOOTH','#15927','o')]
         foot=('COOLFLY PERSONAL AIRCRAFT','MEET US AT CES 2027')
+        SUBS=['Wed – Sat','Las Vegas, USA','See you there']
     else:
         kick="CES 2027 &nbsp;·&nbsp; 拉斯维加斯见"
         tag='<div class="tag cn">你的飞行，从这里开始</div>'
-        cols=[('日期 DATE','2027.1.6 – 1.9',''),('地点 VENUE','拉斯维加斯 · LVCC 北馆',''),('展位 BOOTH','15927','o')]
+        cols=[('日期 DATE','2027.1.6 – 1.9',''),('地点 VENUE',VENUE_CN,''),('展位 BOOTH','15927','o')]
         foot=('COOLFLY PERSONAL AIRCRAFT','CES 2027 · LAS VEGAS')
+        SUBS=['周三至周六','美国 · 拉斯维加斯','现场见']
     css=BASE+"""
 .bg{background-image:url(file://%s/clean/a1.png)}
 .topshade{position:absolute;left:0;top:0;width:100%%;height:520px;background:radial-gradient(120%% 90%% at 0%% 0%%,rgba(10,8,10,.55) 0%%,rgba(10,8,10,0) 60%%)}
@@ -31,21 +37,28 @@ def poster_a(lang):
 .tag{position:absolute;left:49px;top:356px;color:#fff;font-weight:600;font-size:40px;letter-spacing:.02em}
 .tag.cn{font-size:25px;font-weight:700;letter-spacing:.06em;top:362px}
 .bar{position:absolute;left:0;right:0;bottom:0;height:178px;background:linear-gradient(180deg,rgba(12,11,12,.55),rgba(12,11,12,.88));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.14);padding:26px 48px 0}
-.cols{display:grid;grid-template-columns:1fr 1.45fr .8fr}
-.c+.c{border-left:1px solid rgba(255,255,255,.16);padding-left:22px}
-.lb{font-size:11px;letter-spacing:.24em;color:rgba(255,255,255,.55);font-weight:500;margin-bottom:8px}
-.v{font-weight:700;font-size:30px;line-height:1.1;white-space:nowrap}
-.v.o{color:#FF5A00;font-size:40px;font-weight:800;line-height:.95}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:row}
+.cols>*{padding-left:24px;border-left:1px solid rgba(255,255,255,.16)}
+.cols>.k0{padding-left:0;border-left:none}
+.lb{font-size:11px;letter-spacing:.24em;color:rgba(255,255,255,.55);font-weight:500;padding-bottom:8px}
+.v{font-weight:700;font-size:30px;line-height:1;white-space:nowrap;align-self:baseline}
+.v.o{color:#FF5A00;font-size:40px;font-weight:800}
+.sb{font-size:13px;color:rgba(255,255,255,.62);padding-top:7px;white-space:nowrap}
+.bar.two{height:198px}
 .ft{position:absolute;left:48px;right:48px;bottom:24px;display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.34em;color:rgba(255,255,255,.5)}
 """%S
-    cells=''.join(f'<div class="c"><div class="lb">{a}</div><div class="v cond {o}">{b}</div></div>' for a,b,o in cols)
+    n=len(cols)
+    lbs=''.join(f'<div class="lb k{i}">{a}</div>' for i,(a,b,o) in enumerate(cols))
+    vs=''.join(f'<div class="v cond {o} k{i}">{b}</div>' for i,(a,b,o) in enumerate(cols))
+    subs=''.join(f'<div class="sb k{i}">{c}</div>' for i,c in enumerate(SUBS)) if SUBS else ''
+    cells=lbs+vs+subs
     return f'''<!DOCTYPE html><html><head><meta charset="utf-8">{FONT}<style>{css}</style></head><body><div class="p">
 <div class="bg"></div><div class="topshade"></div>
 <div class="hd">{LOCK}</div>
 <div class="kick">{kick}</div>
 <div class="h1 cond">YOUR<br>FLIGHT</div>
 {tag}
-<div class="bar"><div class="cols">{cells}</div><div class="ft"><span>{foot[0]}</span><span>{foot[1]}</span></div></div>
+<div class="bar{" two" if SUBS else ""}"><div class="cols">{cells}</div><div class="ft"><span>{foot[0]}</span><span>{foot[1]}</span></div></div>
 </div></body></html>'''
 
 def poster_b(lang):

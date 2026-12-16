@@ -30,14 +30,14 @@ def page(lang):
         h1='<div style="font-size:96px">YOUR FLIGHT</div><div class="o" style="font-size:96px">STARTS HERE</div>'
         sub_top=392; sub='<div style="font-size:19px;line-height:1.55">Meet CoolFly personal aircraft up close<br>at CES 2027 in Las Vegas.</div>'
         cols='grid-template-columns:1.05fr 1.25fr .9fr'
-        info=[('DATE','JAN 6–9, 2027','CES 2027',''),('VENUE','LVCC North Hall','Las Vegas Convention Center',''),('BOOTH','#15927','See you there','o')]
+        info=[('DATE','JAN 6–9, 2027','Wed – Sat',''),('VENUE','LVCC North Hall','Las Vegas Convention Center',''),('BOOTH','#15927','See you there','o')]
         ft=('COOLFLY  PERSONAL  AIRCRAFT','LAS VEGAS · USA')
     else:
         kick="拉斯维加斯见"
         h1='<div style="font-size:76px;letter-spacing:.02em">你的飞行</div><div class="o" style="font-size:76px;letter-spacing:.02em">从这里开始</div>'
         sub_top=366; sub='<div style="font-size:20px;line-height:1.7;letter-spacing:.04em">酷飞（CoolFly）个人飞行器亮相 CES 2027<br>欢迎莅临展位，近距离了解个人飞行器</div>'
         cols='grid-template-columns:1.2fr 1.2fr .85fr'
-        info=[('日期 DATE','2027 年 1 月 6—9 日','CES 2027',''),('地点 VENUE','LVCC 北馆','美国拉斯维加斯会展中心',''),('展位 BOOTH','15927','现场见','o')]
+        info=[('日期 DATE','2027 年 1 月 6—9 日','周三至周六',''),('地点 VENUE','LVCC 北馆','美国拉斯维加斯会展中心',''),('展位 BOOTH','15927','现场见','o')]
         ft=('COOLFLY  PERSONAL  AIRCRAFT','LAS VEGAS · USA')
     cells=''.join(f'<div class="c"><div class="lb">{a}</div><div class="v {o}">{b}</div><div class="v2">{c}</div></div>' for a,b,c,o in info)
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8">
