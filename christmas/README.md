@@ -38,7 +38,7 @@
 npm install
 mkdir -p build && python3 score.py build/score_raw.wav
 node render.mjs build/final --n 10 --workers 4
-./encode.sh build/final build/score_raw.wav coolfly-christmas-2026.mp4
+./encode.sh build/final build/score_raw.wav coolfly-christmas-2026.mp4 22
 ```
 
 低清预览：`node render.mjs build/draft --scale 0.5 --n 3`；单帧：`--stills 9.95,26.9`；逐帧质检：`python3 qa.py build/final`。
