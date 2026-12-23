@@ -10,6 +10,7 @@ kbd{font:500 13px/1 var(--cn);display:inline-block;min-width:26px;padding:6px 7p
 
 #load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#0b0c10;color:var(--dim);z-index:9;transition:opacity .9s}
 .ready #load{opacity:0;pointer-events:none}
+#slow{margin:12px 0 0;font-size:14px;opacity:0;animation:slow .6s 15s forwards}@keyframes slow{to{opacity:1}}
 
 /* 开场 */
 #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;transition:opacity .5s,transform .7s;background:linear-gradient(90deg,rgba(8,8,12,.50),rgba(8,8,12,.14) 44%,transparent 66%)}
