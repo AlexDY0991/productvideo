@@ -22,8 +22,8 @@ G.noise = (x, y) => { // 值噪声 0..1
 G.fbm = (x, y, o = 4) => { let a = .5, s = 0, n = 0; for (let i = 0; i < o; i++) { s += a * G.noise(x, y); n += a; a *= .5; x = x * 2.03 + 17.1; y = y * 2.03 + 9.7; } return s / n; };
 
 // ───────── 道路：正弦叠加，处处可解析求值（CPU 与 GPU 用同一公式） ─────────
-const RX = [[70, 1 / 280, .4], [42, 1 / 131, 2.1], [10, 1 / 58, 4.2]];
-const RY = [[11, 1 / 230, 1], [8, 1 / 107, .3], [2.6, 1 / 47, 2]], RY0 = 28;
+let RX = [[70, 1 / 280, .4], [42, 1 / 131, 2.1], [10, 1 / 58, 4.2]];
+let RY = [[11, 1 / 230, 1], [8, 1 / 107, .3], [2.6, 1 / 47, 2]], RY0 = 28;
 const sum = (T, s) => T[0][0] * Math.sin(s * T[0][1] + T[0][2]) + T[1][0] * Math.sin(s * T[1][1] + T[1][2]) + T[2][0] * Math.sin(s * T[2][1] + T[2][2]);
 const dsum = (T, s) => { let r = 0; for (const [a, k, p] of T) r += a * k * Math.cos(s * k + p); return r; };
 const Road = G.Road = {
@@ -41,13 +41,13 @@ const Road = G.Road = {
     cache.set(cell, b); if (cache.size > 64) cache.delete(cache.keys().next().value);
     return b;
   },
-  bridge(s) { const b = Road.bridgeOf(Math.floor(s / 800)); if (!b.ok) return 0; return 1 - G.ss(b.half * .62, b.half, Math.abs(s - b.s)); }
+  bridge(s) { if (!G.theme.bixby) return 0; const b = Road.bridgeOf(Math.floor(s / 800)); if (!b.ok) return 0; return 1 - G.ss(b.half * .62, b.half, Math.abs(s - b.s)); }
 };
 const cache = new Map();
 G.toZ = s => -(s - G.origin);
 
 // ───────── 地形高度 ─────────
-G.ground = (s, u) => {
+const coast = (s, u) => {
   const ry = Road.y(s), X = Road.x(s) + u * Road.sec(s);
   let h; const n2 = G.fbm(s / 34, X / 34, 3) - .5;
   if (u >= 0) {
@@ -74,24 +74,65 @@ G.ground = (s, u) => {
   return h;
 };
 
+// 其余地图的地形：峡谷、红杉谷、城市、海湾、雪山
+const base = (s, u) => { const ry = Road.y(s), X = Road.x(s) + u * Road.sec(s); return [ry, X, Math.max(0, Math.abs(u) - 9.5), G.fbm(s / 34, X / 34, 3) - .5]; };
+const LANDS = {
+  coast,
+  redwood(s, u) { const [ry, X, t, n2] = base(s, u), n1 = G.fbm(s / 150, X / 150, 4), amp = 26 + 60 * G.noise(s / 400, u > 0 ? 7.7 : 2.2); return ry - .35 + G.ss(0, 40, t) * (t * (u > 0 ? .16 : .05) + amp * G.ss(10, 230, t) * (.35 + 1.1 * n1) + n2 * 7) - (u < 0 ? 6 * G.ss(6, 26, t) * (1 - G.ss(40, 90, t)) : 0) + G.ss(0, 8, t) * (.7 + n2 * 2); },
+  canyon(s, u) { const [ry, X, t, n2] = base(s, u), sd = u > 0 ? 3.1 : 8.4, w = 10 + 46 * Math.pow(G.noise(s / 120, sd), 1.4), H1 = 16 + 26 * G.noise(s / 210, sd + 4), w2 = w + 26 + 50 * G.noise(s / 160, sd + 9), H2 = 24 + 40 * G.noise(s / 260, sd + 2), j = (G.fbm(s / 17, X / 17 + 9, 3) - .5) * 15;
+    const st = (a, b) => { const k = G.clamp((t + j - a) / b); return k * k * (3 - 2 * k) * .72 + Math.floor(k * 4) / 4 * .28; }; return ry - .35 + G.ss(0, 10, t) * (.6 + n2 * 2.4) + t * .035 + st(w, 11) * H1 + st(w2, 16) * H2 + n2 * 5 * G.ss(w, w + 14, t); },
+  bay: () => -16,
+  city(s, u) { const [ry, , t, n2] = base(s, u); return ry - .22 + G.ss(130, 280, t) * (18 + 60 * G.noise(s / 300, u > 0 ? 1 : 5)) * 1.2 + (t > 100 ? n2 * 3 : 0); },
+  snow(s, u) { const [ry, X, t, n2] = base(s, u), n1 = G.fbm(s / 170, X / 170, 5), rg = 1 - Math.abs(2 * G.fbm(s / 90, X / 90 + 11, 4) - 1); if (u >= 0) return ry - .35 + G.ss(0, 30, t) * (t * .42 + (40 + 90 * n1) * G.ss(0, 260, t) + rg * 26 * G.ss(12, 90, t) + n2 * 6) + G.ss(0, 6, t) * (1.2 + n2 * 2);
+    const d = G.ss(4, 95, t) * (34 + 26 * G.noise(s / 220, 4.4)), up = G.ss(120, 300, t) * (150 + 90 * n1); return ry - .35 - d + up + G.ss(10, 60, t) * (rg - .5) * 16 + n2 * 5 * G.ss(0, 10, t); }
+};
+G.ground = (s, u) => LANDS[G.theme.land](s, u);
+
 // ───────── 共享 uniform ─────────
 const V3 = THREE.Vector3, C = THREE.Color;
-const sunAz = 27 * Math.PI / 180, sunEl = 7.5 * Math.PI / 180;
-G.sun = new V3(-Math.sin(sunAz) * Math.cos(sunEl), Math.sin(sunEl), -Math.cos(sunAz) * Math.cos(sunEl)).normalize();
+G.sun = new V3(-.4, .15, -.9).normalize();
+const vecs = (n) => Array.from({ length: n }, () => new V3());
 const U = G.U = {
   uTime: { value: 0 }, uNight: { value: 0 }, uFlash: { value: 0 },
   uRX: { value: [new V3(), new V3(), new V3()] }, uRY: { value: [new V3(), new V3(), new V3()] }, uRY0: { value: RY0 },
   uSun: { value: G.sun }, uFogD: { value: 1 / 1150 },
   uPlayer: { value: new V3() }, uPlayerV: { value: 0 },
   tNoise: { value: null }, tWaterN: { value: null },
-  tMirror: { value: null }, uMirM: { value: new THREE.Matrix4() }
+  tMirror: { value: null }, uMirM: { value: new THREE.Matrix4() },
+  tSkyD: { value: null }, tSkyN: { value: null }, uTC: { value: vecs(8) }, uTP: { value: new THREE.Vector4() }, uSea: { value: new THREE.Vector2(1, 0) }, uSunC: { value: new V3() }, uRidge: { value: new THREE.Vector4() }, uLampK: { value: 1 }
 };
 G.setOrigin = o => {
   G.origin = o; const T = Math.PI * 2;
   RX.forEach(([a, k, p], i) => U.uRX.value[i].set(a, k, (p + k * o) % T));
   RY.forEach(([a, k, p], i) => U.uRY.value[i].set(a, k, (p + k * o) % T));
 };
-G.setOrigin(0);
+
+// 叠加发光，但不改 alpha（alpha 是动态模糊的主角遮罩）
+G.ADD = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+
+/* 地图主题。road/rise: 平面与高程的三组正弦 [振幅, 频率, 相位]；sun: [方位°(左为正), 高度°]；
+   sky: 天空烘焙参数；col: 地面配色 [草A, 草B, 岩A, 岩B, 沙, 路肩, 反射用地面色, 雾染色]；tp: (雪量, 岩层条纹, 草坡陡度阈值, 地面湿度) */
+const F0 = [70, 1 / 280, .4], TH = G.THEMES = {
+  coast: { land: 'coast', bixby: true, sea: [1, 0], road: [F0, [42, 1 / 131, 2.1], [10, 1 / 58, 4.2]], rise: [[11, 1 / 230, 1], [8, 1 / 107, .3], [2.6, 1 / 47, 2]], y0: 28, sun: [33, 10.5], fog: 1 / 1500, sky: { haze: 1, cov: .60, cirrus: .9, seed: [.5, .1] }, light: { s: '#ffb780', si: 5.6, hs: '#b9c6e4', hg: '#7a5a42', hi: .62, ex: 1 }, ridge: [0, 1, 0, .35],
+    col: ['#a98a4c', '#5c6a34', '#7d6350', '#a88a6b', '#c9ab7f', '#8d7658', '#8a7046', '#ffffff'], tp: [0, .5, .22, 0], props: { palm: 1, broad: 1, shrub: 90, grass: 1, rock: 34, house: .62, tower: 1, sign: .4, lamp: 1, rail: 1, mark: 1, life: 1 } },
+  redwood: { land: 'redwood', sea: [0, 0], road: [[52, 1 / 210, .9], [30, 1 / 97, 1.7], [9, 1 / 49, 3.1]], rise: [[13, 1 / 260, 2], [7, 1 / 118, .8], [2, 1 / 51, 1]], y0: 60, sun: [-38, 24], fog: 1 / 330, sky: { haze: 2.6, cov: .56, cirrus: .5, seed: [1.7, .7] }, light: { s: '#ffe3bd', si: 4.6, hs: '#c4d4dc', hg: '#4a4a34', hi: .85, ex: 1.05 }, ridge: [1, .8, 0, .7],
+    col: ['#5d6633', '#33431f', '#4f4a42', '#6d665a', '#6b5a43', '#5e5140', '#3d4429', '#e8f0f2'], tp: [0, .1, .55, .25], props: { conifer: 78, fern: 1, shrub: 90, grass: 1, rock: 16, rail: 1, sign: 0 } },
+  canyon: { land: 'canyon', sea: [0, 0], road: [[84, 1 / 250, 2.6], [40, 1 / 113, .4], [9, 1 / 54, 1.2]], rise: [[9, 1 / 240, 0], [7, 1 / 101, 1.3], [2.4, 1 / 45, .2]], y0: 60, sun: [52, 27], fog: 1 / 1900, sky: { haze: .8, cov: .54, cirrus: .6, seed: [1.3, .7] }, light: { s: '#ffe0b8', si: 6.4, hs: '#a9c4ea', hg: '#a5683f', hi: .62, ex: .92 }, ridge: [1, .55, 0, .3],
+    col: ['#b98a55', '#a8794a', '#8f4528', '#c97a48', '#d2a06a', '#b0855a', '#b0764a', '#fff2e2'], tp: [0, 1, .10, 0], props: { joshua: 26, shrub: 46, grass: .35, rock: 30, boulder: 1, sign: .3 } },
+  bay: { land: 'bay', sea: [1, 1], suspension: true, road: [[34, 1 / 420, 0], [12, 1 / 190, 1], [0, 1 / 60, 0]], rise: [[9, 1 / 300, .5], [3, 1 / 140, 1], [0, 1 / 60, 0]], y0: 52, sun: [-24, 14], fog: 1 / 900, sky: { haze: 1.6, cov: .60, cirrus: .6, seed: [1.7, .7] }, light: { s: '#ffd0a0', si: 5.2, hs: '#b6c6dc', hg: '#4e6470', hi: .8, ex: 1 }, ridge: [1, .7, 0, .2],
+    col: ['#6f7a52', '#4b5a3a', '#6b6258', '#8d8172', '#b9a98a', '#8a8378', '#4d6470', '#f2f6fa'], tp: [0, .3, .3, 0], props: { lamp: 1, life: 1 } },
+  city: { land: 'city', night: 1, sea: [0, 0], road: [[60, 1 / 300, 1], [34, 1 / 137, .2], [8, 1 / 61, 2]], rise: [[6, 1 / 280, 0], [4, 1 / 123, 1], [1.4, 1 / 57, 2]], y0: 30, sun: [27, 9], fog: 1 / 800, sky: { haze: 1.2, cov: .5, cirrus: .4 }, light: { s: '#ffb273', si: 5, hs: '#c9b6dc', hg: '#6b4a3c', hi: 1, ex: 1 }, ridge: [1, .8, 0, 1],
+    col: ['#565a52', '#474d45', '#5a585e', '#6c6a70', '#6a6770', '#77757c', '#3c3a44', '#ffffff'], tp: [0, 0, .5, .6], props: { palm: .8, city: 1, shrub: 26, sign: 1, lamp: 1, mark: 0 } },
+  snow: { land: 'snow', sea: [0, 0], snow: 1, road: [[92, 1 / 230, .2], [44, 1 / 104, 2.4], [11, 1 / 52, .6]], rise: [[17, 1 / 250, 1.4], [9, 1 / 111, .2], [2.4, 1 / 46, 1]], y0: 90, sun: [40, 19], fog: 1 / 1300, sky: { haze: .9, cov: .55, cirrus: .8, seed: [2.6, 1.1] }, light: { s: '#ffe6cc', si: 5.2, hs: '#a8c4f2', hg: '#c8d2e4', hi: .85, ex: .84 }, ridge: [1, 1.25, .8, .3],
+    col: ['#e8edf4', '#d6dfeb', '#4d4a4c', '#77716e', '#cfd8e4', '#b9c1cc', '#c9d2e0', '#f0f5ff'], tp: [1, .35, .34, 0], props: { conifer: 60, rock: 30, boulder: 1, rail: 1, pole: 1 } }
+};
+G.setTheme = id => {
+  const t = G.theme = TH[id]; t.id = id; RX = t.road; RY = t.rise; RY0 = U.uRY0.value = t.y0; cache.clear();
+  const a = t.sun[0] * Math.PI / 180, e = t.sun[1] * Math.PI / 180; G.sun.set(-Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).normalize();
+  U.uFogD.value = t.fog; U.uSea.value.set(...t.sea); U.uTP.value.set(...t.tp); U.uRidge.value.set(...t.ridge); U.uLampK.value = t.props.lamp ? 1 : 0; const c = new C(); t.col.forEach((h, i) => { c.set(h); U.uTC.value[i].set(c.r, c.g, c.b); }); G.setOrigin(0);
+};
+
+G.setTheme('coast');
 
 // ───────── 可平铺噪声贴图（周期 256，对应原点平移无缝） ─────────
 {
@@ -123,37 +164,63 @@ float roadX(float s){return uRX[0].x*sin(s*uRX[0].y+uRX[0].z)+uRX[1].x*sin(s*uRX
 float roadY(float s){return uRY0+uRY[0].x*sin(s*uRY[0].y+uRY[0].z)+uRY[1].x*sin(s*uRY[1].y+uRY[1].z)+uRY[2].x*sin(s*uRY[2].y+uRY[2].z);}
 float hash11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float hash21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-vec3 skyBase(vec3 d){
-  float y=max(d.y,0.);float sd=max(dot(d,uSun),0.);
-  float az=pow(max(dot(normalize(d.xz+vec2(1e-5)),normalize(uSun.xz))*.5+.5,0.),5.);
-  vec3 hz=mix(vec3(.46,.28,.36),vec3(1.30,.47,.20),az);
-  vec3 md=mix(vec3(.27,.27,.47),vec3(.74,.33,.30),az);
-  vec3 zn=mix(vec3(.045,.10,.29),vec3(.10,.15,.38),az);
-  vec3 c=mix(hz,md,smoothstep(0.,.15,y));c=mix(c,zn,smoothstep(.07,.58,y));
-  c+=vec3(1.5,.50,.14)*pow(sd,26.)*.42+vec3(3.,1.4,.5)*pow(sd,300.);
-  float city=smoothstep(-.35,.9,d.x);
-  vec3 nh=mix(vec3(.030,.046,.110),vec3(.30,.055,.24),city*city);
-  vec3 n=mix(nh,vec3(.012,.014,.040),smoothstep(0.,.34,y));
-  n+=vec3(.05,.10,.18)*pow(sd,18.)*.8+vec3(.55,.62,1.)*uFlash*(.35+.65*exp(-y*3.));
-  return mix(c,n,uNight);
-}
-vec3 fogCol(vec3 d){return skyBase(normalize(vec3(d.x,.015,d.z)));}
+uniform samplerCube tSkyD,tSkyN;uniform vec3 uTC[8],uSunC;uniform vec4 uTP,uRidge;uniform vec2 uSea;uniform float uLampK;
+// 天空来自烘焙好的立方体贴图；l 为模糊级别；夜空 alpha 存云量，供闪电照亮
+vec3 skyMap(vec3 d,float l){vec3 a=vec3(0.),b=vec3(0.);if(uNight<.998)a=textureLod(tSkyD,d,l).rgb;if(uNight>.002){vec4 n=textureLod(tSkyN,d,l);b=n.rgb+vec3(.55,.64,1.)*uFlash*(.25+1.6*n.a*n.a);}return mix(a,b,uNight);}
+vec3 skyBase(vec3 d){return skyMap(d,3.);}
+vec3 fogCol(vec3 d){return skyMap(normalize(vec3(d.x,.035,d.z)),4.5)*mix(uTC[7],vec3(1.),uNight);}
 vec3 applyFog(vec3 c,vec3 wp){
   vec3 d=wp-cameraPosition;float L=length(d);d/=max(L,1e-3);
-  float k=L*uFogD*mix(.86,1.25,uNight);float f=1.-exp(-pow(k,1.45));
-  f*=mix(1.,.62,smoothstep(20.,170.,wp.y));
-  return mix(c,min(fogCol(d),vec3(2.2)),clamp(f,0.,1.));
+  float k=L*uFogD*mix(1.,1.45,uNight);float f=1.-exp(-pow(k,1.35));
+  f*=mix(1.,.6,smoothstep(20.,190.,wp.y-uRY0));
+  return mix(c,min(fogCol(d),vec3(2.4)),clamp(f,0.,1.));
 }
 vec3 lampCol(float i){float m=mod(i,4.);return m<.5?vec3(1.,.14,.72):m<1.5?vec3(.08,.70,1.):m<2.5?vec3(.46,.24,1.):vec3(1.,.52,.22);}
 // 路灯是周期函数，任何材质都能解析地算出“无限盏灯”的照明
 vec3 lampLight(vec3 wp,vec3 n){
   float i0=floor(-wp.z/60.+.5);vec3 sum=vec3(0.);
   for(int k=-1;k<=1;k++){float i=i0+float(k),s=i*60.;float side=mod(i,2.)<.5?1.:-1.;
-    vec3 L=vec3(roadX(s)+side*4.6,roadY(s)+8.2,-s)-wp;float d2=dot(L,L);
-    sum+=lampCol(i)*(max(dot(n,L*inversesqrt(d2)),0.)*.85+.15)/(1.+d2*.017);}
-  return sum*uNight*1.75;
+    vec3 L=vec3(roadX(s)+side*4.6,roadY(s)+11.8,-s)-wp;float d2=dot(L,L);
+    sum+=lampCol(i)*(max(dot(n,L*inversesqrt(d2)),0.)*.85+.15)/(1.+d2*.0085);}
+  return sum*uNight*uLampK*1.85;
 }
 `;
+// 凹凸：由高度场的屏幕导数扰动法线（世界/视空间通用）
+G.glslBump = `vec3 bumpN(vec3 p,vec3 n,float h,float k){vec3 sx=dFdx(p),sy=dFdy(p);vec3 r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-k*g);}
+float triN(vec3 p,vec3 n,float k){vec3 w=pow(abs(n),vec3(3.));w/=w.x+w.y+w.z;return texture2D(tNoise,p.yz*k).r*w.x+texture2D(tNoise,p.xz*k).r*w.y+texture2D(tNoise,p.xy*k).r*w.z;}
+`;
+G.glslHero = `
+uniform sampler2D tHS;uniform mat4 uHSM,uSM;uniform float uSelf;
+float heroShadow(vec3 p,vec3 n){if(uSelf<.5||uNight>.98)return 1.;vec4 c=uHSM*vec4(p+n*.010,1.);vec3 q=c.xyz/c.w;if(any(greaterThan(abs(q-.5),vec3(.495))))return 1.;
+  float a=hash21(gl_FragCoord.xy)*6.2832,s=0.;for(int i=0;i<10;i++){float r=sqrt((float(i)+.5)/10.)*.0034,t=a+float(i)*2.39996;s+=step(q.z-.0016,texture2D(tHS,q.xy+r*vec2(cos(t),sin(t))).r);}return mix(s*.1,1.,uNight);}
+// 机体周围环境的解析反射：路面标线、路肩、山坡、海面、灯带都会随飞行滑过漆面
+vec3 heroEnv(vec3 wp,vec3 R,float rg){
+  float lod=1.+rg*8.5;vec3 up=skyMap(normalize(vec3(R.x,max(R.y,.012+rg*.10),R.z)),lod);
+  float s0=-wp.z,az=atan(R.x,-R.z);float hn=texture2D(tNoise,vec2(az*.16+s0*.0011,.37)).r;float sideR=smoothstep(.05,.75,R.x),sideL=smoothstep(.05,.75,-R.x);
+  float hill=(sideR*(1.-uSea.y)+sideL*(1.-uSea.x))*(.05+.30*hn)*uRidge.y;float hw=.012+rg*.35;
+  vec3 gnd=uTC[6];vec3 E=uSunC*max(uSun.y,.12)*.34+skyMap(vec3(0.,1.,0.),7.)*1.05;vec3 hc=gnd*(E+uSunC*.10)*(.6+.8*hn);hc=mix(hc,fogCol(R),.35);hc=mix(hc,uNight*vec3(.03,.028,.05),uNight*.8);
+  up=mix(up,hc,smoothstep(hill+hw,hill-hw,R.y)*step(.001,hill));
+  if(uNight>.01&&R.y>.02){float H=roadY(s0)+11.6-wp.y;float t=H/R.y;vec2 q=wp.xz+R.xz*t;float li=floor(-q.y/60.+.5),sd=mod(li,2.)<.5?1.:-1.;float ds=-q.y-li*60.,u=q.x-roadX(-q.y);float w=.16+rg*t*.9+t*.004;
+    up+=lampCol(li)*uLampK*uNight*9.*exp(-ds*ds/(w*w))*smoothstep(1.6+w,1.6-w,abs(u*sd-3.1))*min(1.,.5/w)*exp(-t*.006);}
+  float k=smoothstep(.02+rg*.28,-.02-rg*.28,R.y);if(k<.002)return up;
+  float ry=min(R.y,-.012),t=max(wp.y-roadY(s0),.3)/-ry;t=min(t,500.);vec2 q=wp.xz+R.xz*t;float t2=max(wp.y-roadY(-q.y),.3)/-ry;t=min(mix(t,t2,smoothstep(160.,20.,t)),500.);q=wp.xz+R.xz*t;
+  float u=q.x-roadX(-q.y),au=abs(u),w=.015+rg*t*.75+t*.006;vec4 n=textureLod(tNoise,q*.011,clamp(log2(w*20.),0.,7.));
+  vec3 asp=vec3(.066,.068,.074)*(.75+.5*n.r);float ln=smoothstep(.06+w,.06-w,abs(au-5.85))*.8*min(1.,.07/w+.12),yl=smoothstep(.17+w,.17-w,au)*min(1.,.17/w+.10);
+  asp=mix(asp,vec3(.62),ln);asp=mix(asp,vec3(.62,.36,.05),yl);
+  float sea=u<0.?uSea.x:uSea.y;vec3 side=mix(uTC[5],gnd,smoothstep(7.,14.,au))*(.6+.8*n.g);vec3 g=mix(asp,side,smoothstep(6.6-w,6.6+w,au))*E*.318*3.;
+  vec3 w2=skyMap(normalize(vec3(R.x,abs(R.y)+.06,R.z)),lod+1.5)*(.10+.6*pow(1.-min(abs(R.y),1.),4.))+vec3(.004,.02,.03);g=mix(g,w2,sea*smoothstep(12.-w,34.+w,au)*(1.-uNight*.4));
+  vec2 cd=q-uPlayer.xz;g*=1.-.62*exp(-dot(cd,cd)*.16);
+  if(uNight>.01){vec3 L=lampLight(vec3(q.x,wp.y-1.,q.y),vec3(0.,1.,0.));vec3 wet=L*(.05+.30*n.r)+skyMap(normalize(vec3(R.x,-R.y,R.z)),5.)*.35+vec3(.5)*ln*.05;g=mix(g,wet,uNight);}
+  g=mix(g,fogCol(R),1.-exp(-pow(t*uFogD*1.2,1.35)));return mix(up,g,k);
+}
+vec3 getIBLIrradiance(const in vec3 normal){vec3 n=inverseTransformDirection(normal,viewMatrix);vec3 e=textureCubeUV(envMap,n,1.).rgb*PI*envMapIntensity;
+  float h=max(uPlayer.y-roadY(-uPlayer.z),1.);return e*mix(1.,.55+.45*smoothstep(1.,5.,h),max(-n.y,0.));}
+vec3 getIBLRadiance(const in vec3 viewDir,const in vec3 normal,const in float roughness){vec3 r=reflect(-viewDir,normal);r=inverseTransformDirection(normalize(mix(r,normal,roughness*roughness)),viewMatrix);return heroEnv(vWP,r,roughness)*envMapIntensity;}
+#ifdef USE_ANISOTROPY
+vec3 getIBLAnisotropyRadiance(const in vec3 v,const in vec3 n,const in float r,const in vec3 b,const in float a){return getIBLRadiance(v,n,r);}
+#endif
+`;
+G.HU = { tHS: { value: null }, uHSM: { value: new THREE.Matrix4() }, uSM: { value: new THREE.Matrix4() } };
 G.VWP = `{vec4 q=vec4(transformed,1.);
 #ifdef USE_INSTANCING
 q=instanceMatrix*q;
@@ -173,9 +240,17 @@ G.patch = (mat, o = {}) => {
       .replace('#include <common>', '#include <common>\nvarying vec3 vWP;\n' + G.glsl + (o.pars || ''))
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + (o.color || ''))
       .replace('#include <fog_fragment>', '')
-      .replace('#include <dithering_fragment>', 'gl_FragColor.rgb=applyFog(gl_FragColor.rgb,vWP);');
+      .replace('#include <dithering_fragment>', 'gl_FragColor.rgb=applyFog(gl_FragColor.rgb,vWP);' + (o.hero || o.mask != null ? `gl_FragColor.a=${(o.mask ?? 0).toFixed(2)};` : ''));
+    if (o.hero) { // 机体专用：解析环境反射、高精度自阴影、逐顶点环境遮蔽；alpha 写入运动模糊遮罩
+      sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP=position;vAO=aAO;vM=aM;vCU=uv;').replace('varying vec3 vWP;\n', 'varying vec3 vWP;\nattribute float aAO;attribute vec3 aM;varying vec3 vOP,vM;varying float vAO;varying vec2 vCU;\n');
+      Object.assign(sh.uniforms, G.HU, { uSelf: { value: o.self ? 1 : 0 } });
+      f = f.replace('varying vec3 vWP;\n', 'varying vec3 vWP;\nvarying vec3 vOP,vM;varying float vAO;varying vec2 vCU;\n')
+        .replace('#include <envmap_physical_pars_fragment>', G.glslHero)
+        .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(/vDirectionalShadowCoord\[ i \] \) : 1\.0;/, 'uSM*vec4(vWP+uSun*3.4,1.)):1.0;directLight.color*=heroShadow(vWP,inverseTransformDirection(geometryNormal,viewMatrix));'))
+        .replace('#include <aomap_fragment>', '{float ao=clamp(vAO,0.,1.);reflectedLight.indirectDiffuse*=ao;float so=clamp(pow(max(dot(geometryNormal,geometryViewDir),0.)+ao,exp2(-12.*material.roughness-1.))-1.+ao,0.,1.);reflectedLight.indirectSpecular*=so;\n#ifdef USE_CLEARCOAT\nclearcoatSpecularIndirect*=so;\n#endif\n}');
+    }
     if (mat.isMeshStandardMaterial) {
-      f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (o.rough || ''))
+      f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (o.rough || '')).replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + (o.metal || ''))
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (o.normal || ''))
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 { vec3 wn=inverseTransformDirection(normal,viewMatrix);
@@ -184,7 +259,7 @@ G.patch = (mat, o = {}) => {
     }
     sh.fragmentShader = f;
   };
-  mat.customProgramCacheKey = () => o.key || JSON.stringify([o.vPars, o.vBegin, o.pars, o.color, o.rough, o.normal, o.emis, o.lamp]);
+  mat.customProgramCacheKey = () => (o.hero ? `H${o.mask ?? 0}${o.self ? 1 : 0}` : '') + (o.key || '') + (o.key ? '' : JSON.stringify([o.vPars, o.vBegin, o.pars, o.color, o.rough, o.metal, o.normal, o.emis, o.lamp]));
   mat.fog = false;
   return mat;
 };

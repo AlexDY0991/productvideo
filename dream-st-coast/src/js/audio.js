@@ -56,6 +56,9 @@ A.fx = (k, p = 0) => {
   if (k === 'ready') { one('sine', 660, 660, .16, .1); setTimeout(() => one('sine', 990, 990, .3, .12, rev), 90); }
   if (k === 'hit') { one('square', 120, 36, .35, .45); const n = noise(filt('bandpass', 900, .8, env(fx, .002, .35, .9)), false); n.start(); n.stop(t + .5); }
   if (k === 'gate') { one('sine', 520, 1560, .28, .13, rev); one('triangle', 1040, 2080, .22, .06, rev); }
+  if (k === 'tick') one('sine', 740, 740, .16, .2, rev);
+  if (k === 'go') { one('sine', 1480, 1480, .5, .2, rev); one('triangle', 740, 740, .4, .12); }
+  if (k === 'win') [0, 4, 7, 12, 16].forEach((s, i) => setTimeout(() => { one('triangle', mtof(69 + s), mtof(69 + s), .5, .16, rev); one('sine', mtof(57 + s), mtof(57 + s), .6, .10); }, i * 95));
   if (k === 'ui') one('sine', 880, 1320, .08, .08);
   if (k === 'thunder') { const d = .25 + Math.random() * .9; setTimeout(() => { if (!c) return; const t = c.currentTime, g = gain(0, fx); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.95, t + .05); for (let i = 1; i < 9; i++) g.gain.linearRampToValueAtTime((.7 - i * .075) * (.5 + Math.random() * .5), t + i * .32); g.gain.linearRampToValueAtTime(0, t + 3.4); g.connect(rev); const n = noise(filt('lowpass', 190, .7, g), true); n.start(t, Math.random()); n.stop(t + 3.5); }, d * 1000); }
 };
