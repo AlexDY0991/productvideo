@@ -204,13 +204,13 @@ const SIGNS = [];
 const initSigns = () => {
   const neon = (c, txt, x, y, font, col, w = 5) => { c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.shadowColor = col; c.shadowBlur = 34; c.strokeStyle = col; c.lineWidth = w; c.strokeText(txt, x, y); c.strokeText(txt, x, y); c.shadowBlur = 0; c.lineWidth = w * .35; c.strokeStyle = '#fff'; c.strokeText(txt, x, y); };
   const bg = (c, w, h, a = '#0d0f16', b = '#191320') => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, w, h); };
-  const F = 'Michroma, "Arial Black", sans-serif';
+  const F = '"Noto Sans", Arial, sans-serif';
   const L = [
-    (c, w, h) => { bg(c, w, h, '#ff6a14', '#ff5a00'); G.logo(c, 90, 150, 844, { ink: '#fff', accent: '#1d1d1f' }); c.fillStyle = '#1d1d1f'; c.font = `40px ${F}`; c.textAlign = 'center'; c.fillText('PERSONAL AIRCRAFT', w / 2, 408); },
-    (c, w, h) => { bg(c, w, h); neon(c, 'DREAM ST', w / 2, 210, `118px ${F}`, '#ff5a00', 7); neon(c, 'FLY YOUR COAST', w / 2, 375, `48px ${F}`, '#19d8ff', 4); },
-    (c, w, h) => { bg(c, w, h, '#071526', '#1b0b2a'); const g = c.createLinearGradient(0, 80, 0, 360); g.addColorStop(0, '#ffd04a'); g.addColorStop(1, '#ff2f86'); c.fillStyle = g; c.beginPath(); c.arc(w / 2, 250, 170, 0, 7); c.fill(); c.fillStyle = '#0c1020'; for (let i = 0; i < 6; i++) c.fillRect(0, 262 + i * 26, w, 4 + i * 2.6); neon(c, 'CALIFORNIA', w / 2, 330, `96px ${F}`, '#ff3fae', 7); },
-    (c, w, h) => { bg(c, w, h); neon(c, 'MOTEL', w / 2, 190, `150px ${F}`, '#ff2f86', 9); neon(c, 'OCEAN VIEW', w / 2, 370, `58px ${F}`, '#28e6ff', 5); },
-    (c, w, h) => { bg(c, w, h); neon(c, 'DINER', w / 2, 200, `150px ${F}`, '#28e6ff', 9); neon(c, 'OPEN 24H', w / 2, 375, `62px ${F}`, '#ffb13b', 5); },
+    (c, w, h) => { bg(c, w, h, '#ff6a14', '#ff5a00'); G.logo(c, 112, 188, 800, { ink: '#fff', accent: '#fff' }); },
+    (c, w, h) => { bg(c, w, h, '#e8eaee', '#d3d6dc'); G.mark(c, 152, 180, 720); },
+    (c, w, h) => { bg(c, w, h, '#071526', '#1b0b2a'); const g = c.createLinearGradient(0, 80, 0, 360); g.addColorStop(0, '#ffd04a'); g.addColorStop(1, '#ff2f86'); c.fillStyle = g; c.beginPath(); c.arc(w / 2, 250, 170, 0, 7); c.fill(); c.fillStyle = '#0c1020'; for (let i = 0; i < 6; i++) c.fillRect(0, 262 + i * 26, w, 4 + i * 2.6); neon(c, 'CALIFORNIA', w / 2, 330, `500 96px ${F}`, '#ff3fae', 7); },
+    (c, w, h) => { bg(c, w, h); neon(c, 'MOTEL', w / 2, 190, `500 150px ${F}`, '#ff2f86', 9); neon(c, 'OCEAN VIEW', w / 2, 370, `500 58px ${F}`, '#28e6ff', 5); },
+    (c, w, h) => { bg(c, w, h); neon(c, 'DINER', w / 2, 200, `500 150px ${F}`, '#28e6ff', 9); neon(c, 'OPEN 24H', w / 2, 375, `500 62px ${F}`, '#ffb13b', 5); },
     (c, w, h) => { bg(c, w, h, '#1c4d34', '#1c4d34'); c.strokeStyle = '#eef3ee'; c.lineWidth = 9; c.strokeRect(20, 20, w - 40, h - 40); c.fillStyle = '#f2f6f1'; c.textAlign = 'left'; c.font = '700 92px Arial'; c.fillText('Big Sur', 80, 170); c.fillText('Monterey', 80, 290); c.fillText('San Francisco', 80, 410); c.textAlign = 'right'; c.fillText('24', w - 80, 170); c.fillText('56', w - 80, 290); c.fillText('174', w - 80, 410); }];
   for (const d of L) { const t = G.canvasTex(1024, 512, d); SIGNS.push(G.patch(new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#fff', roughness: .5 }), { key: 'sign', emis: 'totalEmissiveRadiance*=mix(.12,2.4,uNight);' })); }
 };

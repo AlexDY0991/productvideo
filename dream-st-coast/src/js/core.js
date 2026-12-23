@@ -323,5 +323,5 @@ G.logo = (ctx, x, y, w, { ink = '#fff', accent = '#FF5A00', word = false } = {})
   ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x0, word ? -5 : 0);
   for (const [c, d] of L) { ctx.fillStyle = c === 'w' ? ink : accent; ctx.fill(new Path2D(d)); } ctx.restore(); return k * (word ? 70 : 80);
 };
-G.logoSVG = (ink = '#fff', accent = '#FF5A00') => `<svg viewBox="39 0 469 80" role="img" aria-label="CoolFly">${LOGO.map(([c, d]) => `<path fill="${c === 'w' ? ink : accent}" d="${d}"/>`).join('')}</svg>`;
+G.mark = (ctx, x, y, w) => { const s = document.getElementById('dst'), [x0, y0, W, H] = s.getAttribute('viewBox').split(' ').map(Number), k = w / W; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x0, -y0); for (const p of s.children) { ctx.fillStyle = p.getAttribute('fill'); ctx.fill(new Path2D(p.getAttribute('d')), 'evenodd'); } ctx.restore(); return k * H; }; // Dream ST 产品标志（取自 VI 第 16 页），只等比缩放
 })();

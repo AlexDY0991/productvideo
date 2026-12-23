@@ -53,7 +53,22 @@ Windows 连按 5 次 Shift 会弹出“粘滞键”提示，可以改用 X。
 | `src/js/levels.js` | 六个关卡：障碍物、道具、对手、计时与成绩 |
 | `src/js/audio.js` | WebAudio 引擎声浪、音效、合成波音乐 |
 | `src/js/main.js` | 物理、升降、玩法、AI、镜头、HUD、地图与关卡流程 |
-| `src/img/` | 选关缩略图（游戏内截图） |
+| `src/css/style.css` | 全部界面样式，顶部是颜色、斜切角和字体变量 |
+| `src/font/` | 界面字体，只含用到的字，由 `fonts.py` 生成 |
+| `src/img/` | 地图图片（游戏内截图） |
+
+## 界面规范
+
+依据《酷飞品牌 VI 手册》：
+
+- 颜色：品牌橙 `#FF5A00`、工程黑 `#1D1D1F`、浅灰 `#F4F5F7` / `#E8EAEE`。橙色只用在主按钮、当前项和关键读数。
+- 字体：Noto Sans 与 Noto Sans SC，300 / 400 / 500 三档。
+- 图形：斜切角取自 CoolFly 字标的倾角（21.8°），三道长短递减的速度线取自标志图形。
+- 标志：浅底用标准彩色，深底和橙底用全白，不叠在画面上。
+- Dream ST 产品标志由 VI 手册第 16 页的图描成矢量，在 `src/index.html` 的 `#dst`。有原稿时替换这里的两条路径，首页和场景广告牌会一起更新。
+- 首页的 Alex Chen 签名是为本游戏绘制的，在 `src/index.html` 的 `#sig`，可以换成真迹的矢量路径。
+
+改了界面文字后先跑 `fonts.py`（用法见文件开头），再跑 `node build.js`；有漏字时构建会报错并列出来。
 
 ## 常改的参数
 
@@ -68,4 +83,4 @@ Windows 连按 5 次 Shift 会弹出“粘滞键”提示，可以改用 X。
 
 ## 第三方
 
-three.js r159（MIT，`src/js/lib/`），Michroma 字体（SIL OFL 1.1，内嵌于 CSS）。其余画面和声音均由代码生成。
+three.js r159（MIT，`src/js/lib/`），Noto Sans 与 Noto Sans SC 字体（SIL OFL 1.1，`src/font/`）。其余画面和声音均由代码生成。
