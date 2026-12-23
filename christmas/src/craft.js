@@ -21,7 +21,7 @@ function shell(secs,part){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
   const f=g.toNonIndexed();f.computeVertexNormals();return f;
 }
-export function makeCraft(){
+export function makeCraft({pro=false}={}){
   const root=new THREE.Group(),body=new THREE.Group();root.add(body);
   const mTube=mat(0x15161a,{roughness:.38,metalness:.35,rim:.9}),mCarbon=mat(0x101114,{roughness:.42,metalness:.3,rim:.7});
   const mGrey=mat(0x5d6168,{roughness:.5,side:THREE.DoubleSide}),mSil=mat(0xc3c7cd,{roughness:.45}),mBlk=mat(0x0c0d10,{roughness:.6});
@@ -44,7 +44,7 @@ export function makeCraft(){
   add([.26,1.44,-.56],[-.36,.66,-.52],.014);add([-.26,1.44,-.56],[.36,.66,-.52],.014);
   mesh(mergeGeometries(T),mTube,body);mesh(mergeGeometries(J),mTube,body);
   // 前后整流罩
-  const deco=canvasTex(1024,2048,(g,w,h)=>{g.fillStyle='#FF5A00';g.fillRect(0,0,w,h);
+  const deco=canvasTex(1024,2048,(g,w,h)=>{g.fillStyle=pro?'#eef0f2':'#FF5A00';g.fillRect(0,0,w,h);if(pro){g.fillStyle='#FF5A00';g.fillRect(0,h*.02,w,h*.012);return;}
     g.fillStyle='#f4f4f4';for(const x of [-.052,.022])g.fillRect(w*(.5+x),0,w*.03,h);
     const cy=h*(1-(1.17+1.6)/3.2);g.fillStyle='#17181b';g.beginPath();g.ellipse(w*.5,cy,w*.082,h*.0256,0,0,7);g.fill();
     g.save();g.translate(w*.5,cy);g.scale(1.25*.8,-.8);g.fillStyle='#fff';g.font='italic 700 92px "Noto Sans SC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('25',-4,6);g.restore();
@@ -71,6 +71,7 @@ export function makeCraft(){
   const hrG=new THREE.CylinderGeometry(.2,.2,.05,8);hrG.rotateY(Math.PI/8);hrG.rotateX(Math.PI/2);
   mesh(hrG,mSil,body,[0,1.17,-.5]);const hp=mesh(new THREE.CircleGeometry(.19,8,Math.PI/8),mat(0xffffff,{map:hr}),body,[0,1.17,-.473]);hp.castShadow=false;
   for(const s of [-1,1])mesh(rod([.33*s,.5,.28],[.33*s,.78,.30],.014),mBlk,body);
+  if(pro){mesh(new THREE.BoxGeometry(.42,.13,.34),mBlk,body,[0,1.53,-.42],null,[-.06,0,0]);for(const s of [-1,1]){mesh(rod([.2*s,-.06,.62],[.2*s,-.06,-.62],.022),mTube,body);mesh(rod([.2*s,-.06,.62],[.22*s,.05,.86],.022),mTube,body);mesh(rod([.2*s,-.06,-.62],[.22*s,.05,-.86],.022),mTube,body);}mesh(new THREE.CylinderGeometry(.03,.03,.14,12),mTube,body,[.25,1.42,.30]);}
   // 机臂（可折叠）+ 共轴双桨
   const blade=(()=>{const sh=[],n=10;for(let i=0;i<=n;i++){const k=i/n;sh.push([.05+k*.58,.02+.05*Math.sin(Math.min(1,k*1.9+.12)*Math.PI*.62)*(1-k*.45)]);}
     const pos=[],idx=[];sh.forEach(([r,c],i)=>{const tw=.34*(1-i/n)+.08;for(const u of [-.4,.6]){pos.push(r,-u*c*Math.sin(tw)*1.2+.0,u*c*1.7);}});
