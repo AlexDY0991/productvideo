@@ -113,17 +113,17 @@ G.ADD = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blen
 /* 地图主题。road/rise: 平面与高程的三组正弦 [振幅, 频率, 相位]；sun: [方位°(左为正), 高度°]；
    sky: 天空烘焙参数；col: 地面配色 [草A, 草B, 岩A, 岩B, 沙, 路肩, 反射用地面色, 雾染色]；tp: (雪量, 岩层条纹, 草坡陡度阈值, 地面湿度) */
 const F0 = [70, 1 / 280, .4], TH = G.THEMES = {
-  coast: { land: 'coast', bixby: true, sea: [1, 0], road: [F0, [42, 1 / 131, 2.1], [10, 1 / 58, 4.2]], rise: [[11, 1 / 230, 1], [8, 1 / 107, .3], [2.6, 1 / 47, 2]], y0: 28, sun: [33, 10.5], fog: 1 / 1500, sky: { haze: 1, cov: .60, cirrus: .9, seed: [.5, .1] }, light: { s: '#ffb780', si: 5.6, hs: '#b9c6e4', hg: '#7a5a42', hi: .62, ex: 1 }, ridge: [0, 1, 0, .35],
+  coast: { land: 'coast', bixby: true, sea: [1, 0], road: [F0, [42, 1 / 131, 2.1], [10, 1 / 58, 4.2]], rise: [[11, 1 / 230, 1], [8, 1 / 107, .3], [2.6, 1 / 47, 2]], y0: 28, sun: [31, 7.6], fog: 1 / 1500, sky: { dusk: 1, haze: 1, cov: .60, cirrus: .9, seed: [.5, .1] }, grade: { sh: [.86, .84, 1.12], hi: [1.07, .99, .90], c: 1.16, s: 1.06, h: 1 }, light: { s: '#ffa066', si: 6.2, hs: '#a7a4e2', hg: '#8a5240', hi: .62, ex: 1 }, ridge: [0, 1, 0, .35],
     col: ['#a98a4c', '#5c6a34', '#7d6350', '#a88a6b', '#c9ab7f', '#8d7658', '#8a7046', '#ffffff'], tp: [0, .5, .22, 0], props: { palm: 1, broad: 1, shrub: 90, grass: 1, rock: 34, house: .62, tower: 1, sign: .4, lamp: 1, rail: 1, mark: 1, life: 1 } },
-  redwood: { land: 'redwood', sea: [0, 0], road: [[52, 1 / 210, .9], [30, 1 / 97, 1.7], [9, 1 / 49, 3.1]], rise: [[13, 1 / 260, 2], [7, 1 / 118, .8], [2, 1 / 51, 1]], y0: 60, sun: [-38, 24], fog: 1 / 330, sky: { haze: 2.6, cov: .56, cirrus: .5, seed: [1.7, .7] }, light: { s: '#ffe3bd', si: 4.6, hs: '#c4d4dc', hg: '#4a4a34', hi: .85, ex: 1.05 }, ridge: [1, .8, 0, .7],
+  redwood: { land: 'redwood', sea: [0, 0], road: [[52, 1 / 210, .9], [30, 1 / 97, 1.7], [9, 1 / 49, 3.1]], rise: [[13, 1 / 260, 2], [7, 1 / 118, .8], [2, 1 / 51, 1]], y0: 60, sun: [-38, 24], fog: 1 / 330, sky: { dusk: .15, haze: 2.6, cov: .56, cirrus: .5, seed: [1.7, .7] }, grade: { sh: [.86, 1.02, 1.0], hi: [1.06, 1.01, .90], c: 1.15, s: 1.10, h: .6 }, light: { s: '#ffe3bd', si: 4.6, hs: '#c4d4dc', hg: '#4a4a34', hi: .85, ex: 1.05 }, ridge: [1, .8, 0, .7],
     col: ['#5d6633', '#33431f', '#4f4a42', '#6d665a', '#6b5a43', '#5e5140', '#3d4429', '#e8f0f2'], tp: [0, .1, .55, .25], props: { conifer: 78, fern: 1, shrub: 90, grass: 1, rock: 16, rail: 1, sign: 0 } },
-  canyon: { land: 'canyon', sea: [0, 0], road: [[84, 1 / 250, 2.6], [40, 1 / 113, .4], [9, 1 / 54, 1.2]], rise: [[9, 1 / 240, 0], [7, 1 / 101, 1.3], [2.4, 1 / 45, .2]], y0: 60, sun: [52, 27], fog: 1 / 1900, sky: { haze: .8, cov: .54, cirrus: .6, seed: [1.3, .7] }, light: { s: '#ffe0b8', si: 6.4, hs: '#a9c4ea', hg: '#a5683f', hi: .62, ex: .92 }, ridge: [1, .55, 0, .3],
+  canyon: { land: 'canyon', sea: [0, 0], road: [[84, 1 / 250, 2.6], [40, 1 / 113, .4], [9, 1 / 54, 1.2]], rise: [[9, 1 / 240, 0], [7, 1 / 101, 1.3], [2.4, 1 / 45, .2]], y0: 60, sun: [52, 27], fog: 1 / 1900, sky: { dusk: .45, haze: .8, cov: .54, cirrus: .6, seed: [1.3, .7] }, grade: { sh: [.84, .92, 1.10], hi: [1.07, 1.0, .90], c: 1.14, s: 1.12, h: .8 }, light: { s: '#ffe0b8', si: 6.4, hs: '#a9c4ea', hg: '#a5683f', hi: .62, ex: .92 }, ridge: [1, .55, 0, .3],
     col: ['#b98a55', '#a8794a', '#8f4528', '#c97a48', '#d2a06a', '#b0855a', '#b0764a', '#fff2e2'], tp: [0, 1, .10, 0], props: { joshua: 26, shrub: 46, grass: .35, rock: 30, boulder: 1, sign: .3 } },
-  bay: { land: 'bay', sea: [1, 1], suspension: true, road: [[34, 1 / 420, 0], [12, 1 / 190, 1], [0, 1 / 60, 0]], rise: [[9, 1 / 300, .5], [3, 1 / 140, 1], [0, 1 / 60, 0]], y0: 52, sun: [-24, 14], fog: 1 / 900, sky: { haze: 1.6, cov: .60, cirrus: .6, seed: [1.7, .7] }, light: { s: '#ffd0a0', si: 5.2, hs: '#b6c6dc', hg: '#4e6470', hi: .8, ex: 1 }, ridge: [1, .7, 0, .2],
+  bay: { land: 'bay', sea: [1, 1], suspension: true, road: [[34, 1 / 420, 0], [12, 1 / 190, 1], [0, 1 / 60, 0]], rise: [[9, 1 / 300, .5], [3, 1 / 140, 1], [0, 1 / 60, 0]], y0: 52, sun: [-24, 14], fog: 1 / 900, sky: { dusk: .85, haze: 1.6, cov: .60, cirrus: .6, seed: [1.7, .7] }, grade: { sh: [.86, .88, 1.12], hi: [1.07, .98, .92], c: 1.15, s: 1.14, h: .9 }, light: { s: '#ffb27a', si: 5.8, hs: '#aeb0e0', hg: '#4e6470', hi: .8, ex: 1 }, ridge: [1, .7, 0, .2],
     col: ['#6f7a52', '#4b5a3a', '#6b6258', '#8d8172', '#b9a98a', '#8a8378', '#4d6470', '#f2f6fa'], tp: [0, .3, .3, 0], props: { lamp: 1, life: 1 } },
-  city: { land: 'city', night: 1, sea: [0, 0], road: [[60, 1 / 300, 1], [34, 1 / 137, .2], [8, 1 / 61, 2]], rise: [[6, 1 / 280, 0], [4, 1 / 123, 1], [1.4, 1 / 57, 2]], y0: 30, sun: [27, 9], fog: 1 / 800, sky: { haze: 1.2, cov: .5, cirrus: .4 }, light: { s: '#ffb273', si: 5, hs: '#c9b6dc', hg: '#6b4a3c', hi: 1, ex: 1 }, ridge: [1, .8, 0, 1],
+  city: { land: 'city', night: 1, sea: [0, 0], road: [[60, 1 / 300, 1], [34, 1 / 137, .2], [8, 1 / 61, 2]], rise: [[6, 1 / 280, 0], [4, 1 / 123, 1], [1.4, 1 / 57, 2]], y0: 30, sun: [27, 9], fog: 1 / 800, sky: { haze: 1.2, cov: .5, cirrus: .4 }, grade: { sh: [.86, .84, 1.12], hi: [1.06, .99, .92], c: 1.15, s: 1.12, h: 1 }, light: { s: '#ffb273', si: 5, hs: '#c9b6dc', hg: '#6b4a3c', hi: 1, ex: 1 }, ridge: [1, .8, 0, 1],
     col: ['#565a52', '#474d45', '#5a585e', '#6c6a70', '#6a6770', '#77757c', '#3c3a44', '#ffffff'], tp: [0, 0, .5, .6], props: { palm: .8, city: 1, shrub: 26, sign: 1, lamp: 1, mark: 0 } },
-  snow: { land: 'snow', sea: [0, 0], snow: 1, road: [[92, 1 / 230, .2], [44, 1 / 104, 2.4], [11, 1 / 52, .6]], rise: [[17, 1 / 250, 1.4], [9, 1 / 111, .2], [2.4, 1 / 46, 1]], y0: 90, sun: [40, 19], fog: 1 / 1300, sky: { haze: .9, cov: .55, cirrus: .8, seed: [2.6, 1.1] }, light: { s: '#ffe6cc', si: 5.2, hs: '#a8c4f2', hg: '#c8d2e4', hi: .85, ex: .84 }, ridge: [1, 1.25, .8, .3],
+  snow: { land: 'snow', sea: [0, 0], snow: 1, road: [[92, 1 / 230, .2], [44, 1 / 104, 2.4], [11, 1 / 52, .6]], rise: [[17, 1 / 250, 1.4], [9, 1 / 111, .2], [2.4, 1 / 46, 1]], y0: 90, sun: [40, 19], fog: 1 / 1300, sky: { dusk: .35, haze: .9, cov: .55, cirrus: .8, seed: [2.6, 1.1] }, grade: { sh: [.84, .92, 1.10], hi: [1.05, 1.0, .95], c: 1.13, s: 1.08, h: .5 }, light: { s: '#ffe6cc', si: 5.2, hs: '#a8c4f2', hg: '#c8d2e4', hi: .85, ex: .84 }, ridge: [1, 1.25, .8, .3],
     col: ['#e8edf4', '#d6dfeb', '#4d4a4c', '#77716e', '#cfd8e4', '#b9c1cc', '#c9d2e0', '#f0f5ff'], tp: [1, .35, .34, 0], props: { conifer: 60, rock: 30, boulder: 1, rail: 1, pole: 1 } }
 };
 G.setTheme = id => {
@@ -166,12 +166,12 @@ float hash11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float hash21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 uniform samplerCube tSkyD,tSkyN;uniform vec3 uTC[8],uSunC;uniform vec4 uTP,uRidge;uniform vec2 uSea;uniform float uLampK;
 // 天空来自烘焙好的立方体贴图；l 为模糊级别；夜空 alpha 存云量，供闪电照亮
-vec3 skyMap(vec3 d,float l){vec3 a=vec3(0.),b=vec3(0.);if(uNight<.998)a=textureLod(tSkyD,d,l).rgb;if(uNight>.002){vec4 n=textureLod(tSkyN,d,l);b=n.rgb+vec3(.55,.64,1.)*uFlash*(.25+1.6*n.a*n.a);}return mix(a,b,uNight);}
+vec3 skyMap(vec3 d,float l){vec3 a=vec3(0.),b=vec3(0.);if(uNight<.998)a=textureLod(tSkyD,d,l).rgb;if(uNight>.002){vec4 n=textureLod(tSkyN,d,l);b=n.rgb+vec3(.50,.56,1.)*uFlash*(.05+1.15*n.a*n.a*n.a);}return mix(a,b,uNight);}
 vec3 skyBase(vec3 d){return skyMap(d,3.);}
 vec3 fogCol(vec3 d){return skyMap(normalize(vec3(d.x,.035,d.z)),4.5)*mix(uTC[7],vec3(1.),uNight);}
 vec3 applyFog(vec3 c,vec3 wp){
   vec3 d=wp-cameraPosition;float L=length(d);d/=max(L,1e-3);
-  float k=L*uFogD*mix(1.,1.45,uNight);float f=1.-exp(-pow(k,1.35));
+  float k=L*uFogD*mix(1.,1.05,uNight);float f=1.-exp(-pow(k,1.35));
   f*=mix(1.,.6,smoothstep(20.,190.,wp.y-uRY0));
   return mix(c,min(fogCol(d),vec3(2.4)),clamp(f,0.,1.));
 }
@@ -196,6 +196,7 @@ float heroShadow(vec3 p,vec3 n){if(uSelf<.5||uNight>.98)return 1.;vec4 c=uHSM*ve
 // 机体周围环境的解析反射：路面标线、路肩、山坡、海面、灯带都会随飞行滑过漆面
 vec3 heroEnv(vec3 wp,vec3 R,float rg){
   float lod=1.+rg*8.5;vec3 up=skyMap(normalize(vec3(R.x,max(R.y,.012+rg*.10),R.z)),lod);
+  {vec3 c=normalize(cameraPosition-wp);float f=dot(normalize(vec3(R.x,.0,R.z)+1e-4),normalize(vec3(c.x,.0,c.z)+1e-4)),w=.05+rg*.5;up+=mix(vec3(2.9,2.45,2.05),vec3(.30,.38,.62),uNight)*smoothstep(.34-w,.34+w,R.y)*smoothstep(.74+w,.74-w,R.y)*smoothstep(-.15-w,.45+w,f);}
   float s0=-wp.z,az=atan(R.x,-R.z);float hn=texture2D(tNoise,vec2(az*.16+s0*.0011,.37)).r;float sideR=smoothstep(.05,.75,R.x),sideL=smoothstep(.05,.75,-R.x);
   float hill=(sideR*(1.-uSea.y)+sideL*(1.-uSea.x))*(.05+.30*hn)*uRidge.y;float hw=.012+rg*.35;
   vec3 gnd=uTC[6];vec3 E=uSunC*max(uSun.y,.12)*.34+skyMap(vec3(0.,1.,0.),7.)*1.05;vec3 hc=gnd*(E+uSunC*.10)*(.6+.8*hn);hc=mix(hc,fogCol(R),.35);hc=mix(hc,uNight*vec3(.03,.028,.05),uNight*.8);
@@ -213,7 +214,7 @@ vec3 heroEnv(vec3 wp,vec3 R,float rg){
   if(uNight>.01){vec3 L=lampLight(vec3(q.x,wp.y-1.,q.y),vec3(0.,1.,0.));vec3 wet=L*(.05+.30*n.r)+skyMap(normalize(vec3(R.x,-R.y,R.z)),5.)*.35+vec3(.5)*ln*.05;g=mix(g,wet,uNight);}
   g=mix(g,fogCol(R),1.-exp(-pow(t*uFogD*1.2,1.35)));return mix(up,g,k);
 }
-vec3 getIBLIrradiance(const in vec3 normal){vec3 n=inverseTransformDirection(normal,viewMatrix);vec3 e=textureCubeUV(envMap,n,1.).rgb*PI*envMapIntensity;
+vec3 getIBLIrradiance(const in vec3 normal){vec3 n=inverseTransformDirection(normal,viewMatrix);vec3 e=textureCubeUV(envMap,n,1.).rgb*PI*envMapIntensity;vec3 kd=normalize(cameraPosition-vWP+vec3(0.,2.2,0.));e+=mix(vec3(2.1,1.95,1.75),vec3(.20,.21,.30),uNight)*pow(max(dot(n,kd)*.6+.4,0.),1.5);
   float h=max(uPlayer.y-roadY(-uPlayer.z),1.);return e*mix(1.,.55+.45*smoothstep(1.,5.,h),max(-n.y,0.));}
 vec3 getIBLRadiance(const in vec3 viewDir,const in vec3 normal,const in float roughness){vec3 r=reflect(-viewDir,normal);r=inverseTransformDirection(normalize(mix(r,normal,roughness*roughness)),viewMatrix);return heroEnv(vWP,r,roughness)*envMapIntensity;}
 #ifdef USE_ANISOTROPY

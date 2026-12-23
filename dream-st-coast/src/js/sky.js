@@ -17,7 +17,7 @@ const noise3 = () => {
   const t = new THREE.Data3DTexture(d, N, N, N); t.format = THREE.RGFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t;
 };
 
-const FS = `precision highp sampler3D;varying vec2 vUv;uniform int face;uniform vec4 tile;uniform vec3 sun,gnd;uniform sampler3D t3;uniform sampler2D tN;uniform float haze,cov,cirrus,night,steps;uniform vec2 seed;
+const FS = `precision highp sampler3D;varying vec2 vUv;uniform int face;uniform vec4 tile;uniform vec3 sun,gnd;uniform sampler3D t3;uniform sampler2D tN;uniform float haze,cov,cirrus,night,steps,dusk;uniform vec2 seed;
 const float RP=6371.,RA=6451.;const vec3 BR=vec3(5.8e-3,13.5e-3,33.1e-3),OZ=vec3(.65e-3,1.88e-3,.085e-3);
 float rs(vec3 p,vec3 d,float R){float b=dot(p,d),c=dot(p,p)-R*R,h=b*b-c;return h<0.?-1.:-b+sqrt(h);}
 vec3 dens(float h){return vec3(exp(-h/8.),exp(-h/1.25),max(0.,1.-abs(h-25.)/15.));}
@@ -35,6 +35,7 @@ vec4 clouds(vec3 d,vec3 amb,vec3 sc,float jit){float t0=1.25/d.y,t1=min(3.15/d.y
 void main(){vec2 f=(tile.xy+vUv*tile.zw)*2.-1.;vec3 d=face==0?vec3(1.,-f.y,-f.x):face==1?vec3(-1.,-f.y,f.x):face==2?vec3(f.x,1.,f.y):face==3?vec3(f.x,-1.,-f.y):face==4?vec3(f.x,-f.y,1.):vec3(-f.x,-f.y,-1.);d=normalize(d);
   float jit=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec3 e=normalize(vec3(d.x,max(d.y,.0016),d.z)),Tr;vec3 col;float al=0.;
   if(night<.5){col=air(e,1e5,Tr).rgb;vec3 sc=toSun(vec3(0.,RP+2.2,0.))*3.1;vec3 z;vec3 amb=air(normalize(vec3(-sun.x,.9,-sun.z)),1e5,z).rgb*1.15+sc*.03;
+    {float az=dot(normalize(e.xz+1e-5),normalize(sun.xz))*.5+.5,hz=exp(-e.y*4.2),mid=exp(-pow((e.y-.20)*4.6,2.));vec3 t=mix(vec3(.62,.66,1.10),mix(vec3(1.12,.56,.80),vec3(1.30,.70,.36),smoothstep(.35,.98,az)),hz);t=mix(t,vec3(1.22,.52,.62),mid*.55*(1.-.5*az));col*=mix(vec3(1.),t*1.06,dusk);sc*=mix(vec3(1.),vec3(1.16,.70,.60),dusk);amb*=mix(vec3(1.),vec3(.78,.62,1.02),dusk);}
     if(e.y>.012){vec2 q=e.xz/(e.y+.09);float a=texture(tN,q*.034+seed).r,b=texture(tN,vec2(q.x*.021+q.y*.05,q.y*.013-q.x*.02)+seed*2.).g,s=texture(tN,q*.21+seed).r;float ci=smoothstep(.38,.92,a*.45+b*.45+s*.18)*cirrus*smoothstep(.02,.22,e.y);float cs=dot(e,sun);col=mix(col,col*.6+sc*(.050+.34*ph(cs,.72)),ci*.62);
       vec4 c=clouds(e,amb,sc,jit);float t=1.25/e.y;float far=exp(-t*.030*(.6+.4*haze));c.a=mix(1.,c.a,far);col=col*c.a+c.rgb*far;al=1.-c.a;}
   }else{float city=smoothstep(-.45,.95,e.x);vec3 hz=mix(vec3(.030,.046,.105),vec3(.24,.060,.20),city*city);col=mix(hz,vec3(.008,.011,.030),smoothstep(0.,.42,e.y));
@@ -45,7 +46,7 @@ void main(){vec2 f=(tile.xy+vUv*tile.zw)*2.-1.;vec3 d=face==0?vec3(1.,-f.y,-f.x)
 Sky.init = R => {
   Sky.R = R; const t3 = noise3(), mk = s => { const t = new THREE.WebGLCubeRenderTarget(s, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }); t.texture.mapping = THREE.CubeReflectionMapping; return t; };
   Sky.rt = [mk(Sky.size), mk(Math.min(512, Sky.size))]; U.tSkyD.value = Sky.rt[0].texture; U.tSkyN.value = Sky.rt[1].texture;
-  Sky.mat = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: FS, depthTest: false, depthWrite: false, uniforms: { face: { value: 0 }, tile: { value: new THREE.Vector4(0, 0, 1, 1) }, sun: { value: new V3() }, gnd: { value: new V3() }, t3: { value: t3 }, tN: U.tNoise, haze: { value: 1 }, cov: { value: .4 }, cirrus: { value: .5 }, night: { value: 0 }, steps: { value: Sky.steps }, seed: { value: new THREE.Vector2() } } });
+  Sky.mat = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: FS, depthTest: false, depthWrite: false, uniforms: { face: { value: 0 }, tile: { value: new THREE.Vector4(0, 0, 1, 1) }, sun: { value: new V3() }, gnd: { value: new V3() }, t3: { value: t3 }, tN: U.tNoise, dusk: { value: 0 }, haze: { value: 1 }, cov: { value: .4 }, cirrus: { value: .5 }, night: { value: 0 }, steps: { value: Sky.steps }, seed: { value: new THREE.Vector2() } } });
   Sky.sc = new THREE.Scene(); const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), Sky.mat); q.frustumCulled = false; Sky.sc.add(q); Sky.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   Sky.pm = new THREE.PMREMGenerator(R);
   // IBL 用的小场景：直接采样烘焙好的天空
@@ -55,7 +56,7 @@ const N = [0, 1]; Sky.job = [null, null];
 Sky.start = n => { const T = n ? 2 : 4, L = []; for (let f = 0; f < 6; f++) for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) L.push([f, x / T, y / T, 1 / T]); Sky.job[n] = { L, i: 0, th: G.theme }; };
 Sky.step = (n, count = 1) => { // 烘焙若干小块，返回是否完成
   const j = Sky.job[n]; if (!j) return true; const { R, mat, rt } = Sky, u = mat.uniforms, t = rt[n], S = t.width, th = j.th, ac = R.autoClear, old = R.getRenderTarget(); R.autoClear = false;
-  u.night.value = n; u.haze.value = th.sky.haze; u.cov.value = n ? .92 : th.sky.cov; u.cirrus.value = th.sky.cirrus; u.steps.value = n ? Sky.steps * .6 : Sky.steps; u.sun.value.copy(G.sun); if (n) u.sun.value.set(-.42, .55, -.72).normalize(); u.gnd.value.copy(U.uTC.value[6]); const sd = Object.keys(G.THEMES).indexOf(th.id); if (th.sky.seed) u.seed.value.fromArray(th.sky.seed); else u.seed.value.set(sd * .37 + .13, sd * .61 + .42);
+  u.night.value = n; u.dusk.value = th.sky.dusk || 0; u.haze.value = th.sky.haze; u.cov.value = n ? .92 : th.sky.cov; u.cirrus.value = th.sky.cirrus; u.steps.value = n ? Sky.steps * .6 : Sky.steps; u.sun.value.copy(G.sun); if (n) u.sun.value.set(-.42, .55, -.72).normalize(); u.gnd.value.copy(U.uTC.value[6]); const sd = Object.keys(G.THEMES).indexOf(th.id); if (th.sky.seed) u.seed.value.fromArray(th.sky.seed); else u.seed.value.set(sd * .37 + .13, sd * .61 + .42);
   while (count-- > 0 && j.i < j.L.length) { const [f, x, y, w] = j.L[j.i++]; t.viewport.set(x * S, y * S, w * S, w * S); u.face.value = f; u.tile.value.set(x, y, w, w); t.texture.generateMipmaps = j.i === j.L.length; R.setRenderTarget(t, f); R.render(Sky.sc, Sky.cam); }
   R.setRenderTarget(old); R.autoClear = ac; if (j.i < j.L.length) return false;
   t.viewport.set(0, 0, S, S); Sky.job[n] = null; Sky.em.uniforms.t.value = t.texture; if (Sky.env[n]) Sky.env[n].dispose(); Sky.env[n] = Sky.pm.fromScene(Sky.es, .01, .1, 100); return true;

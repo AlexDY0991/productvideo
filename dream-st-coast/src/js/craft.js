@@ -38,8 +38,8 @@ const paintMat = (liv, o = {}) => G.patch(new THREE.MeshPhysicalMaterial({ color
     if(gT>1.5)b=vec3(.74,.75,.77);if(gT>2.5)b=vec3(.021,.022,.025);if(gT>3.5){float st=smoothstep(.012,.009,abs(ax-.019))*step(0.,vOP.y);b=mix(vec3(.020,.021,.024),vec3(.80,.145,.008),st);}
     float s=0.;if(gT<1.5){float up=smoothstep(.2,.5,vON.y);s=ln(rr(vec2(vOP.x,z-1.118),vec2(.118,.052),.02),.0016)*up;s=max(s,ln(rr(vec2(vOP.x,z+1.12),vec2(.10,.055),.02),.0016)*up);
       s=max(s,ln(z-.7,.0015)*step(.2,ax));s=max(s,ln(z+.70,.0015)*step(.2,ax));s=max(s,ln(vOP.y-.020,.0016)*step(.16,ax)*(1.-up));}
-    b*=1.-.82*s;b*=.94+.12*triN(vOP,vON,.9);diffuseColor.rgb=b;}`,
-  rough: 'roughnessFactor=gT>2.5&&gT<3.5?.46:.36;roughnessFactor+=.05*(triN(vOP,vON,2.3)-.5);', metal: 'metalnessFactor=gT<1.5?.18:0.;',
+    {float og=smoothstep(.10,.45,b.r-b.b)*step(gT,1.5),fc=clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.);b=mix(b,mix(vec3(.60,.125,.010),b*vec3(1.0,1.0,.85),smoothstep(.05,.62,fc)),og);}b*=1.-.82*s;b*=.94+.12*triN(vOP,vON,.9);diffuseColor.rgb=b;}`,
+  rough: 'roughnessFactor=gT>2.5&&gT<3.5?.46:.36;roughnessFactor+=.05*(triN(vOP,vON,2.3)-.5);', metal: 'metalnessFactor=gT<1.5?mix(.12,.40,smoothstep(.06,.30,diffuseColor.r-diffuseColor.b)):0.;',
   normal: `{float px=length(fwidth(vOP));if(gT<1.5||gT>3.5){vec3 q=floor(vOP/.0011);float r1=hash21(q.xy+q.z*7.1),r2=hash21(q.yz+q.x*3.7),r3=hash21(q.zx+q.y*5.3);normal=normalize(normal+(vec3(r1,r2,r3)-.5)*.20*smoothstep(.0020,.0005,px)*(1.-smoothstep(.2,.45,diffuseColor.b)));}
     vec3 vp=-vViewPosition;float h=triN(vOP,vON,5.)*.0011*smoothstep(.012,.002,px);nonPerturbedNormal=bumpN(vp,nonPerturbedNormal,h,.22);}` });
 const CARB = `vec4 weave(vec2 uv){vec2 p=mat2(.7071,-.7071,.7071,.7071)*uv/.0074;vec2 c=floor(p),f=fract(p)-.5;float t=mod(c.x-c.y,4.),w=step(t,1.5);float u=w>.5?(t+f.x+.5)*.5-.5:(mod(c.y-c.x-1.,4.)+f.y-.5)*.5-.5+.25;vec2 n=w>.5?vec2(u*.9,f.y*.55):vec2(f.x*.55,u*.9);float e=smoothstep(.5,.38,w>.5?abs(f.y):abs(f.x));return vec4(n,w,e);}`;
@@ -105,7 +105,7 @@ G.initCraft = R => {
   { const a = Geo.merge([HI.paint, HI.solid, HI.carbon]), s = G.HS = { sc: new THREE.Scene(), cam: new THREE.OrthographicCamera(-2.7, 2.7, 2.7, -2.7, .1, 8) }, dm = new THREE.ShaderMaterial({ side: 2, vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(1.);}' }), n = G.LOWFX ? 1024 : 2048; // 主角专用阴影图
     s.a = new THREE.Mesh(a, dm); s.b = new THREE.Mesh(Geo.merge([HI.pilot, HI.helmet.clone().translate(...HEAD)]), dm); for (const o of [s.a, s.b]) { o.matrixAutoUpdate = false; o.frustumCulled = false; s.sc.add(o); }
     s.rt = new THREE.WebGLRenderTarget(n, n, { depthTexture: new THREE.DepthTexture(n, n, THREE.UnsignedIntType) }); s.rt.depthTexture.minFilter = s.rt.depthTexture.magFilter = THREE.NearestFilter; G.HU.tHS.value = s.rt.depthTexture; s.bias = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); }
-  const col = (b, s, k) => TEX.livery(b, s, k); G.liveries = { orange: col('#ff6a08', '#f3f4f6', 2), white: col('#e6e8eb', '#ff5a00', 1), silver: col('#8f97a3', '#1d1d1f', 1), graphite: col('#33363c', '#ff5a00', 1) };
+  const col = (b, s, k) => TEX.livery(b, s, k); G.liveries = { orange: col('#ff7a10', '#f3f4f6', 2), white: col('#e6e8eb', '#ff5a00', 1), silver: col('#8f97a3', '#1d1d1f', 1), graphite: col('#33363c', '#ff5a00', 1) };
   dreamDiscs = discs(HI.led.flatMap(([s, z]) => [1, -1].map(k => [s * 1.3, -.045 + k * .188, m(z), 1.04, k * s])));
 };
 G.heroShadow = (R, craft) => { const s = G.HS, c = s.cam, p = craft.root.position; s.a.matrix.copy(craft.g.matrixWorld); s.b.matrix.copy(craft.g.matrixWorld); s.b.visible = craft.pilot.visible; c.position.copy(p).addScaledVector(G.sun, 4); c.up.set(0, 1, 0); c.lookAt(p); c.updateMatrixWorld(); G.HU.uHSM.value.copy(s.bias).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse); const o = R.getRenderTarget(); R.setRenderTarget(s.rt); R.clear(); R.render(s.sc, c); R.setRenderTarget(o); };
@@ -122,7 +122,7 @@ G.makeDream = ({ livery = 'orange', hero = true } = {}) => {
   } else { add(E.skin, paint); add(E.body, M.solidA); const v = add(E.visor, M.visorA, false); v.position.set(...HEAD); }
   add(E.nose, M.white, false); add(E.tail, c.tailMat, false); add(E.ledF, M.green, false); add(E.ledR, c.podMat, false);
   { const d = new THREE.Mesh(dreamDiscs.geometry, discMat); d.renderOrder = 5; g.add(d); }
-  c.setTail = v => { c.tailMat.color.setRGB(.55 + v * 13, .008 + v * .20, .012 + v * .28); c.podMat.color.setRGB(.25 + v * 9, 3.4 * (1 - v) + .1, .45 * (1 - v) + .15); }; c.setTail(0); // 0 示廓 → 1 猩红刹车
+  c.setTail = v => { c.tailMat.color.setRGB(.20 + v * 13.35, .006 + v * .20, .008 + v * .28); c.podMat.color.setRGB(.25 + v * 9, 3.4 * (1 - v) + .1, .45 * (1 - v) + .15); }; c.setTail(0); // 0 示廓 → 1 猩红刹车
   c.spin = (dt, rpm = 1) => { if (hero) discMat.uniforms.uRot.value = (discMat.uniforms.uRot.value + dt * (19 + 9 * rpm)) % 6.28318; };
   layer1(root); return c;
 };
