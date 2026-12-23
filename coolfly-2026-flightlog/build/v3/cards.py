@@ -25,7 +25,7 @@ TYPESET = "line-break:strict;text-wrap:pretty;font-kerning:normal;font-feature-s
 
 
 # names that must not break across lines
-KEEP_TOGETHER = ["Dream ST", "Dream Pro", "R&A PARK", "FAA Part 103", "A3 Ultra", "T800", "NA80", "CES", "IFA", "EAA"]
+KEEP_TOGETHER = ["Maldives Expo 2026", "Dream ST", "Dream Pro", "R&A PARK", "FAA Part 103", "A3 Ultra", "T800", "NA80", "CES", "IFA", "EAA"]
 
 
 def nobreak(text: str) -> str:
@@ -77,7 +77,7 @@ def title_px(title: str, inner: int, most: int = 60) -> int:
 # Chinese words in the card copy that read badly split across two lines (企 / 业, 亮 / 相): kept whole
 WORDS = sorted(["企业", "睿派", "完成", "亮相", "设计", "博览会", "提前", "感受", "飞行", "飞行器", "发布", "展出",
                 "举行", "互动", "合作", "方案", "舞台", "市场", "交付", "执照", "框架", "机型", "展馆", "观众",
-                "面对面", "看见", "中国人民财产保险", "中国太平洋财产保险", "一揽子", "覆盖", "双方大使馆", "马尔代夫", "行业首个", "第三者", "众擎", "空中", "无需", "飞行员", "超轻型", "该框架", "赛道", "表演", "电池", "热管理", "超低温", "杭州", "柏林", "欧洲", "海外"],
+                "面对面", "看见", "中国人民财产保险", "中国太平洋财产保险", "一揽子", "覆盖", "双方大使馆", "马尔代夫", "邀请", "并完成了", "跨岛载人飞行", "行业首个", "第三者", "众擎", "空中", "无需", "飞行员", "超轻型", "该框架", "赛道", "表演", "电池", "热管理", "超低温", "杭州", "柏林", "欧洲", "海外"],
                key=len, reverse=True)
 _WORDS = re.compile("|".join(WORDS))
 
