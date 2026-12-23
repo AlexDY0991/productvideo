@@ -175,7 +175,7 @@ const mp = new V3(), mn = new V3(), draw = () => {
   post.render(scene, cam);
 };
 let last = 0, ft = 16, ftN = 0, good = 0; const loop = now => {
-  requestAnimationFrame(loop); const raw = now - last, dt = Math.min(raw / 1000, .05); last = now; if (S.mode === 'pause' || S.hold) return; sim(dt); draw(); hud(dt);
+  requestAnimationFrame(loop); const raw = Math.max(0, now - last), dt = Math.min(raw / 1000, .05); last = Math.max(last, now); /* 首帧时间戳可能早于 last，dt 不得为负 */ if (S.mode === 'pause' || S.hold) return; sim(dt); draw(); hud(dt);
   // 自适应分辨率，优先保证流畅
   if (raw < 250) { ft += (raw - ft) * .06; if (++ftN > 50) { if (ft > 23 && scale > .5) { scale = Math.max(.5, scale * .86); ftN = 0; good = 0; resize(); } else if (ft < 14 && scale < 1 && ++good > 240) { scale = Math.min(1, scale * 1.1); good = 0; ftN = 0; resize(); } } }
 };
