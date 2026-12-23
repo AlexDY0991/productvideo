@@ -6,6 +6,7 @@ import {makeDeer,makeSanta,makeSleigh,makeBox,makeSnowman} from './cast.js';
 import * as WD from './world.js';
 import {makePost} from './post.js';
 const Q=new URLSearchParams(location.search),SC=+(Q.get('scale')||1),N0=+(Q.get('n')||10),NF=sh=>N0>=10&&(sh===9||sh===10||sh===12)?N0+3:N0>=10&&sh===13?8:N0;
+const EN=Q.get('lang')==='en',FF=EN?'"Noto Sans"':'"Noto Sans SC"';
 const W=1920*SC,H=1080*SC,DUR=28,FPS=24,BT=1/3;
 window.__comp={width:W,height:H,fps:FPS,duration:DUR};
 const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});R.setPixelRatio(1);R.setSize(W,H,false);
@@ -16,7 +17,7 @@ let A={};
 const drawn=['500','700'];
 async function init(){
   const all='拉了两百年雪橇今，轮到驯鹿自己飞圣诞快乐给 ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.:,’';
-  await Promise.all(drawn.map(w=>document.fonts.load(`${w} 80px "Noto Sans SC"`,all)));await document.fonts.ready;
+  await Promise.all(drawn.flatMap(w=>[document.fonts.load(`${w} 80px "Noto Sans SC"`,all),document.fonts.load(`${w} 80px "Noto Sans"`,'Merry')]));await document.fonts.ready;
   // 环境反射
   {const s=new THREE.Scene(),sk=WD.sky();sk.u.mK.value=0;sk.u.aur.value=1;s.add(sk.o);const p=(c,k,sz,ps)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(...sz),glow(c,k));m.material.side=2;m.position.set(...ps);m.lookAt(0,0,0);s.add(m);};
    p(0xbfd4ff,2.6,[9,3],[-4,9,-5]);p(0xcfe0ff,1.6,[3,9],[10,3,3]);p(0xffa45a,1.1,[3,7],[-10,2,4]);const f=new THREE.Mesh(new THREE.CircleGeometry(60,24),glow(0x6f8fd0,.20));f.rotation.x=-Math.PI/2;f.position.y=-3;s.add(f);
@@ -38,7 +39,7 @@ async function init(){
   s3.add(WD.ground(190,230,h3,sm),WD.forest(ring(330,13,85,(x,z)=>!(z>-2&&z<60&&x>-15-z*.25&&x<24+z*.25)&&Math.hypot(x,z)>13,h3,[.9,1.7])));A.tree=WD.lightTree();s3.add(A.tree.o);
   A.ridges=WD.ridges();scene.add(A.ridges);
   // 角色
-  A.deer=makeDeer();A.pilot=makeDeer({seated:true});A.craft=makeCraft();A.sleigh=makeSleigh();A.santa=makeSanta();A.box=makeBox();
+  A.deer=makeDeer();A.pilot=makeDeer({seated:true});A.craft=makeCraft();A.sleigh=makeSleigh();A.santa=makeSanta();A.box=makeBox(1.5,EN);
   A.craft.body.add(A.pilot.root);A.pilot.root.scale.setScalar(.84);A.pilot.root.position.set(0,.44,-.2);
   A.tow=new THREE.Group();A.tow.add(A.sleigh.root,A.santa.root);
   scene.add(A.deer.root,A.craft.root,A.tow,A.box.root);
@@ -119,7 +120,7 @@ function state(t,sh){
     else{const q=chase(t+.30);c={p:V(q.x+.7,p.y+.45,p.z+4.6).add(hand(t*1.6,.03)),q:p.clone().add(V(.1,.95,0)),fov:44,roll:clamp(-cv*.003,-.1,.1),ap:.014,f:4.6};}
     const smz=cz(14.0),smx=WD.corridorX(smz)+1.9;A.snowman.root.position.set(smx,WD.heightC(smx,smz),smz);A.snowman.root.rotation.y=-2.6;const hb=Math.max(0,t-13.95);A.snowman.hat.position.set(1.2*hb,1.92+5*hb-3*hb*hb,-2*hb);A.snowman.hat.rotation.set(4*hb,0,-6*hb);
     A.rib.set(q=>{const w=chase(Math.max(q,12.2));w.y+=.35;return w;},t,.55,c.p);A.rib.o.visible=true;A.rib.m.uniforms.k.value=.55;
-    L.moon=sh===9?dirv(Math.PI+.42,.25):dirv(.1,.24);L.mR=.075;L.sun=sh===9?V(5,9,12):V(-4,9,-11);L.foc=p.clone().add(d.multiplyScalar(sh===9?6:-3));L.ext=15;L.p1=3.2;L.p1p=p.clone().add(V(0,.2,2.2));L.p2=.45;L.p2p=p.clone().add(V(0,1.2,.5));L.fog=.022;L.aur=.7;A.fall.u.wind.value.set(0,0,-1.5);A.fall.u.box.value=16;L.fill=.8;}
+    L.moon=sh===9?dirv(Math.PI+(EN?.74:.42),.25):dirv(.1,.24);L.mR=.075;L.sun=sh===9?V(5,9,12):V(-4,9,-11);L.foc=p.clone().add(d.multiplyScalar(sh===9?6:-3));L.ext=15;L.p1=3.2;L.p1p=p.clone().add(V(0,.2,2.2));L.p2=.45;L.p2p=p.clone().add(V(0,1.2,.5));L.fog=.022;L.aur=.7;A.fall.u.wind.value.set(0,0,-1.5);A.fall.u.box.value=16;L.fill=.8;}
   if(sh===11){const k=(t-15.5)/2,x=lerp(-9.6,9.6,k),D=46,md=dirv(0,.34),e=V(0,0,1).cross(md).normalize();const uy=V(0,1,0).addScaledVector(md,-md.y).normalize(),fn=q=>{const kk=(q-15.5)/2,xx=lerp(-9.6,9.6,kk);return V(0,3,0).addScaledVector(md,D).add(V(xx,0,0)).addScaledVector(uy,-.75+1.5*Math.sin((kk*.9+.05)*Math.PI)-.4);};
     craft.root.position.copy(fn(t));const v=fn(t+.02).sub(fn(t-.02));craft.root.rotation.set(.16,Math.PI/2,0,'YXZ');craft.root.rotation.x=.16-Math.atan2(v.y,Math.abs(v.x));craft.root.scale.setScalar(1.75);
     c={p:V(0,3,0),q:V(lerp(-.6,.6,k),3,0).addScaledVector(md,D),fov:lerp(16.5,15.2,k),ap:0,f:40};L.moon=md;L.mR=.112;L.aur=.0;L.fog=.0035;L.sunI=1.2;L.hemi=.25;L.fill=.05;G.rimK.value=1.2;pilot.glow(7);L.foc=craft.root.position.clone();L.sun=md.clone().multiplyScalar(14);L.ext=4;
@@ -159,10 +160,20 @@ function apply(t,sh,j,shadow){
   R.shadowMap.needsUpdate=shadow;
 }
 // —— 字幕层 ——
-const font=(w,s)=>`${w} ${s*SC}px "Noto Sans SC"`;
+const font=(w,s)=>`${w} ${s*SC}px ${FF}`;
 function txt(s,x,y,w,size,{a=1,dy=0,ls=0,al='left',c='#fff',sh=.55}={}){if(a<=.002)return;g2.save();g2.globalAlpha=a;g2.font=font(w,size);g2.letterSpacing=ls*SC+'px';g2.textAlign=al;g2.textBaseline='alphabetic';g2.shadowColor=`rgba(3,8,24,${sh})`;g2.shadowBlur=22*SC;g2.fillStyle=c;g2.fillText(s,(x+(al==='center'?ls/2:0))*SC,(y+dy)*SC);g2.restore();}
 const io=(t,a,b,d=.4)=>[seg(t,a,a+d,E.outC)*(1-seg(t,b-.25,b,E.inQ)),26*(1-seg(t,a,a+d,E.outC))-10*seg(t,b-.25,b,E.inQ)];
+// 英文版：独立排版，不是中文版去掉中文
+function overlayEN(t){
+  const cap=(lines,a,b)=>{if(t<a||t>b)return;const o0=io(t,a,b)[0];g2.save();g2.globalAlpha=o0;g2.fillStyle='#FF5A00';g2.fillRect(122*SC,112*SC,64*SC*seg(t,a,a+.45,E.outC),7*SC);g2.restore();
+    lines.forEach((s,i)=>{const [o,y]=io(t,a+i*.14,b);txt(s,118,212+i*98,700,80,{a:o,dy:y});});};
+  cap(['Two hundred years','of pulling the sleigh.'],.55,2.98);
+  cap(['This year, the reindeer flies.'],13.1,15.48);
+  if(t>=23.9){const cx=1352;[['Merry',24,392],['Christmas',24+2*BT,552]].forEach(([s,b,y])=>{const o=seg(t,b-.06,b+.3,E.outC);txt(s,cx,y,700,158,{al:'center',a:o,dy:34*(1-o),ls:-2});});
+    const l=seg(t,25.95,26.3,E.outC);if(l>0){g2.save();g2.globalAlpha=l;const w=430*SC*lerp(.94,1,l);g2.shadowColor='rgba(3,8,24,.5)';g2.shadowBlur=18*SC;drawLogo(g2,cx*SC-w/2,(652+16*(1-l))*SC,w);g2.restore();}}
+}
 function overlay(t){
+  if(EN)return overlayEN(t);
   const cap=(zh,en,a,b)=>{if(t<a||t>b)return;const [o,y]=io(t,a,b),[o2,y2]=io(t,a+.14,b);g2.save();g2.globalAlpha=o;g2.fillStyle='#FF5A00';g2.fillRect(122*SC,122*SC,64*SC*seg(t,a,a+.45,E.outC),7*SC);g2.restore();txt(zh,118,222,700,84,{a:o,dy:y,ls:3});txt(en,120,282,500,38,{a:o2*.96,dy:y2,ls:.6});};
   cap('拉了两百年雪橇','Two hundred years of pulling the sleigh.',.55,2.98);
   cap('今年，轮到驯鹿自己飞','This year, the reindeer flies.',13.1,15.48);

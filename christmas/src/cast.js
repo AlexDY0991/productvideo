@@ -104,7 +104,7 @@ export function makeSleigh(){ // 朝 +z
   mesh(sph(.3),mat(0xe8f0ff,{roughness:.9}),g,[0,1.38,-1.06],[1.5,.18,.3]);
   return {root:g,pile};
 }
-export function makeBox(S=1.5){ // 品牌色礼盒：石墨黑 + 橙丝带
+export function makeBox(S=1.5,en=false){ // 品牌色礼盒：石墨黑 + 橙丝带
   const root=new THREE.Group(),m=mat(0x24272d,{roughness:.55,rim:.7}),ins=mat(0xfff1df,{roughness:.8,emissive:0xff9a3c,emissiveIntensity:0}),r=mat(C.orange,{roughness:.4,rim:.3}),walls=[];
   const lg=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#24272d';g.fillRect(0,0,w,h);drawLogo(g,28,392,170);});
   for(let i=0;i<4;i++){const h=new THREE.Group();h.rotation.y=i*Math.PI/2;const p=new THREE.Group();p.position.set(0,.02,S/2);h.add(p);
@@ -115,7 +115,7 @@ export function makeBox(S=1.5){ // 品牌色礼盒：石墨黑 + 橙丝带
   mesh(sph(.085),r,bow,[0,.05,0],[1.1,.8,1.1]);
   const tag=new THREE.Group();tag.position.set(.0,S*.80,S/2+.05);root.add(tag);
   const tt=canvasTex(1024,640,(g,w,h)=>{g.fillStyle='#f7f3ea';g.fillRect(0,0,w,h);g.strokeStyle='#FF5A00';g.lineWidth=14;g.strokeRect(34,34,w-68,h-68);g.fillStyle='#24272d';g.beginPath();g.arc(w/2,92,24,0,7);g.fill();
-    g.fillStyle='#1D1D1F';g.textAlign='center';g.font='700 210px "Noto Sans SC"';g.fillText('给 驯鹿',w/2,350);g.font='500 92px "Noto Sans SC"';g.fillStyle='#FF5A00';g.fillText('TO: REINDEER',w/2,510);});
+    g.fillStyle='#1D1D1F';g.textAlign='center';if(en){g.font='700 168px "Noto Sans"';g.fillText('REINDEER',w/2,452);g.font='500 104px "Noto Sans"';g.fillStyle='#FF5A00';g.fillText('TO',w/2,246);return;}g.font='700 210px "Noto Sans SC"';g.fillText('给 驯鹿',w/2,350);g.font='500 92px "Noto Sans SC"';g.fillStyle='#FF5A00';g.fillText('TO: REINDEER',w/2,510);});
   const tm=mat(0xffffff,{map:tt,roughness:.9,rim:.1});mesh(B(.62,.39,.012),[tm,tm,tm,tm,tm,tm],tag,[0,-.2,.02]);
   return {root,walls,lid,bow,tag,ins,S};
 }
