@@ -122,10 +122,13 @@ function apply(t,sh,j,n,shadow){
   A.hemi.color.set(L.hC[0]);A.hemi.groundColor.set(L.hC[1]);A.hemi.intensity=L.hemi;A.fill.color.set(L.fC);A.fill.intensity=L.fill;A.fill.position.copy(c.p).add(V(-2,3,0));A.fill.target.position.copy(c.q);A.p1.intensity=L.p1;A.p1.position.copy(L.p1p);A.p2.intensity=L.p2;A.p2.position.copy(L.p2p);A.p2.color.set(D?0xffd0a8:0x9fb8ff);
   cam.fov=c.fov;cam.up.set(0,1,0);cam.position.copy(c.p);cam.lookAt(c.q);cam.updateMatrixWorld();const e=cam.matrixWorld.elements,rx=V(e[0],e[1],e[2]),uy=V(e[4],e[5],e[6]),fw=V(-e[8],-e[9],-e[10]),fp=c.p.clone().addScaledVector(fw,c.f);
   const a=j*2.39996,rr=Math.sqrt((j+.5)/n)*c.ap*.7;cam.position.addScaledVector(rx,Math.cos(a)*rr).addScaledVector(uy,Math.sin(a)*rr);cam.lookAt(fp);if(c.roll)cam.rotateZ(c.roll);
-  cam.setViewOffset(W,H,halton(j+1,2)-.5,halton(j+1,3)-.5,W,H);cam.updateMatrixWorld();A.sky.o.position.copy(cam.position);A.fall.u.cam.value.copy(cam.position);A.fall.u.t.value=t+50;
+  cam.setViewOffset(W,H,halton(j+1,2)-.5,halton(j+1,3)-.5,W,H);cam.updateMatrixWorld();A.sky.o.position.copy(cam.position);A.sky.o.quaternion.identity();if(lockSky)A.sky.o.quaternion.copy(cam.quaternion).multiply(midQ.clone().invert());A.fall.u.cam.value.copy(cam.position);A.fall.u.t.value=t+50;
   scene.traverseVisible(o=>{const q=o.material&&o.material.uniforms;if(q&&q.pxH)q.pxH.value=H;});R.shadowMap.needsUpdate=shadow;return L;
 }
-function shoot(t,sh,end){const n=(sh>=5&&sh<=10)&&N>=8?N+3:N,shut=Math.min(.5/FPS,Math.max(0,end-t-1e-4));let L;post.begin();for(let j=0;j<n;j++){L=apply(t+shut*(j+.5)/n,sh,j,n,j===0||(j===(n>>1)&&sh>=5));R.setRenderTarget(post.main);R.render(scene,cam);post.accum(1/n);}
+// 星点只有 1–2 px，低采样数下的景深/运动模糊会把它拆成点阵：让天空抵消镜头抖动与快门内转动，只保留抗锯齿抖动
+const midQ=new THREE.Quaternion(),mc=new THREE.PerspectiveCamera();let lockSky=false;
+function shoot(t,sh,end){const n=sh===1&&N>=8?110:(sh>=5&&sh<=10)&&N>=8?N+3:N,shut=Math.min(.5/FPS,Math.max(0,end-t-1e-4));let L;lockSky=sh!==1&&sh<=11;
+  if(lockSky){const c=state(t+shut*.5,sh).c;mc.position.copy(c.p);mc.lookAt(c.q);if(c.roll)mc.rotateZ(c.roll);midQ.copy(mc.quaternion);}post.begin();for(let j=0;j<n;j++){L=apply(t+shut*(j+.5)/n,sh,j,n,j===0||(j===(n>>1)&&sh>=5));R.setRenderTarget(post.main);R.render(scene,cam);post.accum(1/n);}
   post.finish({t,flash:sh===12?.22*pulse(t,14,.12):0,fade:1,bl:L.bl,ex:L.ex,vig:1});}
 // —— 文字层 ——
 const font=(w,s)=>`${w} ${s*SC}px ${FF}`;
