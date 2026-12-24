@@ -22,9 +22,9 @@ def n01(sc,N):
     win=sheet(window(5.0,.60),mm['red'],mm['gold'],.035,'win',.0015); win.location=(0,-9,C[1]); w2=sheet(window(5.4,.62),paper('win2',(.30,.012,.012),trans=.25),mm['gold'],.03,'win2',.003); w2.location=(0,-8.1,C[1]); w2.rotation_euler=(0,math.radians(15),0)
     wall=sheet(box(-14,-10,14,10).difference(disc(4.93)),paper('wall',(.16,.008,.010),trans=.10),mm['gold'],.03,'wall',.002); wall.location=(0,-8.9,C[1])
     P=[(-4.0,-.1),(-.6,.55),(2.7,1.35)]; rocks(mm,P,.80,((0,1.5,-.35),(2,1.2,.35))); back_range(mm,NIGHT,-9,9,seed=4,hs=(1.5,2.6,3.6,4.6))
-    clouds(mm,[(-5.8,-3.6,.2,4.4),(5.9,-3.2,.3,4.6),(-3.0,2.0,1.0,4.6),(5.6,5.2,2.6,5.8),(-9,9.5,4.2,8),(6,15,6.0,10)],drift=.25,N=N)
-    g=Goat3D('white',.5,GS); g.act(N,lambda f:idle(f,at=(-.6,0,.55),face=62,head=(lerp(3,16,smooth(prog(f,66,88))),lerp(-34,6,smooth(prog(f,64,84))),lerp(-5,0,smooth(prog(f,64,84)))),lid=blink(f,46,65),ear=(4+16*math.sin(f*.9)*math.exp(-abs(f-60)/5),0))); nightlights(-.6,.4,.62)
-    b=glow('back',(0,-6.4,C[1]),(0,-9,C[1]),7,0,(1,.62,.28)); power(b,[(1,0),(6,0),(14,900),(18,420),(24,1100),(96,1100)]); f_=glow('front',(-5,-19,8),(0,-9,C[1]),4,0,(1,.80,.62)); power(f_,[(1,25),(12,40),(30,640),(96,600)]); r_=glow('rake',(13,-12.5,9),(0,-9,C[1]),2.6,0,(1,.72,.45)); power(r_,[(1,90),(20,620)])
+    clouds(mm,[(-5.8,-3.6,.2,4.4),(6.8,1.2,.1,4.8),(-3.0,2.0,1.0,4.6),(5.6,5.2,2.6,5.8),(-9,9.5,4.2,8),(6,15,6.0,10)],drift=.25,N=N)
+    g=Goat3D('white',.5,GS); g.act(N,lambda f:idle(f,at=(-.6,0,.55),face=62,head=(lerp(3,16,smooth(prog(f,66,88))),lerp(-34,6,smooth(prog(f,64,84))),lerp(-5,0,smooth(prog(f,64,84)))),lid=blink(f,46,65),ear=(4+16*math.sin(f*.9)*math.exp(-abs(f-60)/5),0))); nightlights(-.6,.4,.62,1.9)
+    b=glow('back',(0,-6.4,C[1]),(0,-9,C[1]),7,0,(1,.62,.28)); power(b,[(1,0),(6,0),(14,900),(18,420),(24,1100),(44,1100),(68,40)]); f_=glow('front',(-5,-19,8),(0,-9,C[1]),4,0,(1,.80,.62)); power(f_,[(1,25),(12,40),(30,640),(46,600),(66,120)]); r_=glow('rake',(13,-12.5,9),(0,-9,C[1]),2.6,0,(1,.72,.45)); power(r_,[(1,90),(20,620),(46,620),(66,60)])
     cam=camera(35,.35); cam_path(cam,N,lambda f:((lerp(.0,.35,smoother(prog(f,20,N))),lerp(-26.6,-5.3,smoother(prog(f,4,N+8))),lerp(C[1],1.75,smoother(prog(f,20,N)))),(lerp(0,.05,smooth(prog(f,20,N))),0,lerp(C[1],1.75,smooth(prog(f,20,N)))),lerp(-3,0,smooth(prog(f,0,70))),lerp(35,33,prog(f,0,N))),focus=lambda f:(0,lerp(-9,0,smooth(prog(f,40,74))),C[1]))
 # ---------------------------------------------------------------- 2. portrait: it looks at us, then up
 @shot('n02',48)
