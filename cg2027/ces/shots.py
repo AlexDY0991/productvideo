@@ -20,13 +20,32 @@ def move(o,N,fn):
     def g(f): fn((f-1)/(N-1),f)
     animate(1,N,g,[o])
 def power(l,pts): keyval(l.data,'energy',pts)
+def softstrip(l,p=2.0):
+    """area light that fades toward its edges, so its reflection rolls off instead of ending in a hard line"""
+    d=l.data; d.use_nodes=True; nt=d.node_tree; e=nt.nodes['Emission']; g=nt.nodes.new('ShaderNodeNewGeometry'); x=nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(g.outputs['Parametric'],x.inputs[0])
+    def m(op,a,b=None):
+        n=nt.nodes.new('ShaderNodeMath'); n.operation=op
+        for i,v in enumerate((a,b)):
+            if v is None: continue
+            if isinstance(v,(int,float)): n.inputs[i].default_value=v
+            else: nt.links.new(v,n.inputs[i])
+        return n.outputs[0]
+    f=[m('POWER',m('SINE',m('MULTIPLY',x.outputs[i],math.pi)),p) for i in (0,1)]; nt.links.new(m('MULTIPLY',m('MULTIPLY',f[0],f[1]),2.6),e.inputs['Strength'])
+def macro_paint(cr=.06):
+    """close-ups: no orange peel, slightly softer clearcoat"""
+    for mt in bpy.data.materials:
+        if not mt.use_nodes: continue
+        b=mt.node_tree.nodes.get('Principled BSDF')
+        if not b or not b.inputs['Coat Normal'].is_linked: continue
+        for l in list(b.inputs['Coat Normal'].links): mt.node_tree.links.remove(l)
+        for l in list(b.inputs['Coat Roughness'].links): l.from_node.inputs['To Max'].default_value=cr
 # ============================================================ STUDIO
 @shot('s01',48)
 def s01(sc,N):
-    c=Craft(); gloss_floor()
-    a=area('sweep',(0,0,1.9),(0,-1.1,.6),.16,150,(1,.98,.95),sy=2.6); 
+    c=Craft(); gloss_floor(); macro_paint()
+    a=area('sweep',(0,0,1.9),(0,-1.1,.6),.42,150,(1,.98,.95),sy=2.6); softstrip(a)
     def fn(u,f): a.location=(.15,lerp(1.4,-2.5,smooth(u)),1.55); aim(a,(0,-1.25,.62))
-    move(a,N,fn); power(a,[(1,0),(8,22),(30,75),(48,60)])
+    move(a,N,fn); power(a,[(1,0),(8,22),(26,62),(30,54),(48,62)])
     r=area('rim',(2.6,.6,.9),(0,-1.2,.62),.25,70,(1,.52,.24),sy=2.4); power(r,[(1,0),(14,0),(30,60)])
     k=area('cool',(-2.8,-1.0,1.3),(0,-1.2,.6),.2,26,(.66,.8,1),sy=2); power(k,[(1,4),(20,10),(48,26)])
     cam=camera(70,1.7); cam_anim(cam,N,mix((-.80,-2.15,.80),(-.42,-2.28,.93),lambda u:u),mix((-.12,-1.36,.63),(.0,-1.40,.655),lambda u:u),focus=lambda u:(-.02,-1.50,.655))
