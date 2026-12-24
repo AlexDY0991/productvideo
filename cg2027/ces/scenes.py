@@ -86,6 +86,8 @@ def ring(R,w,mt,name='ring',z=.004):
 def pad(e=14,num='15927',R=2.75):
     """booth pad: light ring + ticks + the booth number set into the floor ahead of the nose"""
     m=emission('ringM',OR,e); d={'ring':ring(R,.045,m),'m':m}
+    # seen directly or in the floor the ring is dim enough to stay brand orange after tone mapping; as a light source it keeps its full power
+    nt=m.node_tree; lp=nt.nodes.new('ShaderNodeLightPath'); mx=nt.nodes.new('ShaderNodeMath'); mx.operation='MAXIMUM'; nt.links.new(lp.outputs['Is Camera Ray'],mx.inputs[0]); nt.links.new(lp.outputs['Is Glossy Ray'],mx.inputs[1]); mr=nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value=e; mr.inputs['To Max'].default_value=5; nt.links.new(mx.outputs[0],mr.inputs[0]); nt.links.new(mr.outputs[0],nt.nodes['Emission'].inputs['Strength'])
     m2=emission('tickM',(1,.62,.36),e*.35); d['ticks']=[]; d['m2']=m2
     for i in range(72):
         a=2*math.pi*i/72; L=.22 if i%6==0 else .09; bpy.ops.mesh.primitive_cube_add(size=1,location=((R+.22+L/2)*math.cos(a),(R+.22+L/2)*math.sin(a),.002)); o=bpy.context.object; o.scale=(L,.012,.002); o.rotation_euler.z=a; o.data.materials.append(m2); d['ticks'].append(o)

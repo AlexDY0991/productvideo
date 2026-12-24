@@ -136,7 +136,7 @@ def s13(sc,N):
     base=dunes(4.5,70,80,51,.25)
     def h(X,Y): r=np.sqrt(X**2+(Y+1)**2); k=np.clip((r-6.5)/16,0,1); k=k*k*(3-2*k); return base(X,Y)*k+.035*fbm(X/2.2,Y/2.2,7,4)*(1-k)-.02
     sm=sand_mat(.8,(.40,.27,.18),(.28,.185,.12)); haze(sm,(.25,.20,.23),420,.9); terrain(h,sm,(-22,22,-20,30),(760,860)); rk=rock_mat(); haze(rk,(.30,.21,.26),430,.95); mountains(900,92,14,(90,270),rk); rk2=rock_mat(); haze(rk2,(.40,.27,.31),420,.97); mountains(1900,300,23,(90,270),rk2)
-    p=pad(16); p['m'].node_tree.nodes['Emission'].inputs['Strength'].default_value=5   # low enough for the ring to stay brand orange after tone mapping
+    p=pad(16)
     for o in [p['ring'],p['num']]+p['ticks']: o.location.z+=.035
     # the ring washes the sand: real area light under a soft disc
     for i in range(16):
