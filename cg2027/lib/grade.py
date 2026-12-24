@@ -34,7 +34,7 @@ def save(p,rgb): cv2.imwrite(p,rgb[...,::-1],[cv2.IMWRITE_JPEG_QUALITY,92])
 if __name__=='__main__':
     import sys,os,re
     for f in sys.argv[1:]:
-        k={}; film=re.search(r'/(ces|spring)/([a-z0-9]+)(_pv)?/',f)
+        k={}; film=re.search(r'/(ces|spring|valentine|daylight)/([a-z0-9]+)(_\w+)?/',f)
         if film:
             sys.path.insert(0,'/home/user/productvideo/cg2027/'+film[1]); 
             try: from looks import LOOK; k=LOOK.get(film[2],{})
