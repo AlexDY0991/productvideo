@@ -62,6 +62,9 @@ def dinner(petal=True):
     e,c,T=table(TB); bud(e,(.115,.150,T),(.030,-.020)); 
     if petal: petals(9,lambda r:(TB.x+r.uniform(-.26,.26),TB.y+r.uniform(-.02,.28),T+.006),velvet('vp'),4); petals(46,lambda r:(TB.x+r.gauss(0,1.0),TB.y+r.gauss(-.2,.9),.006),bpy.data.materials['vp'],9)
     bentwood(None,(TB.x+.03,TB.y-.72,0),math.radians(4)); return e,c,T
+def blade_dir(o):
+    """direction of the blade line in the prop's own plane (line average, so either tip counts the same)"""
+    v=np.array([tuple(q.co) for q in o.data.vertices])[:,:2]; r=np.hypot(*v.T); k=v[r>r.max()*.85]; a=np.arctan2(k[:,1],k[:,0]); return .5*math.atan2(np.sin(2*a).mean(),np.cos(2*a).mean())
 def parked(): 
     c=Craft()
     for i,o in enumerate(c.props): o.rotation_mode='XYZ'; o.rotation_euler.z=math.radians(i*37+12)
@@ -87,8 +90,9 @@ def v03(sc,N):
 @shot('v04',30)
 def v04(sc,N):
     w=flat(-90); c=Craft(); e,cd,T=dinner(); lanterns(LAMPS); burn(cd,N,lean=lambda f:26*smooth(prog(f,17,30)),p=6)
+    A0=[math.radians(a)-blade_dir(o) for a,o in zip((-16,9,14,-21,22,-8,11,-13),c.props)]      # parked spread left and right, not end-on to the lens
     def fn(f):
-        for i,o in enumerate(c.props): o.rotation_mode='XYZ'; o.rotation_euler.z=math.radians((1 if i%2 else -1)*(i*37+12+.42*max(0,f-15)**2))
+        for i,o in enumerate(c.props): o.rotation_mode='XYZ'; o.rotation_euler.z=A0[i]+math.radians((1 if i%2 else -1)*.42*max(0,f-15)**2)
     animate(1,N,fn,c.props); rip(w,lambda f:.9*smooth(prog(f,17,30)),f0=16,N=N); area('l',(1.9,1.4,2.2),(0,.4,.9),.8,40,(1,.60,.50)); area('r',(-1.9,1.4,2.2),(0,.4,.9),.8,26,(.70,.74,1)); cam=camera(21,4); u_=lambda f:smooth(prog(f,-5,17))
     def cf(f): u=u_(f); cam.location=V((0,2.35,1.22)).lerp(EYE,u); aim(cam,(0,-3,lerp(1.02,.80,u)))
     animate(1,N,cf,[cam])
