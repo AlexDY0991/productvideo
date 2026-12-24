@@ -46,10 +46,18 @@ gi={g.name:g.index for g in hu.vertex_groups}
 def member(names,thr=.5):
     idx={gi[n] for n in names if n in gi}; src=hu.data.vertices
     return {v.index for v in src if any(g.group in idx and g.weight>=thr for g in v.groups)}
+def total(names,thr):
+    """summed weight: palm vertices are shared by several metacarpals, none of which reaches .5 alone"""
+    idx={gi[n] for n in names if n in gi}; return {v.index for v in hu.data.vertices if sum(g.weight for g in v.groups if g.group in idx)>=thr}
+def grow(vs,n):
+    adj={}
+    for e in me.edges: a,b=e.vertices; adj.setdefault(a,[]).append(b); adj.setdefault(b,[]).append(a)
+    for _ in range(n): vs=vs|{q for v in vs for q in adj.get(v,()) if q in body}
+    return vs
 body=member(['body']); 
 hd=member([n for n in gi if n.split('.')[0] in('head','jaw','neck02','neck03','oris01') or n.startswith(('levator','oculi','orbic','oris','risor','special','tempor','tongue'))],.5)
-hands=member([n for n in gi if n.startswith(('finger1-','finger2-','finger3-','finger4-','finger5-','metacarpal','wrist'))],.5)
-feet=member([n for n in gi if n.startswith(('foot','toe'))],.4)
+hands=total([n for n in gi if n.startswith(('finger1-','finger2-','finger3-','finger4-','finger5-','metacarpal','wrist'))],.5)&body
+feet=total([n for n in gi if n.startswith(('foot','toe'))],.4)&body
 def sub(name,keep,mt,infl,subd=1,noise=None):
     b=bmesh.new(); b.from_mesh(me); b.verts.ensure_lookup_table(); bmesh.ops.delete(b,geom=[v for v in b.verts if v.index not in keep],context='VERTS'); m=bpy.data.meshes.new(name); b.to_mesh(m); b.free()
     o=link(bpy.data.objects.new(name,m)); m.materials.clear(); m.materials.append(mt)
@@ -64,7 +72,7 @@ suit=mat('p_suit',(.022,.023,.026),0,.62); nt=suit.node_tree; b=nt.nodes['Princi
 n=nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=13; n.inputs['Detail'].default_value=4; n.inputs['Distortion'].default_value=.35; tc=nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Object'],n.inputs['Vector']); bp=nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.55; bp.inputs['Distance'].default_value=.014; nt.links.new(n.outputs[0],bp.inputs['Height']); nt.links.new(bp.outputs[0],b.inputs['Normal'])
 glove=mat('p_glove',(.012,.012,.013),0,.42); boot=mat('p_boot',(.015,.015,.016),0,.36)
 sub('p_body',body-hd-hands-feet,suit,.016,1,[(.11,.022),(.045,.009)])
-sub('p_hands',{v for v in hands},glove,.004,1); sub('p_boots',feet,boot,.02,2)
+sub('p_hands',grow(hands,3),glove,.005,1); sub('p_boots',grow(feet,1),boot,.02,2)
 # ---- helmet (local: +Z up, -Y forward), ellipsoid shell with chin bar, eyeport, visor
 hel=link(bpy.data.objects.new('p_helmet',None))
 AZ=1.22

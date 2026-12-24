@@ -127,9 +127,10 @@ def s07b(sc,N):
 exec(open('/home/user/productvideo/cg2027/ces/desert.py').read())
 # ============================================================ driver
 if __name__=='__main__':
-    ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--f',default=''); ap.add_argument('--w',type=int,default=1600); ap.add_argument('--spp',type=int,default=8); ap.add_argument('--out',default=f'{SP}/frames/ces'); ap.add_argument('--tag',default=''); a=ap.parse_args()
+    ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--f',default=''); ap.add_argument('--w',type=int,default=1600); ap.add_argument('--spp',type=int,default=8); ap.add_argument('--out',default=f'{SP}/frames/ces'); ap.add_argument('--tag',default=''); ap.add_argument('--border',default=''); a=ap.parse_args()
     fn,N=S[a.shot]; sc=reset(a.w,round(a.w*9/16),spp=a.spp,bounces=4); sc.cycles.diffuse_bounces=1; sc.cycles.glossy_bounces=3; sc.cycles.adaptive_min_samples=4; sc.cycles.transparent_max_bounces=96; sc.cycles.min_transparent_bounces=96
     info=fn(sc,N) or {}
+    if a.border: r=sc.render; r.use_border=True; r.use_crop_to_border=False; x0,x1,y0,y1=map(float,a.border.split(',')); r.border_min_x=x0; r.border_max_x=x1; r.border_min_y=1-y1; r.border_max_y=1-y0   # patch renders: image-space box, y down
     if 'anchors' in info: anchors(info['anchors'][0],info['anchors'][1],N,a.shot)
     if a.f=='none': sys.exit()
     fr=range(1,N+1)
