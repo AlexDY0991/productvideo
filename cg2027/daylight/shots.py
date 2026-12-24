@@ -55,8 +55,10 @@ def d03(sc,N):
 @shot('d04',30)
 def d04(sc,N):
     golden(-96,el=8); c=Craft(); O=meadow(15,110,sector=(0,2.6,-90,62)); breeze(O,N,2.0)
+    def bd(o): v=np.array([tuple(q.co) for q in o.data.vertices])[:,:2]; r=np.hypot(*v.T); k=v[r>r.max()*.85]; q=np.arctan2(k[:,1],k[:,0]); return .5*math.atan2(np.sin(2*q).mean(),np.cos(2*q).mean())
+    A0=[math.radians(q)-bd(o) for q,o in zip((-16,9,14,-21,22,-8,11,-13),c.props)]      # parked spread left and right, not end-on to the lens
     def fn(f):
-        for i,o in enumerate(c.props): o.rotation_mode='XYZ'; o.rotation_euler.z=math.radians((1 if i%2 else -1)*(i*37+12+.42*max(0,f-15)**2))
+        for i,o in enumerate(c.props): o.rotation_mode='XYZ'; o.rotation_euler.z=A0[i]+math.radians((1 if i%2 else -1)*.42*max(0,f-15)**2)
     animate(1,N,fn,c.props); area('l',(1.9,1.4,2.2),(0,.4,.9),.8,40,(1,.72,.52)); cam=camera(21,4); u_=lambda f:smooth(prog(f,-5,17))
     def cf(f): u=u_(f); cam.location=V((0,2.35,1.22)).lerp(EYE,u); aim(cam,(0,-3,lerp(1.02,.84,u)))
     animate(1,N,cf,[cam])
@@ -72,7 +74,7 @@ def d05(sc,N):
 # ---------------------------------------------------------------- 6. from the seat, sideways: your own shadow keeps up with you
 @shot('d06',46)
 def d06(sc,N):
-    golden(168,el=19,sun=12,k=.62); c=Craft(smear=True); c.spin(1,N,83); meadow(27,130,clear=False,cx=15,cy=-13,sector=(-3,2,-28,56),dense=1.7,lush=True)
+    golden(168,el=19,sun=12,k=.62); c=Craft(smear=True); c.spin(1,N,83); b_=[n for n in bpy.data.materials['smear'].node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0]; b_.inputs['Specular IOR Level'].default_value=.08; b_.inputs['Roughness'].default_value=.8; meadow(27,130,clear=False,cx=15,cy=-13,sector=(-3,2,-28,56),dense=1.7,lush=True)
     def fn(f): u=(f-1)/24; c.root.location=(.25*math.sin(f*.09),4-8.5*u,2.15+.45*u+.05*math.sin(f*.23)); c.root.rotation_euler=(math.radians(6+.4*math.sin(f*1.9)),math.radians(-3.5+1.8*math.sin(f*.11)),0)
     animate(1,N,fn,[c.root]); cam=camera(26,8); cam.parent=c.root
     def cf(f): cam.location=EYE+V((.02+.003*math.sin(f*2.9),-.05,.02+.004*math.sin(f*3.7))); aim(cam,EYE+V((1.0,lerp(-.40,-.52,prog(f,1,N)),-.25)))
