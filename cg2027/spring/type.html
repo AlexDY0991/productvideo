@@ -12,9 +12,9 @@ H+=`<div class="l ${Z?'':'en'}" style="left:${x}px;top:${y}px;transform:translat
 // a soft night shade under a line that has to cross the bright rock tops
 function shade(f,a,b){if(f<a||f>b)return;const o=ex(P(f,a,a+14))*(1-P(f,b-8,b));H+=`<div style="position:absolute;left:0;bottom:0;width:1920px;height:430px;opacity:${o};background:linear-gradient(to top,rgba(3,14,20,.88),rgba(3,14,20,.70) 38%,rgba(3,14,20,0))"></div>`}
 window.draw=f=>{H='';shade(f,150,239);
- T(f,Z?'除夕':"New Year’s Eve",{x:1262,y:Z?884:890,z:Z?68:52,a:58,b:92,al:'c',tr:Z?.30:.01,step:3});
+ T(f,Z?'除夕':"New Year’s Eve",{x:Z?1262:1322,y:Z?884:890,z:Z?68:52,a:58,b:92,al:'c',tr:Z?.30:.01,step:3});
  T(f,Z?'山再高，羊都能登顶。':'A goat will climb any mountain.',{x:128,y:Z?884:892,z:Z?92:80,a:156,b:236,tr:Z?.04:-.005,step:1.6});
- T(f,Z?'再往上呢？':'And after the summit?',{x:128,y:Z?150:158,z:Z?92:80,a:348,b:383,tr:Z?.04:-.005,step:1.6,fade:3});
+ T(f,Z?'再往上呢？':'And after the summit?',{x:128,y:Z?150:88,z:Z?92:76,a:348,b:383,tr:Z?.04:-.005,step:1.6,fade:3});
  T(f,Z?'飞。':'Fly.',{x:128,y:Z?856:842,z:Z?150:150,w:900,a:484,b:526,step:1,tr:0});
  D.innerHTML=H};
 </script>
