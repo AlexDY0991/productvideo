@@ -40,9 +40,13 @@ def dust(cam,N,parts,mt):
 def rnd(seed): return random.Random(seed)
 def note(): pass
 # ---------------------------------------------------------------- s08 : over the crest, into the lens
+def footmat(c):
+    """rubber mat on the perforated footplate, so no sky shows through where the pilot's shoes would be"""
+    me=bpy.data.meshes.new('footmat'); me.from_pydata([(x,y,z) for y,z in((-.43,.068),(-.70,.086),(-.94,.292)) for x in(-.185,.185)],[],[(0,1,3,2),(2,3,5,4)]); o=link(bpy.data.objects.new('footmat',me)); o.parent=c.root
+    m=bpy.data.materials.new('footmat'); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(.012,.012,.013,1); b.inputs['Roughness'].default_value=.8; me.materials.append(m)
 @shot('s08',48)
 def s08(sc,N):
-    c=Craft(smear=True); c.spin(1,N); _,d=sky('belfast_sunset_puresky',66,1.0,9,(1,.46,.17),el=6,amb=.9,cap=8)
+    c=Craft(smear=True); footmat(c); c.spin(1,N); _,d=sky('belfast_sunset_puresky',66,1.0,9,(1,.46,.17),el=6,amb=.9,cap=8)
     base=dunes(3.2,60,90,4,.35)
     def h(X,Y):
         crest=4.3*np.exp(-((Y-17-2*np.sin(X/13))/np.where(Y>17+2*np.sin(X/13),9,4.6))**2); side=np.exp(-(X/60)**2); return base(X,Y)*.35+crest*(.55+.45*side)-.6
@@ -62,6 +66,7 @@ def s08(sc,N):
         b=r.uniform(14,42); p=P(b); x=p.x+r.uniform(-2.5,2.5); y=p.y+r.uniform(0,3); parts.append(dict(b=b,life=r.uniform(20,36),p=(x,y,H(h,x,y)+.2),v=(r.uniform(-4,4),r.uniform(-1,3),r.uniform(.4,1.6)),s0=1.6,s1=r.uniform(4,8),a=r.uniform(.12,.28),rot=r.uniform(0,6),w=.2))
     dust(cam,N,parts,dust_mat(warm=(1.22,.74,.47),cool=(.80,.46,.31),sun=(.3,0,.8)))
 # ---------------------------------------------------------------- s09 : flat-out over the dry lake, camera clamped to the airframe
+S9=[float(v) for v in os.environ.get('S9','-1.93,.20,.80,-1.30,.42').split(',')]
 @shot('s09',48)
 def s09(sc,N):
     c=Craft(smear=True); c.spin(1,N,101); sky('industrial_sunset_02_puresky',-66,.8,9,(1,.52,.22),el=8,amb=.9,cap=8)
@@ -70,7 +75,7 @@ def s09(sc,N):
     Y=lambda f:18-f*1.16
     def fn(f): c.root.location=(0,Y(f),1.55+.10*math.sin(f*.17)); c.root.rotation_euler=(math.radians(13+1.2*math.sin(f*.23)),math.radians(2.0*math.sin(f*.19)),math.radians(1.2*math.sin(f*.11)))
     fill(c,(-3.4,1.4,1.6),70,(1,.80,.60),2.0,(-.8,-1.0,.6)); cam=camera(20,7); cam.parent=c.root
-    def cf(f): j=lambda a,w:a*math.sin(f*w); cam.location=(-1.62+j(.004,2.3),.62+j(.003,1.9),.96+j(.005,2.9)); aim(cam,(-.66,-3,.42),math.radians(j(.25,1.7)))
+    def cf(f): j=lambda a,w:a*math.sin(f*w); cam.location=(S9[0]+j(.004,2.3),S9[1]+j(.003,1.9),S9[2]+j(.005,2.9)); aim(cam,(S9[3],-3,S9[4]),math.radians(j(.25,1.7)))
     animate(1,N,fn,[c.root]); animate(1,N,cf,[cam]); cam.data.dof.focus_distance=2.2
     r=rnd(8); parts=[]
     for i in range(170):

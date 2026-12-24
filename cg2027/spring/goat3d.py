@@ -159,6 +159,15 @@ class Goat3D:
                 R[U_]=swing(U_,Kn-H[U_],R[par]); H[L_]=Kn; R[L_]=swing(L_,T-Kn,R[U_]); H[T_]=T; R[T_]=RT if not P.get(K+'free') else R[L_]@rx(-tilt)
         for i in range(5):
             y_,p_=P['sc'][i] if 'sc' in P else (0,-14 if i==0 else -8); n=f'sc{i}'; par='neck' if i==0 else f'sc{i-1}'; R[n]=R[par]@rz(y_)@rx(p_); H[n]=j(n,par)
+            # the loose end rests on the coat: joints are pushed out of the trunk (a bent capsule) and the ribbon turns flat against it
+            rest=GB[n][2]-GB[n][1]; d=R[n]@rest; e=H[n]+d; Q=[H['hips']+R['hips']@V((0,.14,-.005)),H['chest'],H['chest']+R['chest']@V((0,-.24,-.005))]; best=None
+            for q0,q1 in zip(Q,Q[1:]): t=clamp((e-q0).dot(q1-q0)/(q1-q0).length_squared); c=q0+(q1-q0)*t; best=c if best is None or (e-c).length<(e-best).length else best
+            v=e-best
+            if v.z<.10 and v.length<.26: v.z=max(v.z,.10)
+            m=.262
+            if v.length<m: to=best+v.normalized()*m-H[n]; R[n]=d.rotation_difference(to).to_matrix()@R[n]; d=R[n]@rest; v=H[n]+d-best
+            w_=1-smooth(clamp((v.length-.27)/.14)); ax=d.normalized(); o_=-(R[n]@V((1,0,0))); o_=(o_-ax*o_.dot(ax)).normalized(); r_=(v-ax*v.dot(ax)); 
+            if w_>0 and r_.length>1e-4: r_.normalize(); an=math.atan2(o_.cross(r_).dot(ax),o_.dot(r_)); R[n]=Matrix.Rotation(an*w_*.9,3,ax)@R[n]
         return R,H
     def key(s,f,P):
         R,H=s.solve(P); M={}
@@ -192,7 +201,7 @@ def Hh(q,y=0,z=0,x=0): return (q*(.115+x),.320+y,z)
 def mx(a,b,t): return tuple(x+(y-x)*t for x,y in zip(a,b))
 def idle(f,**k):
     """standing and breathing"""
-    b=math.sin(f*.16); P=dict(hip=(0,.30,.600+.004*b),pit=.6*b,head=(2+1.2*math.sin(f*.11),0,0),ear=(4+3*math.sin(f*.13),0),tail=(8*math.sin(f*.35),14*math.sin(f*.5)),sc=wave(f,.6,.30,-.2)); P.update(k); return P
+    b=math.sin(f*.16); P=dict(hip=(0,.30,.600+.004*b),pit=.6*b,head=(2+1.2*math.sin(f*.11),0,0),ear=(4+3*math.sin(f*.13),0),tail=(8*math.sin(f*.35),14*math.sin(f*.5)),sc=wave(f,.4,.24,-1.1)); P.update(k); return P
 def hop3(u,a,b,scale,lift=1.0,f=0):
     """one leap from a to b (world x,z), facing +X. returns the pose; hooves stay on the rock until they push off and find the next one"""
     if u<.16: k,h,pit,dz=0,0,-3*smooth(u/.16),-.115*smooth(u/.16)
