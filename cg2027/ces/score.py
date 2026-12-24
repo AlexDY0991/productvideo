@@ -83,8 +83,9 @@ M.add('prop',props(1.30,lambda t:16+96*np.clip(t/1.22,0,1)**1.25,lambda t:np.cli
 M.add('fx',riser(2.0,180,9000,110),11.75,.30)
 # drop
 M.add('fx',boom(3.4,120,30,1.1),14,.75); M.add('fx',hp(noise(2.4,1),2500)*np.exp(-T(2.4)/.55),14,.16)
-fly=lambda d,pk,lo,hi:props(d,lambda t:hi-(hi-lo)/(1+np.exp(-(t-pk)/.09)),lambda t:np.exp(-((t-pk)/.42)**2)+.10,3)
-M.add('prop',fly(2.0,1.72,84,128),14,.34); M.add('prop',props(2,lambda t:112+0*t,lambda t:.55+0*t,4),16,.18); M.add('prop',props(2,lambda t:98+0*t,lambda t:.30+0*t,5),18,.16); M.add('prop',props(2,lambda t:108+0*t,lambda t:.5+0*t,6),20,.18); M.add('prop',props(2.5,lambda t:96+0*t,lambda t:.42+0*t,7),22,.16)
+# on board, up the dune face: the rotors work harder toward the crest (0.70 s in), then unload as the valley opens
+CREST=.70; M.add('prop',props(2,lambda t:np.where(t<CREST,112+16*(np.clip(t,0,CREST)/CREST)**1.5,104+24*np.exp(-np.clip(t-CREST,0,9)/.16)),lambda t:np.where(t<CREST,.62+.38*t/CREST,.50+.50*np.exp(-np.clip(t-CREST,0,9)/.22)),3),14,.22); M.add('fx',whoosh(1.0,320,5200,.55,1.0),14+CREST-.55,.17)
+M.add('prop',props(2,lambda t:112+0*t,lambda t:.55+0*t,4),16,.18); M.add('prop',props(2,lambda t:98+0*t,lambda t:.30+0*t,5),18,.16); M.add('prop',props(2,lambda t:108+0*t,lambda t:.5+0*t,6),20,.18); M.add('prop',props(2.5,lambda t:96+0*t,lambda t:.42+0*t,7),22,.16)
 # parked from here on: no rotor sound under the last shot
 w=noise(8.5,1); M.add('wind',shape(w,lambda f,t:np.exp(-((np.log2(f)-np.log2(520+240*np.sin(t*1.3)))/1.2)**2)),14,.13)
 for t in(16,18,20,22): M.add('fx',whoosh(.55,500,6500,.8,.9),t-.44,.20); M.add('fx',boom(1.5,110,36,.35),t,.34)
