@@ -74,7 +74,7 @@ def d05(sc,N):
 # ---------------------------------------------------------------- 6. from the seat, sideways: your own shadow keeps up with you
 @shot('d06',46)
 def d06(sc,N):
-    golden(168,el=19,sun=12,k=.62); c=Craft(smear=True); c.spin(1,N,83); b_=[n for n in bpy.data.materials['smear'].node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0]; b_.inputs['Specular IOR Level'].default_value=.08; b_.inputs['Roughness'].default_value=.8; meadow(27,130,clear=False,cx=15,cy=-13,sector=(-3,2,-28,56),dense=1.7,lush=True)
+    golden(168,el=23,sun=12,k=.62); sc.render.motion_blur_shutter=.27; c=Craft(smear=True); c.spin(1,N,83); b_=[n for n in bpy.data.materials['smear'].node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0]; b_.inputs['Specular IOR Level'].default_value=.08; b_.inputs['Roughness'].default_value=.8; meadow(27,130,clear=False,cx=15,cy=-13,sector=(-3,2,-28,56),dense=1.45,lush=True,far=True)
     def fn(f): u=(f-1)/24; c.root.location=(.25*math.sin(f*.09),4-8.5*u,2.15+.45*u+.05*math.sin(f*.23)); c.root.rotation_euler=(math.radians(6+.4*math.sin(f*1.9)),math.radians(-3.5+1.8*math.sin(f*.11)),0)
     animate(1,N,fn,[c.root]); cam=camera(26,8); cam.parent=c.root
     def cf(f): cam.location=EYE+V((.02+.003*math.sin(f*2.9),-.05,.02+.004*math.sin(f*3.7))); aim(cam,EYE+V((1.0,lerp(-.40,-.52,prog(f,1,N)),-.25)))

@@ -35,9 +35,21 @@ def ground():
     """soil and green under the flowers; further out the flowers become drifts of colour"""
     m=mat('soil',(.09,.10,.045),0,.95); nt=m.node_tree; N,L=nt.nodes,nt.links; b=N['Principled BSDF']; g=N.new('ShaderNodeNewGeometry'); P=g.outputs['Position']; l=N.new('ShaderNodeVectorMath'); l.operation='LENGTH'; L.new(P,l.inputs[0]); far=N.new('ShaderNodeMapRange'); far.inputs['From Min'].default_value=70; far.inputs['From Max'].default_value=150; L.new(l.outputs['Value'],far.inputs[0])
     n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=.035; n.inputs['Detail'].default_value=9; n.inputs['Roughness'].default_value=.62; L.new(P,n.inputs['Vector']); r=N.new('ShaderNodeMapRange'); r.inputs['From Min'].default_value=.42; r.inputs['From Max'].default_value=.56; L.new(n.outputs[0],r.inputs[0]); q=N.new('ShaderNodeMath'); q.operation='MULTIPLY'; L.new(r.outputs[0],q.inputs[0]); L.new(far.outputs[0],q.inputs[1]); c=N.new('ShaderNodeMix'); c.data_type='RGBA'; c.inputs[6].default_value=(.040,.058,.018,1); c.inputs[7].default_value=(.62,.15,.012,1); L.new(q.outputs[0],c.inputs[0]); L.new(c.outputs[2],b.inputs['Base Color']); return m
-def meadow(r0=20,r1=110,clear=True,cx=0,cy=0,sector=None,seed=2,dense=1.0,lush=False):
+def vista(m):
+    """front-lit distance: grass, straw and drifts of flowers at three scales, so the hills read as land and not as paint"""
+    nt=m.node_tree; N,L=nt.nodes,nt.links; b=N['Principled BSDF']; P=N.new('ShaderNodeNewGeometry').outputs['Position']
+    def noise(scale,det,lo,hi,rough=.6,st=(1,1,1),dist=0):
+        mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=st; L.new(P,mp.inputs[0]); n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=scale; n.inputs['Detail'].default_value=det; n.inputs['Roughness'].default_value=rough; n.inputs['Distortion'].default_value=dist; L.new(mp.outputs[0],n.inputs['Vector']); r=N.new('ShaderNodeMapRange'); r.interpolation_type='SMOOTHSTEP'; r.inputs['From Min'].default_value=lo; r.inputs['From Max'].default_value=hi; L.new(n.outputs[0],r.inputs[0]); return r.outputs[0]
+    def op(o,x,y): k=N.new('ShaderNodeMath'); k.operation=o; [L.new(v,k.inputs[i]) if not isinstance(v,(int,float)) else setattr(k.inputs[i],'default_value',v) for i,v in enumerate((x,y))]; return k.outputs[0]
+    def mix(f,x,y): k=N.new('ShaderNodeMix'); k.data_type='RGBA'; L.new(f,k.inputs[0]); [L.new(v,k.inputs[6+i]) if not isinstance(v,tuple) else setattr(k.inputs[6+i],'default_value',(*v,1)) for i,v in enumerate((x,y))]; return k.outputs[2]
+    drift=noise(.026,7,.44,.62,.66,dist=.6); clump=noise(.42,6,.34,.66,.72); speck=noise(5.,3,.40,.62,.7); shrub=noise(.16,8,.60,.68,.75)
+    grass=mix(noise(.05,6,.35,.65,.7),(.085,.105,.030),(.235,.175,.075)); grass=mix(op('MULTIPLY',speck,.45),grass,(.050,.060,.022))
+    GR=grass; f=op('MULTIPLY',drift,op('ADD',op('MULTIPLY',clump,.62),.16)); f=op('MULTIPLY',f,op('ADD',op('MULTIPLY',speck,.55),.55)); near=N.new('ShaderNodeVectorMath'); near.operation='LENGTH'; L.new(P,near.inputs[0]); r=N.new('ShaderNodeMapRange'); r.inputs['From Min'].default_value=70; r.inputs['From Max'].default_value=150; r.inputs['To Min'].default_value=.85; r.inputs['To Max'].default_value=0; L.new(near.outputs['Value'],r.inputs[0]); r0=N.new('ShaderNodeMapRange'); r0.inputs['From Min'].default_value=34; r0.inputs['From Max'].default_value=62; L.new(near.outputs['Value'],r0.inputs[0]); band=op('MULTIPLY',r.outputs[0],r0.outputs[0]); f=op('MULTIPLY',f,r0.outputs[0])
+    f=op('MAXIMUM',f,op('MULTIPLY',band,op('MULTIPLY',op('ADD',op('MULTIPLY',drift,.55),.32),op('ADD',op('MULTIPLY',speck,.6),.4))))
+    c=mix(f,mix(r0.outputs[0],(.036,.060,.016),GR),(.66,.150,.012)); c=mix(op('MULTIPLY',shrub,op('SUBTRACT',1,op('MINIMUM',op('MULTIPLY',r.outputs[0],3),1))),c,(.030,.042,.018)); L.new(c,b.inputs['Base Color'])
+def meadow(r0=20,r1=110,clear=True,cx=0,cy=0,sector=None,seed=2,dense=1.0,lush=False,far=False):
     """instances of a few patches; footprint of the aircraft stays short grass. returns near patches"""
-    g=ground(); haze(g,(.80,.50,.30),700,.8); grid('hill',-420,420,-420,420,420,420,hillh,g); rn=random.Random(seed); s=1.4; A=[patch(s,int(64*dense),900,k) for k in range(4)]; B=[patch(s,int(26*dense),950,20+k) for k in range(2)]; G=[patch(s,int(14*dense),1100,30)]; C=[patch(5.,int(620*dense),900,40+k,False) for k in range(3)]; O=[]
+    g=ground(); vista(g) if far else None; haze(g,*((.66,.56,.54),420,.8) if far else ((.80,.50,.30),700,.8)); q5=2.5 if far else 5.; grid('hill',-420,420,-420,420,420,420,hillh,g); rn=random.Random(seed); s=1.4; A=[patch(s,int(64*dense),900,k) for k in range(4)]; B=[patch(s,int(26*dense),950,20+k) for k in range(2)]; G=[patch(s,int(14*dense),1100,30)]; C=[patch(q5,int(620*dense*(q5/5)**2),int(900*(q5/5)**2),40+k,False) for k in range(3)]; C2=[patch(q5,int(270*dense*(q5/5)**2),int(1500*(q5/5)**2),50+k,False) for k in range(3)] if far else C; O=[]
     def ok(x,y): return sector is None or abs((math.degrees(math.atan2(y-sector[1],x-sector[0]))-sector[2]+180)%360-180)<sector[3] or math.hypot(x-sector[0],y-sector[1])<3
     n=int(r0/s)+1
     for i in range(-n,n+1):
@@ -45,12 +57,12 @@ def meadow(r0=20,r1=110,clear=True,cx=0,cy=0,sector=None,seed=2,dense=1.0,lush=F
             x,y=cx+i*s,cy+j*s
             if math.hypot(x-cx,y-cy)>r0 or not ok(x,y): continue
             d=float(fbm(np.array([x/7.+40]),np.array([y/7.+9]),3,3)[0]); foot=clear and abs(x)<.75 and abs(y)<1.5; o=link(bpy.data.objects.new('mp',rn.choice(G if foot else A if lush or d>.44 else B))); o.location=(x+rn.uniform(-.1,.1),y+rn.uniform(-.1,.1),float(hillh(np.array([x]),np.array([y]))[0])); o.rotation_euler.z=rn.randrange(4)*math.pi/2+rn.uniform(-.1,.1); q=rn.uniform(.9,1.15)*(.32 if foot else 1); o.scale=(1.05,1.05,q); O.append(o)
-    m=int(r1/5)+1
+    m=int(r1/q5)+1
     for i in range(-m,m+1):
         for j in range(-m,m+1):
-            x,y=cx+i*5,cy+j*5; r=math.hypot(x-cx,y-cy)
+            x,y=cx+i*q5,cy+j*q5; r=math.hypot(x-cx,y-cy)
             if r<r0+1.5 or r>r1 or not ok(x,y): continue
-            e=1.; z=hillh(np.array([x,x+e,x]),np.array([y,y,y+e])); o=link(bpy.data.objects.new('mf',rn.choice(C))); o.location=(x,y,float(z[0])); o.rotation_euler=(math.atan(float(z[2]-z[0])),-math.atan(float(z[1]-z[0])),rn.randrange(4)*math.pi/2)
+            e=1.; z=hillh(np.array([x,x+e,x]),np.array([y,y,y+e])); thin=far and float(fbm(np.array([x/19.+7]),np.array([y/19.+3]),13,4)[0])+rn.gauss(0,.035)<.50; o=link(bpy.data.objects.new('mf',rn.choice(C2 if thin else C))); o.location=(x,y,float(z[0])); o.rotation_euler=(math.atan(float(z[2]-z[0])),-math.atan(float(z[1]-z[0])),rn.randrange(4)*math.pi/2)
     return O
 def breeze(O,N,amp=1.3,sp=.16):
     """a travelling wave of wind over the near patches"""
