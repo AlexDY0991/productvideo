@@ -13,6 +13,8 @@
 - `lib/`：公用工具。`build_st.py`、`build_fleet.py` 把官网 CAD 模型整理成 Blender 资产；`kit.py` 是渲染设置、材质、灯光和相机；`grade.py` 调色；`synth.py` 配乐合成器；`overlay.js` 逐帧导出字幕；`comp.py` 合成并编码。
 - `ces/`：`shots.py`（影棚镜头 S01–S07）、`desert.py`（沙漠镜头 S08–S13）、`looks.py`、`type.html`、`score.py`。
 - `spring/`：`cut.py`（剪纸图形）、`world.py`（纸张材质、烫金边、山和云）、`goat3d.py`（三维毛绒山羊：骨骼、毛发、表情、跳跃和坐姿）、`toy.py`（喷漆描金的 Dream ST、另外两款机型、叠纸山峰）、`shots.py` 与 `scenes_b.py`（全部镜头）、`looks.py`、`type.html`、`score.py`。
+- `valentine/`：情人节（2027-02-14，17.5 秒，英文）。`props.py`（布料模拟的桌布、参数曲面玫瑰、蜡烛、银罩、曲木椅、玻璃灯）、`shots.py`（浅水盐沼与 v01–v07）、`type.html`、`score.py`、`looks.py`。
+- `daylight/`：3 月 14 日夏令时（16 秒，英文）。`field.py`（花菱草花田、挂钟）、`shots.py`（d01–d06，太阳高度逐帧变化的物理天空）、`type.html`（指针擦出品牌橙落版）、`score.py`、`looks.py`。
 
 ## CES 片的叙事规则
 

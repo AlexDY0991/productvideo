@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:NS;src:url(file:///tmp/claude-0/s/348198099212/scratchpad/fonts/NotoSans.ttf);font-weight:100 900;font-stretch:62.5% 100%}
+*{margin:0;box-sizing:border-box}body{width:1920px;height:1080px;overflow:hidden;font-family:NS;color:#fff;background:transparent;-webkit-font-smoothing:antialiased}.l{position:absolute;white-space:nowrap;line-height:1}
+</style><body><script>
+/* global frames, 24 fps: v01 0 / v02 75 / v03 135 / v04 180 / v05 210 / v06 240 / v07 285-420 */
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),P=(f,a,b)=>cl((f-a)/(b-a)),ex=x=>x>=1?1:1-2**(-10*x);let H='';
+function T(f,s,{x,y,z=60,w=500,a=0,b=999,al='l',c='#fff',tr=-.01,op=1,fo=8}){if(f<a||f>b)return;const i=ex(P(f,a,a+18)),o=P(f,b-fo,b),tx=al=='c'?'-50%':al=='r'?'-100%':'0';H+=`<div class=l style="left:${x}px;top:${y+(1-i)*z*.32}px;transform:translateX(${tx});opacity:${(1-o)*op*i};font-size:${z}px;font-weight:${w};letter-spacing:${tr}em;color:${c};text-shadow:0 0 ${z*.5}px rgba(20,4,20,.42),0 2px ${z*.12}px rgba(20,4,20,.30)">${s}</div>`}
+window.draw=f=>{H='';
+ T(f,'Table for one.',{x:128,y:112,z:92,a:20,b:73});
+ T(f,'Seat for one.',{x:1792,y:112,z:92,a:86,b:133,al:'r'});
+ T(f,'Some things',{x:960,y:366,z:52,a:326,b:371,al:'c'});T(f,'you only see from up here.',{x:960,y:430,z:52,a:332,b:371,al:'c'});
+ T(f,'Happy',{x:960,y:330,z:72,w:600,a:374,al:'c',tr:-.02});T(f,'Valentine\u2019s Day',{x:960,y:412,z:72,w:600,a:374,al:'c',tr:-.02});
+ if(f>=382)H+=`<div class=l style="left:960px;top:612px;width:300px;height:63px;transform:translateX(-50%);opacity:${ex(P(f,382,400))}">${LOGO}</div>`;
+ T(f,'Dream ST. Single-seat electric VTOL.',{x:960,y:1002,z:26,w:400,a:388,al:'c',tr:0,op:.85});
+ if(f<370&&f>=80)H+=`<div class=l style="right:40px;bottom:30px;font-size:17px;opacity:${.62*P(f,80,88)*(1-P(f,362,370))};text-shadow:0 0 8px rgba(0,0,0,.6)">Computer-generated imagery</div>`;
+ document.body.innerHTML=H};
+const LOGO=`<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1709 357"> <path fill="#fff" fill-rule="evenodd" d="M1709,72 L1643,72 L1551,296 L1503,297 L1478,357 L1551,357 L1609,315Z M1498,72 L1550,247 L1586,164 L1586,158 L1559,72Z M789,71 L735,71 L713,133 L753,133 L754,135 L719,226 L625,225 L658,134 L695,133 L717,71 L667,71 L602,119 L560,235 L561,241 L593,286 L711,286 L778,238 L822,121 L822,117Z M521,71 L467,71 L445,133 L485,133 L486,135 L451,226 L357,225 L390,134 L427,133 L449,71 L399,71 L334,119 L292,235 L293,241 L325,286 L443,286 L510,238 L554,121 L554,117Z M1460,0 L1391,0 L1292,248 L1292,252 L1315,286 L1388,286 L1416,226 L1369,226 L1368,224Z M987,0 L918,0 L819,248 L819,252 L842,286 L915,286 L943,226 L896,226 L895,224Z M160,60 L313,60 L338,0 L185,0Z M129,0 L90,23 L0,252 L23,286 L249,287 L249,224 L77,223 L168,0Z"/> <path fill="#fff" fill-rule="evenodd" d="M1165,60 L1318,60 L1343,0 L1190,0Z M1172,0 L1106,0 L989,286 L1055,286 L1100,178 L1246,178 L1271,118 L1124,117Z"/> </svg> `;
+</script>
