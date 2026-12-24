@@ -113,15 +113,7 @@ def sun_disc(mm,x,y,z,R,e=1.0,col=(1,.128,.0),rays=True):
 def dawn_world(mm,sun=(0,26,6,5.5),e=1.15):
     w=bpy.context.scene.world.node_tree.nodes['Background']; w.inputs[0].default_value=(1,.62,.48,1); w.inputs[1].default_value=.13
     bg=sheet(box(-70,-20,70,45),paper('skyd',(.42,.006,.008),(.95,.22,.045),(-2,17),trans=0,fib=.4),mm['gold'],.02,'sky',.01); bg.location.y=36; x,y,z,R=sun; glow('skyl',(x,y+4,z-2),(x,36,z+4),18,3600,(1,.70,.45)); return sun_disc(mm,x,y,z,R,e)
-def craft_st(lite=False): c=Craft(lite=lite,smear=True); return c
-class Fleet(Craft):
-    """Pro / Urban with the same interface as Craft"""
-    def __init__(s,kind):
-        with bpy.data.libraries.load(f'{LIB}/{kind}.blend') as (a,b): b.collections=[kind.upper()]
-        link_col(b.collections[0]); s.root=[o for o in b.collections[0].objects if o.type=='EMPTY'][0]; s.root.rotation_mode='XYZ'; s.smear=[]
-        if kind=='pro':
-            for nm,x,y,z in [('FL_u',1.24,-1.12,.945),('FL_l',1.24,-1.12,.52),('FR_u',-1.24,-1.12,.945),('FR_l',-1.24,-1.12,.52),('RL_u',1.24,1.14,.945),('RL_l',1.24,1.14,.52),('RR_u',-1.24,1.14,.945),('RR_l',-1.24,1.14,.52)]:
-                e=link(bpy.data.objects.new('prop_'+nm,None)); e.location=(x,y,z); s.smear.append(s._smear(e))
+def craft_st(mm): return PaperCraft('st',mm)
 def ride(g,root,off,rotz,scale=1.0):
     """goat stands in the craft's own frame: off = shelf position (craft space), rotz turns the paper plane"""
     e=link(bpy.data.objects.new('ride',None)); e.parent=root; e.location=off; e.rotation_euler=(0,0,math.radians(rotz)); g.root.parent=e; g.root.location=(0,0,HOOF*scale); return e
@@ -129,7 +121,7 @@ FACE_R=90   # craft yaw that points the nose to +X
 # the goat is the pilot: hips on the seat, front hooves on the controls. (hip in craft space, scale, body pitch)
 SIT=dict(hu=30,hl=-62,Hu=22,Hl=-54,fu=16,fl=6,Fu=6,Fl=12,head=-44,tail=20)
 STANDUP=dict(hu=-64,hl=6,Hu=-56,Hl=-4,fu=24,fl=8,Fu=14,Fl=14,head=-58,tail=-20)     # Urban is ridden standing, hooves on the handlebar
-SEAT={'st':((0,.36,.66),.53,46),'pro':((0,.36,.70),.53,46),'urban':((0,.86,.95),.80,66)}
+SEAT={'st':((0,.35,.63),.455,36),'pro':((0,.36,.70),.51,46),'urban':((0,.86,.95),.80,66)}
 def sit(g,root,kind='st',turn=0,fill=0):
     """turn: swings the paper towards the lens; fill: a lamp that only the goat receives"""
     p,sc_,pit=SEAT[kind]; e=link(bpy.data.objects.new('sit',None)); e.parent=root; e.location=p; e.rotation_euler=(0,0,math.radians(-90+turn)); g.root.parent=e; g.root.scale=(sc_,)*3; g.pit=pit; g.base=STANDUP if kind=='urban' else SIT; seated(g)
@@ -144,6 +136,7 @@ def seated(g,P=None,pitch=0):
     k=g.root.scale[0]; a=math.radians(g.pit+pitch); hx,hz=GJ['hu']; g.pose({**g.base,**{k_:g.base.get(k_,0)+v for k_,v in (P or {}).items()}},-k*(hx*math.cos(a)-hz*math.sin(a)),-k*(hx*math.sin(a)+hz*math.cos(a)),0,g.pit+pitch)
 
 exec(open('/home/user/productvideo/cg2027/spring/scenes_b.py').read())
+exec(open('/home/user/productvideo/cg2027/spring/craft_paper.py').read())
 # ============================================================ driver
 if __name__=='__main__':
     ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--f',default=''); ap.add_argument('--w',type=int,default=1600); ap.add_argument('--spp',type=int,default=8); ap.add_argument('--out',default=f'{SP}/frames/spring'); ap.add_argument('--tag',default=''); a=ap.parse_args()

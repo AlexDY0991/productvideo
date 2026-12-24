@@ -12,7 +12,7 @@
 
 - `lib/`：公用工具。`build_st.py`、`build_fleet.py` 把官网 CAD 模型整理成 Blender 资产；`kit.py` 是渲染设置、材质、灯光和相机；`grade.py` 调色；`synth.py` 配乐合成器；`overlay.js` 逐帧导出字幕；`comp.py` 合成并编码。
 - `ces/`：`shots.py`（影棚镜头 S01–S07）、`desert.py`（沙漠镜头 S08–S13）、`looks.py`、`type.html`、`score.py`。
-- `spring/`：`cut.py`（剪纸图形）、`world.py`（纸张材质、烫金边、山羊骨骼）、`shots.py` 与 `scenes_b.py`（全部镜头）、`looks.py`、`type.html`、`score.py`。
+- `spring/`：`cut.py`（剪纸图形）、`world.py`（纸张材质、烫金边、山羊骨骼）、`craft_paper.py`（剪纸飞行器）、`shots.py` 与 `scenes_b.py`（全部镜头）、`looks.py`、`type.html`、`score.py`。
 
 ## CES 片的叙事规则
 
@@ -24,6 +24,12 @@
 | 入座 | S07a–S07b | 镜头越过头枕坐进驾驶位，“Take your seat.”，旋翼启动，第一人称升空 |
 | 飞行 | S08–S12 | 机腹、机臂挂载、机影、远景、第一人称穿越岩柱 |
 | 停机坪，静止 | S13–S14 | 空座椅停在 15927 光圈里，“YOUR FLIGHT STARTS HERE.” |
+
+## 春节片的叙事和画风
+
+山羊就是飞行员，规则和 CES 片一致：座位空着时，飞机停在山顶、旋翼不转；山羊跳进座位，旋翼才启动。最后三款机型同框，每架都有一只山羊在开（Urban 是站着扶把手）。
+
+飞行器和山羊是同一种剪纸，不用写实模型。轮廓由 `lib/silhouette.py` 从真实机型的侧面投影裁出，存在 `spring/side.json`；`spring/craft_paper.py` 把它们分层，刻云纹、衬金箔，旋翼转动用剪纸旋风线表现。
 
 ## 流程
 
