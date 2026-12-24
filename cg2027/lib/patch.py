@@ -2,7 +2,7 @@
 Used when paint or a small part of the aircraft changes after a shot is done: same scene, same seed, same samples, so everything outside the box stays as delivered."""
 import numpy as np
 def _verts(o,step=9):
-    me=o.data; a=np.empty(len(me.vertices)*3); me.vertices.foreach_get('co',a); return np.c_[a.reshape(-1,3)[::step],np.ones((len(me.vertices)+step-1)//step)]
+    me=o.data; step=step if len(me.vertices)>99 else 1; a=np.empty(len(me.vertices)*3); me.vertices.foreach_get('co',a); return np.c_[a.reshape(-1,3)[::step],np.ones((len(me.vertices)+step-1)//step)]
 _C={}
 COWLS=('st_cowlF','st_cowlR')
 def box(sc,f,names=('st_cowlF','st_cowlR'),mirror=True,pad=.018):
@@ -12,7 +12,7 @@ def box(sc,f,names=('st_cowlF','st_cowlR'),mirror=True,pad=.018):
     for sub in(-.3,0,.3):
         g=f+sub; sc.frame_set(math.floor(g),subframe=g-math.floor(g)); W=np.array(cam.matrix_world.inverted()); k=c.lens/c.sensor_width
         for o in bpy.data.objects:
-            if o.type!='MESH' or o.name.split('.')[0] not in names or o.hide_render: continue
+            if o.type!='MESH' or o.name.split('.')[0] not in names or (o.hide_render and o.name!='pbox'): continue
             v=_C.setdefault(o.name,_verts(o)); w=v@np.array(o.matrix_world).T
             for w_ in([w,w*np.array([1,1,-1,1])] if mirror else [w]):
                 p=w_@W.T; z=-p[:,2]; m=z>.03; p=p[m]; z=z[m]

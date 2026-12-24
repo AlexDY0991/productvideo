@@ -126,7 +126,11 @@ def v06(sc,N):
 # ---------------------------------------------------------------- 7. from up here it is a heart (the title sits inside it)
 @shot('v07',135)
 def v07(sc,N):
-    w=flat(-90); e,cd,T=dinner(); burn(cd,N,lambda f:0,p=0); lanterns(LAMPS); rip(w,lambda f:2.6*(1-.55*smooth(prog(f,20,120))),rate=.42,f0=-30,speed=.16,N=N); cam=camera(28)
+    w=flat(-90); e,cd,T=dinner(petal=False); burn(cd,N,lambda f:0,p=0); lanterns(LAMPS); me=bpy.data.meshes.new('pbox'); me.from_pydata([(TB.x+x*2.7,TB.y-.2+y*2.7,z) for z in(0,T) for x in(-1,0,1) for y in(-1,0,1)],[],[]); link(bpy.data.objects.new('pbox',me)).hide_render=True   # the downwash of v05 took the petals; pbox marks the area to patch
+    # seen from straight above, four cloth corners + rose, candle and cloche read as a cat's face: draw the corners in and turn table and chair
+    co=next(o for o in e.children if o.name.startswith('cloth')); q=np.empty(len(co.data.vertices)*3); co.data.vertices.foreach_get('co',q); q=q.reshape(-1,3); r=np.hypot(q[:,0],q[:,1]); k=np.where(r>.40,(.40+(r-.40)*.12)/np.maximum(r,1e-6),1); q[:,0]*=k; q[:,1]*=k; co.data.vertices.foreach_set('co',q.ravel()); co.data.update()
+    TH=math.radians(118); e.rotation_euler.z+=TH; ch=bpy.data.objects['chair']; d=V(ch.location)-TB; ch.location=TB+V((d.x*math.cos(TH)-d.y*math.sin(TH),d.x*math.sin(TH)+d.y*math.cos(TH),d.z)); ch.rotation_euler.z+=TH
+    rip(w,lambda f:2.6*(1-.55*smooth(prog(f,20,120))),rate=.42,f0=-30,speed=.16,N=N); cam=camera(28)
     def cf(f): u=smooth(prog(f,-14,74))**.80; h=lerp(3.6,44.0,u)+1.4*prog(f,60,N); cam.location=(lerp(.5,0,u),lerp(-1.4,HC[1]-.1,u),h); cam.rotation_mode='XYZ'; cam.rotation_euler=(math.radians(lerp(9,0,u)),0,math.radians(lerp(-38,0,smooth(prog(f,-14,84)))))
     animate(1,N,cf,[cam])
 # ============================================================ driver
@@ -137,5 +141,5 @@ if __name__=='__main__':
     for f in fr:
         p=f'{a.out}/{a.shot}{a.tag}/{f:04d}.exr'
         if os.path.exists(p) and not a.tag: continue
-        if a.patch: import patch; t=time.time(); k=patch.frame(sc,f,f'{SP}/frames/valentine/{a.shot}/{f:04d}.exr',p,True); print('P',a.shot,f,round(k,3),round(time.time()-t,1),flush=True); continue   # only the cowls, blended into the finished frame
+        if a.patch: import patch; t=time.time(); k=patch.frame(sc,f,f'{SP}/frames/valentine/{a.shot}/{f:04d}.exr',p,'pbox' not in bpy.data.objects,('pbox',) if 'pbox' in bpy.data.objects else patch.COWLS); print('P',a.shot,f,round(k,3),round(time.time()-t,1),flush=True); continue   # only the cowls, blended into the finished frame
         sc.frame_set(f); sc.render.filepath=p+'.part.exr'; t=time.time(); bpy.ops.render.render(write_still=True); os.replace(p+'.part.exr',p); print('F',a.shot,f,round(time.time()-t,1),flush=True)
