@@ -39,32 +39,33 @@ def dust(cam,N,parts,mt):
     linear(*os_); return os_
 def rnd(seed): return random.Random(seed)
 def note(): pass
-# ---------------------------------------------------------------- s08 : over the crest, into the lens
-def footmat(c):
-    """rubber mat on the perforated footplate, so no sky shows through where the pilot's shoes would be"""
-    me=bpy.data.meshes.new('footmat'); me.from_pydata([(x,y,z) for y,z in((-.43,.068),(-.70,.086),(-.94,.292)) for x in(-.185,.185)],[],[(0,1,3,2),(2,3,5,4)]); o=link(bpy.data.objects.new('footmat',me)); o.parent=c.root
-    m=bpy.data.materials.new('footmat'); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(.012,.012,.013,1); b.inputs['Roughness'].default_value=.8; me.materials.append(m)
+# ---------------------------------------------------------------- s08 : up the dune face and over the crest, camera on the nose
+S8=[float(v) for v in os.environ.get('S8','0,-.92,1.04,19,-9.5').split(',')]
 @shot('s08',48)
 def s08(sc,N):
-    c=Craft(smear=True); footmat(c); c.spin(1,N); _,d=sky('belfast_sunset_puresky',66,1.0,9,(1,.46,.17),el=6,amb=.9,cap=8)
-    base=dunes(3.2,60,90,4,.35)
+    """nose camera: the cabin is always behind the lens"""
+    c=Craft(smear=True); c.spin(1,N,97); sky('belfast_sunset_puresky',-86,1.0,9,(1,.46,.17),el=6,amb=1.0,cap=8)
+    base=dunes(1.7,40,75,31,.25); CR=11.0
+    def yc(X): return -25+2.6*np.sin(X/15+.6)
     def h(X,Y):
-        crest=4.3*np.exp(-((Y-17-2*np.sin(X/13))/np.where(Y>17+2*np.sin(X/13),9,4.6))**2); side=np.exp(-(X/60)**2); return base(X,Y)*.35+crest*(.55+.45*side)-.6
-    sm=sand_mat(1.0); haze(sm,(.62,.30,.19),700,.85); terrain(h,sm,(-34,34,-6,62),(760,760)); rk=rock_mat(); haze(rk,(.60,.30,.22),1500,.92); mountains(1100,150,3,(100,260),rk)
-    z0=H(h,0,17)
-    P=lambda f:V(cat([(-3,(2.6,23,z0-.7)),(5,(1.9,18.6,z0+.7)),(16,(1.2,14.6,z0+1.5)),(28,(.2,10.0,z0+.9)),(38,(-1.0,4.6,z0-.5)),(49,(-2.8,-4.2,z0-1.5))],f))
-    def fn(f): p=P(f); v=P(f+.5)-P(f-.5); c.root.location=p; c.root.rotation_euler=(math.radians(cat([(0,-15),(10,-13),(24,-8),(40,-5),(48,-5)],f)),math.radians(cat([(0,8),(16,-6),(34,-13),(48,-20)],f)),math.radians(cat([(0,6),(20,2),(48,-10)],f)))
-    animate(1,N,fn,[c.root]); g=H(h,.8,-1)
-    fill(c,(-2.0,-4.5,.2),240,(1,.74,.52),2.2); cam=camera(50,4); cz=g+1.0
-    def cf(f): cam.location=(.9+.012*math.sin(f*1.1),-1+f*.018,cz+.01*math.sin(f*1.7)); aim(cam,P(f).lerp(V((0,17,z0)),lerp(.5,.0,smooth(prog(f,0,40))))+V((0,0,.55)),math.radians(-2))
-    animate(1,N,cf,[cam])
-    for f in range(0,N+2): cam.data.dof.focus_distance=max(1.5,(P(f)-V((.9,-1,cz))).length-1); cam.data.dof.keyframe_insert('focus_distance',frame=f)
+        d=Y-yc(X); k=.62+.38*np.exp(-((X-2)/42)**2); up=np.clip(1-d/36,0,1); up=np.where(d>=0,up*up*(3-2*up)*.55+up**1.5*.45,0); dn=np.clip(1+d/27,0,1); dn=np.where(d<0,dn**1.25,0)
+        return base(X,Y)*np.clip(np.abs(d)/16,.12,1)+CR*k*(up+dn)-6*np.where(d<0,1-dn,0)
+    sm=sand_mat(1.8,(.46,.23,.115),(.29,.13,.062)); haze(sm,(.78,.38,.20),520,.92); terrain(h,sm,(-30,30,-70,14),(760,1060)); rk=rock_mat(); haze(rk,(.74,.38,.24),620,.92)
+    for i,(x,y,R,z) in enumerate([(-62,-190,20,44),(74,-240,28,56),(-120,-380,44,74),(170,-470,60,86),(-40,-640,40,60),(320,-760,90,104),(-330,-720,90,96)]): butte(x,y,R,z,rk,i+31)
+    mountains(1300,120,7,(-80,80),rk)
+    Y=lambda f:7-f*1.22; X=lambda f:cat([(0,-2.4),(20,-.6),(34,.6),(49,2.2)],f); g={f:H(h,X(f),Y(f)) for f in range(-3,N+5)}
+    top=max(g.values())
+    def Z(f):
+        lo=lambda q:sum(g[max(-3,min(N+4,int(q)+d))] for d in(-1,0,1,2,3))/5+1.25     # hugs the face
+        return lerp(lo(f),top+cat([(0,1.3),(22,1.5),(30,2.3),(38,2.2),(49,.8)],f),smooth(prog(f,15,25)))
+    def fn(f): c.root.location=(X(f),Y(f),Z(f)); c.root.rotation_euler=(math.radians(cat([(0,-3),(14,-2),(23,2),(34,7),(49,6)],f)),math.radians(cat([(0,7),(18,-3),(34,-9),(49,-13)],f)),math.radians(cat([(0,-3),(24,-2),(49,-7)],f)))
+    animate(1,N,fn,[c.root]); cam=camera(S8[3],5.6); cam.parent=c.root; fill(c,(-1.6,-3.4,2.4),34,(1,.80,.62),1.8,(0,-1.2,.6))
+    def cf(f): cam.location=(S8[0]+.004*math.sin(f*2.3),S8[1],S8[2]+.006*math.sin(f*2.9)); d=math.radians(S8[4]); aim(cam,V(cam.location)+V((0,-math.cos(d),math.sin(d))),math.radians(.25*math.sin(f*1.7)))
+    animate(1,N,cf,[cam]); cam.data.dof.focus_distance=7
     r=rnd(5); parts=[]
-    for i in range(84):
-        x=r.gauss(1.4,4.6); b=r.uniform(-22,10); yy=17.6+2*math.sin(x/13)+r.uniform(-.8,2.6); parts.append(dict(b=b,life=r.uniform(44,72),p=(x,yy,H(h,x,yy)+r.uniform(-.5,.3)),v=((x-1.4)*.42+r.uniform(-.8,.8),r.uniform(-.5,1.2),r.uniform(.2,1.5)),s0=r.uniform(2.0,3.4),s1=r.uniform(5.5,10),a=r.uniform(.20,.46),rot=r.uniform(0,6),w=r.uniform(-.22,.22)))
-    for i in range(26):
-        b=r.uniform(14,42); p=P(b); x=p.x+r.uniform(-2.5,2.5); y=p.y+r.uniform(0,3); parts.append(dict(b=b,life=r.uniform(20,36),p=(x,y,H(h,x,y)+.2),v=(r.uniform(-4,4),r.uniform(-1,3),r.uniform(.4,1.6)),s0=1.6,s1=r.uniform(4,8),a=r.uniform(.12,.28),rot=r.uniform(0,6),w=.2))
-    dust(cam,N,parts,dust_mat(warm=(1.22,.74,.47),cool=(.80,.46,.31),sun=(.3,0,.8)))
+    for i in range(70):   # sand blowing off the crest, lit from behind
+        x=r.gauss(0,7); b=r.uniform(-24,34); y=float(yc(np.array(x)))+r.uniform(-1.4,.8); parts.append(dict(b=b,life=r.uniform(26,48),p=(x,y,H(h,x,y)+.15),v=(r.uniform(.4,2.2),r.uniform(-1.6,-.2),r.uniform(.1,.8)),s0=r.uniform(.5,1.0),s1=r.uniform(2.0,4.2),a=r.uniform(.16,.38),rot=r.uniform(0,6),w=r.uniform(-.3,.3)))
+    dust(cam,N,parts,dust_mat(warm=(1.35,.78,.46),cool=(.72,.40,.26),sun=(0,0,1)))
 # ---------------------------------------------------------------- s09 : flat-out over the dry lake, camera clamped to the airframe
 S9=[float(v) for v in os.environ.get('S9','-1.93,.20,.80,-1.30,.42').split(',')]
 @shot('s09',48)
