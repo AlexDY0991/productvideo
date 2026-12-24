@@ -85,6 +85,8 @@ class Goat3D:
         for n,(p,h,t) in GB.items(): e=ar.edit_bones.new(n); e.head=h; e.tail=t; e.roll=0; e.parent=ar.edit_bones[p] if p else None
         bpy.ops.object.mode_set(mode='OBJECT'); s.o.hide_render=False; s.rest={n:ar.bones[n].matrix_local.copy() for n in GB}; s.parts=[]
         for pb in s.o.pose.bones: pb.rotation_mode='QUATERNION'
+        for n in GB:
+            if GB[n][0]=='hips': ar.bones[n].inherit_scale='NONE'      # the trunk can squash (P['sq']) without touching chest, legs or tail
         for n,k in(('head',1.24),('eyeL',1.10),('eyeR',1.10),('lidL',1.10),('lidR',1.10),('earL',1.05),('earR',1.05)): s.o.pose.bones[n].scale=(k,)*3      # big head, big eyes
         def add(V_,F,W,m,smooth=True): o=skin_mesh('g_part',V_,F,W,m,smooth); o.parent=s.o; md=o.modifiers.new('a','ARMATURE'); md.object=s.o; s.parts.append(o); return o
         v,f,W=body_arrays(); fm=furmat('g_fur_'+coat); sk=mat('g_skin_'+coat,c['a'],0,.8); N_=sk.node_tree; at=N_.nodes.new('ShaderNodeAttribute'); at.attribute_name='col'; N_.links.new(at.outputs['Color'],N_.nodes['Principled BSDF'].inputs['Base Color']); s.body=add(v,f,W,sk); s.body.data.materials.append(fm)
@@ -146,9 +148,9 @@ class Goat3D:
         g=bpy.data.materials.get('gold') or mat('gold',(1.0,.62,.24),1.0,.26); add(*ball((0,-.452,.690),.036,28,18),{'neck':.5,'chest':.5},g); add(*tube([(-.030,-.468,.683),(0,-.489,.682),(.030,-.468,.683)],[.004,.004,.004],8),{'neck':.5,'chest':.5},mat('g_slot',(.02,.008,.004),0,.5))
     # ------------------------------------------------------------------ posing
     def solve(s,P):
-        """P: hip (x,y,z) | pit bend nk (deg, nose up +) | roll | head=(pitch,yaw,roll) in goat space | fL fR hL hR hoof points (sole) | ff hf hoof tilt | fk hk knee hints | ear=(droop,swing) | lid 0..1 | gaze=(yaw,pitch) | tail=(up,side) | sc = list of 5 (yaw,pitch)"""
-        R={};H={}; h=V(P.get('hip',(0,.30,.60))); base=rz(P.get('yaw',0))@ry(P.get('roll',0)); R['hips']=base@rx(-P.get('pit',0)); H['hips']=h
-        R['chest']=base@rx(-P.get('pit',0)-P.get('bend',0)); j=lambda n,p:H[p]+R[p]@(GB[n][1]-GB[p][1]); H['chest']=j('chest','hips'); nk=rx(-P.get('pit',0)-P.get('bend',0)-P.get('nk',0)); R['neck']=base@rz(P.get('head',(0,0,0))[1]*.35)@nk; H['neck']=j('neck','chest')
+        """P: hip (x,y,z) | pit bend nk (deg, nose up +) | roll | head=(pitch,yaw,roll) in goat space | fL fR hL hR hoof points (sole) | ff hf hoof tilt | fk hk knee hints | ear=(droop,swing) | lid 0..1 | gaze=(yaw,pitch) | tail=(up,side) | sc = list of 5 (yaw,pitch) | sq = trunk length 0..1"""
+        R={};H={}; h=V(P.get('hip',(0,.30,.60))); base=rz(P.get('yaw',0))@ry(P.get('roll',0)); R['hips']=base@rx(-P.get('pit',0)); sq=P.get('sq',1); H['hips']=h+R['hips']@V((0,-.25*(1-sq),0))      # sq<1: belly folded along the spine, chest stays where it was
+        R['chest']=base@rx(-P.get('pit',0)-P.get('bend',0)); j=lambda n,p:H[p]+R[p]@((lambda d:V((d.x,d.y*(sq if p=='hips' else 1),d.z)))(GB[n][1]-GB[p][1])); H['chest']=j('chest','hips'); nk=rx(-P.get('pit',0)-P.get('bend',0)-P.get('nk',0)); R['neck']=base@rz(P.get('head',(0,0,0))[1]*.35)@nk; H['neck']=j('neck','chest')
         hp,hy,hr=P.get('head',(0,0,0)); R['head']=rz(hy)@rx(-hp)@ry(hr); H['head']=j('head','neck'); tu,ts=P.get('tail',(0,0)); R['tail']=R['hips']@rz(ts)@rx(tu); H['tail']=j('tail','hips')
         for S_,q in(('L',1),('R',-1)):
             e=P.get('ear'+S_,P.get('ear',(0,0))); R['ear'+S_]=R['head']@ry(q*e[0])@rz(q*e[1]); H['ear'+S_]=j('ear'+S_,'head'); gy,gp=P.get('gaze',(0,0)); R['eye'+S_]=R['head']@rz(gy)@rx(-gp); H['eye'+S_]=j('eye'+S_,'head'); R['lid'+S_]=R['head']@rx(lerp(-64,24,P.get('lid',0))); H['lid'+S_]=H['eye'+S_]
@@ -176,7 +178,7 @@ class Goat3D:
             if s.f and s.f[n].dot(q)<0: q=-q
             pb.rotation_quaternion=q; pb.location=l if n=='hips' else (0,0,0); M['_'+n]=q
             pb.keyframe_insert('rotation_quaternion',frame=f)
-            if n=='hips': pb.keyframe_insert('location',frame=f)
+            if n=='hips': pb.keyframe_insert('location',frame=f); pb.scale=(1,P.get('sq',1),1); pb.keyframe_insert('scale',frame=f)
         s.f={n:M['_'+n] for n in GB}
         if 'at' in P: s.o.location=P['at']; s.o.keyframe_insert('location',frame=f)
         if 'face' in P: s.o.rotation_euler=(0,0,math.radians(P['face'])); s.o.keyframe_insert('rotation_euler',frame=f)
@@ -190,8 +192,8 @@ def blink(f,*at): return max([0]+[1-abs(f-a)/2.2 for a in at])
 
 # ------------------------------------------------------------------ resting poses
 def SEATED(**k):
-    """in the cockpit of Dream ST (craft space, goat scale SG): back against the seat, front hooves on the sticks, hind hooves on the footplate"""
-    P=dict(hip=(0,-.040,.315),pit=120,bend=-14,nk=-80,head=(-2,0,0),fL=(.270,-.205,.655),fR=(-.270,-.205,.655),ff=(-12,-12),fk=(1.0,.15,-.7),hL=(.140,-.480,.250),hR=(-.140,-.480,.250),hf=(50,50),hk=(.30,-.2,1),tail=(-70,0),sc=wave(0,.3,lift=2.2)); P.update(k); return P
+    """in the cockpit of Dream ST (craft space, goat scale SG): belly folded, rump on the seat pan, back against the seat, front hooves on the sticks, hind legs over the front edge of the seat into the nose"""
+    P=dict(hip=(0,-.040,.315),pit=120,bend=-14,nk=-80,head=(-2,0,0),fL=(.270,-.205,.655),fR=(-.270,-.205,.655),ff=(-12,-12),fk=(1.0,.15,-.7),hL=(.150,-.500,.445),hR=(-.150,-.500,.445),hf=(78,78),hk=(.30,-.2,1),sq=.35,tail=(-70,0),sc=wave(0,.3,lift=2.2)); P.update(k); return P
 SG=1.0
 
 # ------------------------------------------------------------------ moving on all fours
