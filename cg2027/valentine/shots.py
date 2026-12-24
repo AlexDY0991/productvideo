@@ -55,7 +55,7 @@ def burn(c,N,on=lambda f:1.0,lean=lambda f:0.0,yaw=0,p=5.0,seed=0):
     """keys flame shape, lamp and wax glow. on 0..1, lean in degrees towards yaw"""
     fl,lp=c['flame'],c['lamp']; fl.rotation_mode='XYZ'
     for f in range(0,N+2):
-        k=on(f); s=max(.001,k); q=flick(f,seed); fl.scale=(s*(1.02-.05*q),s*(1.02-.05*q),s*1.25*(.55+.45*q)*(1-.35*min(1,abs(lean(f))/70))); L_=math.radians(lean(f)+2.2*math.sin(f*.31+seed)); fl.rotation_euler=(-L_*math.cos(yaw),L_*math.sin(yaw),0) if yaw else (-L_,math.radians(2*math.sin(f*.43)),0); lp.data.energy=p*k*q; c['gain'].inputs[1].default_value=14*(.8+.2*q); c['glow'].inputs[1].default_value=1.6*k*q
+        k=on(f); s=max(.001,k); q=flick(f,seed); fl.scale=(s*(1.02-.05*q),s*(1.02-.05*q),s*1.25*(.55+.45*q)*(1-.35*min(1,abs(lean(f))/70))); L_=math.radians(lean(f)+2.2*math.sin(f*.31+seed)); fl.rotation_euler=(L_*math.cos(yaw),L_*math.sin(yaw),0) if yaw else (L_,math.radians(2*math.sin(f*.43)),0); lp.data.energy=p*k*q; c['gain'].inputs[1].default_value=14*(.8+.2*q); c['glow'].inputs[1].default_value=1.6*k*q
         fl.keyframe_insert('scale',frame=f); fl.keyframe_insert('rotation_euler',frame=f); lp.data.keyframe_insert('energy',frame=f); c['glow'].inputs[1].keyframe_insert('default_value',frame=f)
     linear(fl)
 def dinner(petal=True):
@@ -106,7 +106,7 @@ def smoke(p,f0,N):
     for f in range(f0-1,N+1):
         age=(f-f0+1)/24; H_=.85*age+.03; Vt=[];A_=[]
         for i in range(n):
-            u=i/(n-1); q=age*(1-u); y=-.30*u*age*(.4+u); X=.10*age*u+.020*math.sin(u*7-q*11)*u**.7*(1+age*2); z=H_*u**.8; wd=(.0030+.042*u*age); a=.55*(1-u)**.7*(1-math.exp(-u*30))*min(1,age*7)
+            u=i/(n-1); q=age*(1-u); y=-.30*u*age*(.4+u); X=-.07*age*u+.020*math.sin(u*7-q*11)*u**.7*(1+age*2); z=H_*u**.8; wd=(.0030+.042*u*age); a=.55*(1-u)**.7*(1-math.exp(-u*30))*min(1,age*7)
             for j in range(k): s=2*j/(k-1)-1; Vt.append((p.x+X+s*wd*math.cos(u*4+f*.10),p.y+y+s*wd*math.sin(u*4+f*.10),p.z+z)); A_.append(a*(1-s*s)**1.5)
         ob=mesh('sm',Vt,[(i*k+j,i*k+j+1,(i+1)*k+j+1,(i+1)*k+j) for i in range(n-1) for j in range(k-1)],m); at_=ob.data.attributes.new('a','FLOAT','POINT'); at_.data.foreach_set('value',np.array(A_,'f4'))
         for g,h in((f-1,True),(f,False),(f+1,True)): ob.hide_render=h; ob.keyframe_insert('hide_render',frame=g)
@@ -122,7 +122,7 @@ def v06(sc,N):
 @shot('v07',135)
 def v07(sc,N):
     w=flat(-90); e,cd,T=dinner(); burn(cd,N,lambda f:0,p=0); lanterns(LAMPS); rip(w,lambda f:2.6*(1-.55*smooth(prog(f,20,120))),rate=.42,f0=-30,speed=.16,N=N); cam=camera(28)
-    def cf(f): u=outq(prog(f,-10,78),2.4); h=lerp(7.5,44.0,u)+1.4*prog(f,60,N); cam.location=(lerp(.5,0,u),lerp(-1.4,HC[1]-.1,u),h); cam.rotation_mode='XYZ'; cam.rotation_euler=(math.radians(lerp(9,0,u)),0,math.radians(lerp(-24,0,smooth(prog(f,-10,86)))))
+    def cf(f): u=smooth(prog(f,-14,74))**.80; h=lerp(3.6,44.0,u)+1.4*prog(f,60,N); cam.location=(lerp(.5,0,u),lerp(-1.4,HC[1]-.1,u),h); cam.rotation_mode='XYZ'; cam.rotation_euler=(math.radians(lerp(9,0,u)),0,math.radians(lerp(-38,0,smooth(prog(f,-14,84)))))
     animate(1,N,cf,[cam])
 # ============================================================ driver
 if __name__=='__main__':
