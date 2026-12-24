@@ -56,11 +56,11 @@ def s08(sc,N):
     animate(1,N,cf,[cam])
     for f in range(0,N+2): cam.data.dof.focus_distance=max(1.5,(P(f)-V((.9,-1,cz))).length-1); cam.data.dof.keyframe_insert('focus_distance',frame=f)
     r=rnd(5); parts=[]
-    for i in range(64):
-        x=r.uniform(-9,10); b=r.uniform(-16,16); yy=17+2*math.sin(x/13)+r.uniform(-2.0,2.0); parts.append(dict(b=b,life=r.uniform(34,60),p=(x,yy,H(h,x,yy)+r.uniform(-.1,.6)),v=(x*.45+r.uniform(-1,1),r.uniform(-3.0,-.4),r.uniform(.5,2.2)),s0=r.uniform(.9,1.8),s1=r.uniform(3.4,7),a=r.uniform(.5,.95),rot=r.uniform(0,6),w=r.uniform(-.4,.4)))
+    for i in range(84):
+        x=r.gauss(1.4,4.6); b=r.uniform(-22,10); yy=17.6+2*math.sin(x/13)+r.uniform(-.8,2.6); parts.append(dict(b=b,life=r.uniform(44,72),p=(x,yy,H(h,x,yy)+r.uniform(-.5,.3)),v=((x-1.4)*.42+r.uniform(-.8,.8),r.uniform(-.5,1.2),r.uniform(.2,1.5)),s0=r.uniform(2.0,3.4),s1=r.uniform(5.5,10),a=r.uniform(.20,.46),rot=r.uniform(0,6),w=r.uniform(-.22,.22)))
     for i in range(26):
-        b=r.uniform(14,42); p=P(b); x=p.x+r.uniform(-2.5,2.5); y=p.y+r.uniform(0,3); parts.append(dict(b=b,life=r.uniform(20,36),p=(x,y,H(h,x,y)+.2),v=(r.uniform(-4,4),r.uniform(-1,3),r.uniform(.4,1.6)),s0=.8,s1=r.uniform(3,6),a=r.uniform(.4,.8),rot=r.uniform(0,6),w=.3))
-    dust(cam,N,parts,dust_mat(warm=(1.25,.58,.25),cool=(.42,.20,.13),sun=(.3,0,.8)))
+        b=r.uniform(14,42); p=P(b); x=p.x+r.uniform(-2.5,2.5); y=p.y+r.uniform(0,3); parts.append(dict(b=b,life=r.uniform(20,36),p=(x,y,H(h,x,y)+.2),v=(r.uniform(-4,4),r.uniform(-1,3),r.uniform(.4,1.6)),s0=1.6,s1=r.uniform(4,8),a=r.uniform(.12,.28),rot=r.uniform(0,6),w=.2))
+    dust(cam,N,parts,dust_mat(warm=(1.22,.74,.47),cool=(.80,.46,.31),sun=(.3,0,.8)))
 # ---------------------------------------------------------------- s09 : flat-out over the dry lake
 @shot('s09',48)
 def s09(sc,N):
