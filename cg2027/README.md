@@ -1,0 +1,37 @@
+# cg2027
+
+两支纯代码制作的 CoolFly CG 影片，Blender Cycles 路径追踪渲染，1920×1080，24 fps，32 秒。没有使用 Lovart、即梦或任何生成式视频／图片服务。
+
+| 影片 | 语言 | 成片 |
+|---|---|---|
+| CES 2027 宣传片，主角 Dream ST | English | `out/CoolFly_CES2027_DreamST_EN.mp4` |
+| 2027 丁未羊年春节片 | 中文 | `out/CoolFly_SpringFestival2027_ZH.mp4` |
+| 2027 丁未羊年春节片 | English | `out/CoolFly_SpringFestival2027_EN.mp4` |
+
+## 目录
+
+- `lib/`：公用工具。`build_st.py`、`build_fleet.py`、`build_pilot.py` 把官网 CAD 模型和飞行员整理成 Blender 资产；`kit.py` 是渲染设置、材质、灯光和相机；`grade.py` 调色；`synth.py` 配乐合成器；`overlay.js` 逐帧导出字幕；`comp.py` 合成并编码。
+- `ces/`：`shots.py`（影棚镜头 S01–S07）、`desert.py`（沙漠镜头 S08–S13）、`looks.py`、`type.html`、`score.py`。
+- `spring/`：`cut.py`（剪纸图形）、`world.py`（纸张材质、烫金边、山羊骨骼）、`shots.py` 与 `scenes_b.py`（全部镜头）、`looks.py`、`type.html`、`score.py`。
+
+## 流程
+
+1. 逐镜头渲染线性 EXR：`python ces/shots.py s08 --w 1440 --spp 6`，春节片同理用 `spring/shots.py n03`。
+2. 配乐：`python ces/score.py ces.wav`、`python spring/score.py spring.wav`。
+3. 字幕：`ces/type.sh <输出目录> <帧范围>`；春节片用 `lib/overlay.js spring/type.html`，末尾参数 `#zh` 或 `#en`。
+4. 合成：`python lib/comp.py ces out.mp4`、`python lib/comp.py spring out.mp4 --lang en`。
+
+脚本里的中间文件路径指向制作时的临时目录，换机器时改 `CG_WORK` 和各脚本开头的路径即可。
+
+## 素材来源
+
+- Dream ST、Dream Pro、Dream Urban：CoolFly 官方 CAD 模型，螺旋桨转动用运动模糊体替代。
+- 天空与环境光：Poly Haven（CC0）。
+- 飞行员：MakeHuman／MPFB（CC0）基础人体，头盔和飞行服为代码建模。
+- 音色：FluidR3 GM 音色库（MIT）加自写合成器。
+- 字体：Noto Sans、Noto Serif SC（OFL）。
+- 春节片旋律：《金蛇狂舞》，聂耳 1934 年改编，旋律已进入公有领域，本片为重新编曲。
+
+## 参数口径
+
+CES 片中的数字：最高速度 100 km/h（62 mph）、续航 16 min（70 kg 飞行员）、空机重量低于 115 kg（254 lb）、无需飞行执照（设计依据为美国 FAA Part 103 超轻型规则）。对外发布前请按最新批准参数再核对一次。

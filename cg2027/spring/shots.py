@@ -106,7 +106,7 @@ def sun_disc(mm,x,y,z,R,e=1.0,col=(1,.128,.0),rays=True):
     """CoolFly-orange paper sun with a cut ray collar"""
     o=sheet(disc(R),emission('sund',col,e),mm['gold'],.04,'sun',.002); o.location=(x,y,z)
     if rays:
-        n=48; g=disc(R*1.30).difference(U(*[drop((R*1.10*math.cos(2*math.pi*k/n),R*1.10*math.sin(2*math.pi*k/n)),360*k/n,R*.15,R*.045) for k in range(n)])); cm=paper('collar',(.16,.075,.02),(.16,.05,.01),(-R*1.2,R*.9),trans=0,fib=.6); cb=cm.node_tree.nodes['Principled BSDF']; cb.inputs['Emission Color'].default_value=(1,.44,.075,1); cb.inputs['Emission Strength'].default_value=1.25; q=sheet(g,cm,mm['gold'],.03,'collar',.003); q.location=(x,y-.4,z)
+        n=48; g=disc(R*1.30).difference(U(*[drop((R*1.10*math.cos(2*math.pi*k/n),R*1.10*math.sin(2*math.pi*k/n)),360*k/n,R*.15,R*.045) for k in range(n)])); cm=paper('collar',(.03,.014,.004),(.03,.010,.002),(-R*1.2,R*.9),trans=0,fib=.6); cb=cm.node_tree.nodes['Principled BSDF']; cb.inputs['Emission Color'].default_value=(1,.44,.075,1); cb.inputs['Emission Strength'].default_value=1.32; q=sheet(g,cm,mm['gold'],.03,'collar',.003); q.location=(x,y-.4,z)
         for f in(0,97): q.rotation_euler=(0,math.radians(f*.35),0); q.keyframe_insert('rotation_euler',frame=f)
         linear(q); glow('sunback',(x,y+2.5,z),(x,y,z),R*2.4,R*R*36,(1,.62,.25))
     return o
