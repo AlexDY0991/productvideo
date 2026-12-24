@@ -94,10 +94,6 @@ def lanterns(L,N,rise=.9):
         o=lantern(R); 
         def fn(f,i=i): t=f/24; o.location=(x+.12*math.sin(t*1.3+i),y,z+rise*(1+.25*math.sin(i*2.1))*t); o.rotation_euler=(math.radians(4*math.sin(t*2+i)),math.radians(5*math.sin(t*1.7+i*2)),i)
         animate(1,N,fn,[o])
-def GOAT(mm,scale=1.0,kind='red'):
-    if kind=='red': return Goat((mm['red'],mm['dark'],mm['leaf'],mm['gold']),scale)
-    if kind=='gold': return Goat((mm['goldp'],mm['goldd'],mm['red'],mm['gold']),scale)
-    g=Goat((mm['ivory'],mm['ivoryd'],mm['red'],mm['gold']),scale); return g
 def more_mats(mm):
     mm['goldp']=paper('goldp',(.80,.38,.045),trans=.10); mm['goldd']=paper('goldd',(.42,.17,.02),trans=.1); mm['ivory']=paper('ivory',(.93,.87,.75),trans=.15); mm['ivoryd']=paper('ivoryd',(.48,.38,.27),trans=.15); mm['fw1']=shine('fw1',.95); mm['fw2']=shine('fw2',.9,(1,.80,.52)); mm['fw3']=shine('fw3',1.1,(1,.22,.02)); return mm
 def shine(name,e=1.0,col=(1,.50,.13)):
@@ -113,30 +109,8 @@ def sun_disc(mm,x,y,z,R,e=1.0,col=(1,.128,.0),rays=True):
 def dawn_world(mm,sun=(0,26,6,5.5),e=1.15):
     w=bpy.context.scene.world.node_tree.nodes['Background']; w.inputs[0].default_value=(1,.62,.48,1); w.inputs[1].default_value=.13
     bg=sheet(box(-70,-20,70,45),paper('skyd',(.42,.006,.008),(.95,.22,.045),(-2,17),trans=0,fib=.4),mm['gold'],.02,'sky',.01); bg.location.y=36; x,y,z,R=sun; glow('skyl',(x,y+4,z-2),(x,36,z+4),18,3600,(1,.70,.45)); return sun_disc(mm,x,y,z,R,e)
-def craft_st(mm): return PaperCraft('st',mm)
-def ride(g,root,off,rotz,scale=1.0):
-    """goat stands in the craft's own frame: off = shelf position (craft space), rotz turns the paper plane"""
-    e=link(bpy.data.objects.new('ride',None)); e.parent=root; e.location=off; e.rotation_euler=(0,0,math.radians(rotz)); g.root.parent=e; g.root.location=(0,0,HOOF*scale); return e
 FACE_R=90   # craft yaw that points the nose to +X
-# the goat is the pilot: hips on the seat, front hooves on the controls. (hip in craft space, scale, body pitch)
-SIT=dict(hu=30,hl=-62,Hu=22,Hl=-54,fu=16,fl=6,Fu=6,Fl=12,head=-44,tail=20)
-STANDUP=dict(hu=-64,hl=6,Hu=-56,Hl=-4,fu=24,fl=8,Fu=14,Fl=14,head=-58,tail=-20)     # Urban is ridden standing, hooves on the handlebar
-SEAT={'st':((0,.35,.63),.455,36),'pro':((0,.36,.70),.51,46),'urban':((0,.86,.95),.80,66)}
-def sit(g,root,kind='st',turn=0,fill=0):
-    """turn: swings the paper towards the lens; fill: a lamp that only the goat receives"""
-    p,sc_,pit=SEAT[kind]; e=link(bpy.data.objects.new('sit',None)); e.parent=root; e.location=p; e.rotation_euler=(0,0,math.radians(-90+turn)); g.root.parent=e; g.root.scale=(sc_,)*3; g.pit=pit; g.base=STANDUP if kind=='urban' else SIT; seated(g)
-    if fill:
-        l=glow('fill_'+g.root.name,(0,0,0),(0,1,0),.7,fill,(1,.90,.78)); l.parent=e; l.location=(.5,-1.9,.9); l.rotation_mode='QUATERNION'; l.rotation_quaternion=(V((.15,0,.30))-V(l.location)).to_track_quat('-Z','Y'); l.visible_camera=False
-        c=bpy.data.collections.new('only_'+g.root.name); l.light_linking.receiver_collection=c
-        for o in g.root.children_recursive:
-            if o.type=='MESH': c.objects.link(o)
-    return e
-def seated(g,P=None,pitch=0):
-    """P adds to the resting pose; the hip joint stays on the cushion whatever the body does"""
-    k=g.root.scale[0]; a=math.radians(g.pit+pitch); hx,hz=GJ['hu']; g.pose({**g.base,**{k_:g.base.get(k_,0)+v for k_,v in (P or {}).items()}},-k*(hx*math.cos(a)-hz*math.sin(a)),-k*(hx*math.sin(a)+hz*math.cos(a)),0,g.pit+pitch)
-
-exec(open('/home/user/productvideo/cg2027/spring/scenes_b.py').read())
-exec(open('/home/user/productvideo/cg2027/spring/craft_paper.py').read())
+for q in('goat3d','toy','scenes_b'): exec(open(f'/home/user/productvideo/cg2027/spring/{q}.py').read())
 # ============================================================ driver
 if __name__=='__main__':
     ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--f',default=''); ap.add_argument('--w',type=int,default=1600); ap.add_argument('--spp',type=int,default=8); ap.add_argument('--out',default=f'{SP}/frames/spring'); ap.add_argument('--tag',default=''); a=ap.parse_args()

@@ -63,7 +63,9 @@ a=line(A,6); play(a,dizi,'dz',.155,.12); play(a,lambda m,d:pluck(m,.7,1,.78),'gz
 for i in range(16):
     t=6+i*.5; M.add('pc',dagu(1,64 if i%4 else 58),t,.30 if i%2==0 else .17); M.add('pc',ban(1,980),t+.25,.09,pan=.35); M.add('pc',paigu(210,.8),t+.375,.085,pan=-.35)
     if i%2: M.add('pc',cha(.7,.3,.05),t,.055)
-    if i<13: M.add('fx',ban(1,520),t+F(1)-.02,.16,pan=-.1); M.add('fx',whoosh(.34,700,3400,.45,.9),t+.12,.045) # hoof + leap
+for t in(6,7,8,9,12,13,14):                       # one leap a second: fore hooves on the beat, hind hooves two frames later, push off half a beat before the next
+    for dt,g_ in((0,.16),(F(1),.11),(F(2),.13),(F(3),.09)): M.add('fx',ban(1,520 if dt<F(2) else 460),t+dt,g_,pan=-.1)
+    if t<14: M.add('fx',whoosh(.42,600,3200,.45,.9),t+.46,.055)
 for t in(8,10,12): M.add('pc',xiaoluo(),t,.075,pan=.25)
 bass=[(6,38),(7,38),(8,43),(9,38),(10,43),(11,45),(12,47),(13,45)]
 for t,m in bass:
@@ -76,14 +78,14 @@ M.add('fx',daluo(1.0,4.0,112),14.0,.26); M.add('fx',boom(2.2,90,34,.6),14,.45)
 w=noise(2.3,1); M.add('wind',shape(w,lambda f,t:np.exp(-((np.log2(f)-np.log2(620+260*np.sin(t*2.1)))/.9)**2))*env(int(2.3*SR),.5,9,1,.4),14,.17)
 M.add('dz',dizi(88,.95,.8,vib=.018),14.98,.055,pan=.2); M.add('gz',yang(93,2),15.0,.05)
 # ---------------------------------------------------------------- 16-22 s: call (machine) and answer (goat)
-M.add('prop',props(2.6,lambda t:14+92*np.clip(t/1.5,0,1)**.9,lambda t:np.clip(t/.9,0,1)**1.2),16+F(48+36),.22)      # rotors turn only once the goat sits
+M.add('prop',props(2.6,lambda t:14+92*np.clip(t/1.5,0,1)**.9,lambda t:np.clip(t/.9,0,1)**1.2),16+F(87),.22)      # rotors turn only once the goat sits
 for k,m in enumerate((86,93)): M.add('fx',yang(m,1.0),16+F(16+2*k),.05,pan=.3)                 # lamps on: the parked aircraft wakes
 call=line(B1,16,62)+line(B2,20,62); ans=line(B1r,18,74)+line(B2r,21,74)
 for t,m,d in call: f=float(m2f(m)); x=supersaw(f,d+.1,5,.006); x=np.stack([sweep_lp(q,lambda t:700+2600*np.exp(-t/.14),1.4,2) for q in x])*env(int((d+.1)*SR),.012,.3,.7,.07); M.add('br',x,t,.18)
 br=[(t,m-12,d,104) for t,m,d in call]+[(t,m,d,100) for t,m,d in call]; play(ans,suona,'sn',.115,.15); play(ans,lambda m,d:pluck(m,.6,1,.8),'gz',.15,-.2); play(ans,dizi,'dz',.10,.2,12)
 for t in(16,16.5,17,17.5,20,20.5): M.add('pc',dagu(1,54,1.3),t,.42); M.add('fx',boom(1,100,40,.22),t,.20)
 for t in(18,18.25,18.375,18.5,18.75,19,19.25,19.5,21,21.25,21.5): M.add('pc',paigu(230 if (t*4)%2 else 175),t,.17,pan=.3); M.add('pc',xiaoluo(.7),t,.045 if (t*2)%1 else .075,pan=.3); M.add('pc',ban(),t,.08)
-M.add('fx',whoosh(1.0,350,4200,.55,1),18.35,.16); M.add('fx',boom(1.2,120,44,.25),16+F(48+29),.36); M.add('fx',modal([210,340,515,830],[1,.7,.5,.3],[.25,.18,.12,.08],.8),16+F(48+29),.07) # lands in the seat
+M.add('fx',whoosh(1.15,350,4200,.60,1),18.0,.16); M.add('fx',boom(1.2,120,44,.25),16+F(75),.36); M.add('fx',modal([210,340,515,830],[1,.7,.5,.3],[.25,.18,.12,.08],.8),16+F(75),.07) # lands in the seat
 M.add('fx',riser(1.9,220,9000),20.1,.17)
 for i,t in enumerate(np.linspace(21.5,21.97,12)): M.add('pc',dagu(.5+.05*i,66,.5),t,.24); M.add('pc',cha(.4+.05*i,.2,.05),t,.06)
 # ---------------------------------------------------------------- 22-29 s: sunrise, everybody

@@ -7,7 +7,7 @@ from grade import load,grade
 a=argparse.ArgumentParser(); a.add_argument('film'); a.add_argument('out'); a.add_argument('--lang',default='zh'); a.add_argument('--range',default='0-767'); a.add_argument('--crf',default='14'); a.add_argument('--check',action='store_true'); a.add_argument('--procs',type=int,default=3); a.add_argument('--noaudio',action='store_true'); a.add_argument('--stills',default='')
 o=a.parse_args(); sys.path.insert(0,f'{ROOT}/{o.film}'); from looks import LOOK
 CES=[('s01',0,48),('s02',48,72),('s03',72,96),('s04',96,144),('s05',144,240),('s06',240,288),('s07a',288,312),('s07b',312,336),('s08',336,384),('s09',384,432),('s10',432,480),('s11',480,528),('s12',528,588),('s13',588,660)]
-SPR=[('n01',0,96),('n02',96,144),('n03',144,240),('n04',240,288),('n05',288,384),('n07',384,432),('n08',432,480),('n09',480,528),('n10',528,576),('n11',576,624),('n12',624,696),('n13'+o.lang,696,768)]
+SPR=[('n01',0,96),('n02',96,144),('n03',144,240),('n04',240,288),('n05',288,384),('n07',384,432),('n08a',432,452),('n08b',452,480),('n09',480,528),('n10',528,576),('n11',576,624),('n12',624,696),('n13'+o.lang,696,768)]
 TL=CES if o.film=='ces' else SPR; OV=f'{S}/ov_{o.film}'+('' if o.film=='ces' else '_'+o.lang); WAV=f'{S}/work/{o.film}.wav'; W,H=1920,1080
 def plate(shot,l,n):
     d=f'{S}/frames/{o.film}/{shot}'

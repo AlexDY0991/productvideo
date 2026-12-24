@@ -12,7 +12,7 @@
 
 - `lib/`：公用工具。`build_st.py`、`build_fleet.py` 把官网 CAD 模型整理成 Blender 资产；`kit.py` 是渲染设置、材质、灯光和相机；`grade.py` 调色；`synth.py` 配乐合成器；`overlay.js` 逐帧导出字幕；`comp.py` 合成并编码。
 - `ces/`：`shots.py`（影棚镜头 S01–S07）、`desert.py`（沙漠镜头 S08–S13）、`looks.py`、`type.html`、`score.py`。
-- `spring/`：`cut.py`（剪纸图形）、`world.py`（纸张材质、烫金边、山羊骨骼）、`craft_paper.py`（剪纸飞行器）、`shots.py` 与 `scenes_b.py`（全部镜头）、`looks.py`、`type.html`、`score.py`。
+- `spring/`：`cut.py`（剪纸图形）、`world.py`（纸张材质、烫金边、山和云）、`goat3d.py`（三维毛绒山羊：骨骼、毛发、表情、跳跃和坐姿）、`toy.py`（喷漆描金的 Dream ST、另外两款机型、叠纸山峰）、`shots.py` 与 `scenes_b.py`（全部镜头）、`looks.py`、`type.html`、`score.py`。
 
 ## CES 片的叙事规则
 
@@ -29,7 +29,11 @@
 
 山羊就是飞行员，规则和 CES 片一致：座位空着时，飞机停在山顶、旋翼不转；山羊跳进座位，旋翼才启动。最后三款机型同框，每架都有一只山羊在开（Urban 是站着扶把手）。
 
-飞行器和山羊是同一种剪纸，不用写实模型。轮廓由 `lib/silhouette.py` 从真实机型的侧面投影裁出，存在 `spring/side.json`；`spring/craft_paper.py` 把它们分层，刻云纹、衬金箔，旋翼转动用剪纸旋风线表现。
+画风是一套桌面定格布景：主角是立体的，背景是剪纸。
+
+- 山羊是带骨骼的三维角色，有真实毛发，会眨眼、转头、甩耳朵，围巾随动作摆。它跳进座舱后，背靠座椅，前蹄握住操纵杆，后蹄踩在脚踏位置。
+- 飞行器用真实机型模型，换成亮面漆，整流罩上描金云纹，和山羊像同一套手工布景里的东西。云纹取自 `lib/silhouette.py` 从机型侧面投影得到的轮廓（`spring/side.json`）。
+- 山羊落脚的山峰是一层层叠起来的立体纸山；远山、云、窗花、灯笼、烟花是平面剪纸。
 
 ## 流程
 
