@@ -56,7 +56,7 @@ for tt in kt:
     k=round((tt-14)/.5)
     if k%2==1: M.add('snare',clap(),tt,.17); M.add('snare',bp(noise(.3),150,900)*np.exp(-T(.3)/.06),tt,.16)
     M.add('hat',hat(.2,.05,7000),tt+.25,.075); M.add('hat',hat(.06,.012,9000),tt+.125,.035,pan=.4); M.add('hat',hat(.06,.012,9000),tt+.375,.045,pan=-.4)
-# tom fill into the pilot shot and out of it
+# tom fill into the canyon shot and out of it
 for i,(t,f) in enumerate(((21.5,120),(21.625,120),(21.75,95),(21.875,80),(24.0,130),(24.125,110),(24.25,92),(24.375,76))): M.add('snare',kick(.4,f*1.7,f,.3,.14),t,.42,pan=.5-(i%4)*.33)
 # ---------------------------------------------------------------- sound design locked to picture
 def clank(f=420,d=.9,g=1): return modal([f,f*1.48,f*2.31,f*3.7,f*5.1,f*7.3],[1,.8,.7,.5,.35,.2],[.20,.16,.12,.08,.05,.03],d,.0008)+.7*hp(noise(d),2500)*np.exp(-T(d)/.006)
@@ -77,18 +77,20 @@ def props(d,rate,level,seed=1):
     for i in range(8):
         f=bpf*(1+.035*(r.random()-.5))*(1+.006*np.sin(2*np.pi*(1.1+r.random())*t+i)); ph=2*np.pi*np.cumsum(f)/SR; s=sum(a*np.sin(k*ph+r.random()*6) for k,a in((1,1),(2,.55),(3,.34),(4,.2),(6,.12))); p=r.random(); L[0]+=s*np.cos(p*np.pi/2); L[1]+=s*np.sin(p*np.pi/2)
     w=bp(noise(d,1),400,5200)*(.6+.4*np.sin(2*np.pi*np.cumsum(bpf*.5)/SR)); return (L*.16+w*.42)*lv
-M.add('prop',props(3.75,lambda t:18+92*np.clip((t-.5)/2.9,0,1)**1.6,lambda t:np.clip((t-.4)/3.1,0,1)**1.8*np.clip((3.72-t)/.05,0,1)),10,.22)
+# the lens slides over the headrest into the seat, a belt clicks, only then do the rotors start
+M.add('fx',whoosh(.62,260,1700,.62,.8),12.0,.17); M.add('fx',boom(.9,85,46,.2),12+F(14),.24); M.add('fx',clank(900,.25),12+F(17),.10); M.add('fx',modal([2300,3900],[1,.5],[.03,.02],.1),12+F(18.5),.12)
+M.add('prop',props(1.30,lambda t:16+96*np.clip(t/1.22,0,1)**1.25,lambda t:np.clip(t/1.15,0,1)**1.1*np.clip((1.29-t)/.04,0,1)),12.45,.25)
 M.add('fx',riser(2.0,180,9000,110),11.75,.30)
 # drop
 M.add('fx',boom(3.4,120,30,1.1),14,.75); M.add('fx',hp(noise(2.4,1),2500)*np.exp(-T(2.4)/.55),14,.16)
 fly=lambda d,pk,lo,hi:props(d,lambda t:hi-(hi-lo)/(1+np.exp(-(t-pk)/.09)),lambda t:np.exp(-((t-pk)/.42)**2)+.10,3)
 M.add('prop',fly(2.0,1.72,84,128),14,.34); M.add('prop',props(2,lambda t:112+0*t,lambda t:.55+0*t,4),16,.18); M.add('prop',props(2,lambda t:98+0*t,lambda t:.30+0*t,5),18,.16); M.add('prop',props(2,lambda t:108+0*t,lambda t:.5+0*t,6),20,.18); M.add('prop',props(2.5,lambda t:96+0*t,lambda t:.42+0*t,7),22,.16)
-M.add('prop',props(3.0,lambda t:100-22*np.clip((t-1.8)/.9,0,1),lambda t:(.75-.2*np.clip(t/1.5,0,1))*np.clip((3.0-t)/.9,0,1)),24.5,.20)
+# parked from here on: no rotor sound under the last shot
 w=noise(8.5,1); M.add('wind',shape(w,lambda f,t:np.exp(-((np.log2(f)-np.log2(520+240*np.sin(t*1.3)))/1.2)**2)),14,.13)
 for t in(16,18,20,22): M.add('fx',whoosh(.55,500,6500,.8,.9),t-.44,.20); M.add('fx',boom(1.5,110,36,.35),t,.34)
 for t0 in(16+F(2),18+F(2)): 
     for i in range(7): M.add('tick',modal([2600,4100],[1,.5],[.012,.008],.05),t0+i*.07*(1+.12*i),.07)
-M.add('fx',whoosh(1.4,900,220,.25,1.1,p=1),24.5,.16); M.add('fx',boom(1.8,70,34,.5),24.5+F(58),.34); M.add('fx',clank(170,.8),24.5+F(58),.10)
+M.add('fx',whoosh(1.4,900,220,.25,1.1,p=1),24.5,.16); M.add('fx',boom(2.2,70,34,.5),24.5,.30); M.add('fx',modal([146.8,220,293.7],[1,.5,.3],[1.2,.9,.7],2.4),24.5+F(8),.06)
 M.add('fx',riser(.9,400,9000),26.6,.20); M.add('fx',whoosh(.7,300,5000,.7,1.0),27.0,.30)
 M.add('fx',boom(4,130,29,1.3),27.5,.85); M.add('fx',hp(noise(3,1),3000)*np.exp(-T(3)/.7),27.5,.14); M.add('fx',clank(98,2.5),27.5,.12)
 M.add('sub',np.sin(2*np.pi*43.65*T(4.4))*env(int(4.4*SR),.02,1.6,.0,.5),27.5,.30)

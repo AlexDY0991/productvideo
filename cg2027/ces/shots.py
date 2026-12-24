@@ -23,7 +23,7 @@ def power(l,pts): keyval(l.data,'energy',pts)
 # ============================================================ STUDIO
 @shot('s01',48)
 def s01(sc,N):
-    c=Craft(pilot=False); gloss_floor()
+    c=Craft(); gloss_floor()
     a=area('sweep',(0,0,1.9),(0,-1.1,.6),.16,150,(1,.98,.95),sy=2.6); 
     def fn(u,f): a.location=(.15,lerp(1.4,-2.5,smooth(u)),1.55); aim(a,(0,-1.25,.62))
     move(a,N,fn); power(a,[(1,0),(8,22),(30,75),(48,60)])
@@ -32,20 +32,20 @@ def s01(sc,N):
     cam=camera(70,1.7); cam_anim(cam,N,mix((-.80,-2.15,.80),(-.42,-2.28,.93),lambda u:u),mix((-.12,-1.36,.63),(.0,-1.40,.655),lambda u:u),focus=lambda u:(-.02,-1.50,.655))
 @shot('s02',24)
 def s02(sc,N):
-    c=Craft(pilot=False); gloss_floor()
+    c=Craft(); gloss_floor()
     a=area('sweep',(0,0,2),(0,0,1),.10,60,(1,.97,.93),sy=2.2)
     move(a,N,lambda u,f:(setattr(a,'location',(lerp(-1.5,1.2,u),-.4,2.0)),aim(a,(0,.2,1.1))))
     area('rim',(1.8,2.6,1.7),(0,.3,1.1),.3,80,(1,.55,.27),sy=2); area('cool',(-2.6,1.2,1.0),(0,.3,1),.3,34,(.6,.77,1),sy=2)
     cam=camera(70,1.8); cam_anim(cam,N,mix((-.98,-.95,1.42),(-.78,-1.05,1.44),lambda u:u),mix((-.06,.40,1.10),(-.01,.42,1.11),lambda u:u),focus=lambda u:V((-.30,.05,1.24)).lerp(V((-.12,.52,1.05)),smooth(prog(u,.25,.7))))
 @shot('s03',24)
 def s03(sc,N):
-    c=Craft(pilot=False); gloss_floor(); led=bpy.data.materials['st_led'].node_tree.nodes['Principled BSDF']; keyval(led,"inputs['Emission Strength']",[(1,0),(8,0),(9,16),(14,8)])
+    c=Craft(); gloss_floor(); led=bpy.data.materials['st_led'].node_tree.nodes['Principled BSDF']; keyval(led,"inputs['Emission Strength']",[(1,0),(8,0),(9,16),(14,8)])
     a=area('sweep',(0,0,2),(0,0,1),.12,46,(1,.98,.95),sy=1.5); move(a,N,lambda u,f:(setattr(a,'location',(lerp(2.4,1.0,u),-1.9,1.75)),aim(a,(1.16,-1.14,.62))))
     area('rim',(.2,.3,1.25),(1.16,-1.14,.6),.25,34,(1,.55,.27),sy=1.6); area('cool',(2.9,-.2,.7),(1.16,-1.14,.55),.2,16,(.6,.77,1),sy=1.4)
     cam=camera(80,2.0); cam_anim(cam,N,mix((2.02,-2.02,.86),(1.90,-2.12,.80),lambda u:u),mix((1.13,-1.14,.60),(1.13,-1.14,.58),lambda u:u),focus=lambda u:(1.24,-1.22,.58))
 @shot('s04',48)
 def s04(sc,N):
-    c=Craft(pilot=False); gloss_floor()
+    c=Craft(); gloss_floor()
     a=area('top',(0,.35,2.25),(0,.35,.5),.55,0,(1,.97,.93),sy=1.1); power(a,[(1,0),(3,0),(5,46),(7,10),(10,62),(48,62)])
     b=area('front',(0,-2.6,1.9),(0,.4,.7),.9,0,(1,1,1),sy=.35); power(b,[(1,0),(10,3),(30,13)])
     r=area('rl',(2.2,2.0,1.4),(0,.4,.9),.25,0,(1,.55,.27),sy=2); power(r,[(1,3),(24,48)]); q=area('rr',(-2.2,2.0,1.4),(0,.4,.9),.25,0,(1,.55,.27),sy=2); power(q,[(1,3),(24,48)])
@@ -60,7 +60,7 @@ def anchors(cam,pts,N,name):
     json.dump(out,open(f'{SP}/work/anchors_{name}.json','w'))
 @shot('s05',96)
 def s05(sc,N):
-    c=Craft(pilot=False); d=c.d; obs=[]; Z=.80
+    c=Craft(); d=c.d; obs=[]; Z=.80
     order=['st_cowlF','st_cowlR','st_panelL','st_panelR','st_seat','st_seatpan','st_arm_FL','st_arm_RR','st_arm_FR','st_arm_RL','st_battery']
     def ex(f,i):
         f=f-1; o=back(prog(f,2+i*1.1,24+i*1.1),1.15); drift=1+.05*prog(f,24,80); cl=inq(prog(f,72+i*.55,83+i*.35),3); return o*drift*(1-cl)
@@ -105,24 +105,30 @@ def s06(sc,N):
     keyval(p['fin'],"inputs['Strength']",[(1,0),(20,0),(23,3.6),(26,1.4),(30,3.0),(48,3.2)])
     for o in halo(): power(o,[(1,1.5),(20,3),(24,44),(48,40)])
     A,B=sides(); power(A,[(1,10),(20,20),(24,200)]); power(B,[(1,8),(20,14),(24,130)])
-    def fn(f):
-        for i,o in enumerate(c.props): o.rotation_euler.z=math.radians((1 if i%2 else -1)*(i*37+ .55*max(0,f-14)**2))
-    animate(1,N,fn,c.props)
+    for i,o in enumerate(c.props): o.rotation_euler.z=math.radians(i*37)   # parked: rotors stay still while the seat is empty
     q=area('front',(-1.8,-6.5,2.6),(0,0,.7),2.2,0,(1,.97,.94),sy=.8); nofloor(q); power(q,[(1,0),(20,0),(25,85),(48,85)]); cam=camera(42,4); cam_anim(cam,N,mix((-3.4,-9.0,5.6),(-1.5,-8.9,2.35),smoother),mix((0,-1.5,.2),(0,-1.25,.62),smoother),focus=lambda u:(0,-1.0,.6))
+EYE=V((0,.40,1.13))   # pilot's eye point, craft space
+def seat_hall():   # hall lighting for the two shots from the seat
+    p=hall(16); halo(3.8,1.8,.4,420); area('l',(2.4,.6,2.4),(0,.6,.9),.3,150,(1,.55,.27),sy=2.0); area('r',(-2.4,.6,2.4),(0,.6,.9),.3,110,(.62,.78,1),sy=2.0); return p
 @shot('s07a',24)
 def s07a(sc,N):
-    c=Craft(smear=True); c.spin(1,N); p=hall(16); h=c.helmet
-    def fn(f): u=smoother(prog(f,2,20)); h.rotation_euler=(c.hrot.x+math.radians(lerp(13,-1,u)),0,math.radians(lerp(20,-6,u)))
-    animate(1,N,fn,[h])
-    halo(3.6,1.3,.4,190); area('l',(2.0,.9,1.3),(0,.3,1.0),.22,46,(1,.5,.22),sy=1.8); area('r',(-2.0,.4,1.4),(0,.3,1.),.22,26,(.6,.78,1),sy=1.8); area('strip',(.7,-2.6,1.7),(0,.3,1.05),1.4,12,(1,1,1),sy=.10)
-    cam=camera(80,2.0); cam_anim(cam,N,mix((-.30,-1.72,1.40),(-.20,-1.50,1.37),lambda u:u),mix((0,.22,1.06),(0,.22,1.07),lambda u:u),focus=lambda u:(0,.14,1.08))
+    """take the seat: the lens travels over the headrest and stops where the pilot's eyes would be. nobody is ever in frame"""
+    c=Craft(); c.root.rotation_euler.z=math.pi; p=seat_hall(); keyval(p['fin'],"inputs['Strength']",[(1,1.3),(12,1.5),(16,3.4),(18,2.4),(24,3.6)])
+    def fn(f):
+        for i,o in enumerate(c.props): o.rotation_euler.z=math.radians((1 if i%2 else -1)*(i*37+.42*max(0,f-11)**2))
+    animate(1,N,fn,c.props)
+    cam=camera(21,4); cam.parent=c.root; u_=lambda f:smooth(prog(f,-7,14))
+    def cf(f): u=u_(f); cam.location=V((0,2.35,1.20)).lerp(EYE,u); aim(cam,(0,-3,lerp(1.02,.72,u)))
+    animate(1,N,cf,[cam])
+    for f in range(0,N+2): cam.data.dof.focus_distance=lerp(1.7,3.2,u_(f)); cam.data.dof.keyframe_insert('focus_distance',frame=f)
 @shot('s07b',24)
 def s07b(sc,N):
-    c=Craft(smear=True); c.spin(1,N,83); p=hall(18)
-    def fn(f): u=prog(f,5,30); z=.62*u*u; c.root.location=(0,0,z); c.root.rotation_euler=(math.radians(2.2*math.sin(f*.21)*u),math.radians(1.4*math.sin(f*.33+1)*u),0)
-    animate(1,N,fn,[c.root])
-    halo(); sides(200,130); nofloor(area('front',(-2.4,-5.5,1.0),(0,-.6,.8),2.2,95,(1,.97,.94),sy=.8))
-    cam=camera(30,3.2); cam_anim(cam,N,mix((-1.9,-4.6,.18),(-1.7,-4.2,.24),lambda u:u),mix((0,-.4,.66),(0,-.4,1.0),smooth),focus=lambda u:(-.3,-1.2,.6))
+    """lift-off, from the seat"""
+    c=Craft(smear=True); c.spin(1,N,83); p=seat_hall(); keyval(p['fin'],"inputs['Strength']",[(1,3.6),(24,6.0)])
+    def fn(f): u=prog(f,1,30); c.root.location=(0,0,2.1*u**2.2); c.root.rotation_euler=(math.radians(lerp(0,-4,smooth(prog(f,3,20)))+.35*math.sin(f*2.1)*u),math.radians(.5*math.sin(f*1.7)*u),math.pi)
+    animate(1,N,fn,[c.root]); cam=camera(21,4); cam.parent=c.root
+    def cf(f): k=prog(f,1,12); cam.location=EYE+V((.003*math.sin(f*2.9),0,.004*math.sin(f*3.7)))*k; aim(cam,(0,-3,.72))
+    animate(1,N,cf,[cam]); cam.data.dof.focus_distance=3.2
 # ============================================================ DESERT
 exec(open('/home/user/productvideo/cg2027/ces/desert.py').read())
 # ============================================================ driver

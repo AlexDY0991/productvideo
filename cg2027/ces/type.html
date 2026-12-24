@@ -23,19 +23,21 @@ window.draw=f=>{H='';
  call(f,144,'batt',{a:192,b:218,dx:-120,dy:130,t:'Main + backup battery',s:'All-electric',side:'l'});
  // S06 name
  T(f,'Dream ST',{x:120,y:96,z:132,w:600,a:263,b:287,tr:-.025}); T(f,'Single-seat electric VTOL',{x:128,y:246,z:36,w:400,a:266,b:287,op:.9,tr:0});
+ // S07 the viewer sits down
+ T(f,'Take your seat.',{x:128,y:842,z:92,w:500,a:294,b:329});
  // S09 speed
- {const n=Math.round(62*ex(P(f,386,404)));if(f>=386)T(f,`${n}<span style="font-size:.42em;font-weight:500;letter-spacing:0;margin-left:.16em">mph</span>`,{x:112,y:742,z:230,w:600,a:386,b:431,tr:-.04});T(f,'Top speed (100 km/h)',{x:126,y:968,z:32,w:400,a:392,b:431,tr:0,op:.92})}
+ {const n=Math.round(62*ex(P(f,386,404)));if(f>=386)T(f,`${n}<span style="font-size:.42em;font-weight:500;letter-spacing:0;margin-left:.16em">mph</span>`,{x:1800,y:742,z:230,w:600,a:386,b:431,tr:-.04,al:'r'});T(f,'Top speed (100 km/h)',{x:1796,y:968,z:32,w:400,a:392,b:431,tr:0,op:.92,al:'r'})}
  // S10 endurance
  {const n=Math.round(16*ex(P(f,434,448)));if(f>=434)T(f,`${n}<span style="font-size:.42em;font-weight:500;letter-spacing:0;margin-left:.16em">min</span>`,{x:112,y:742,z:230,w:600,a:434,b:479,tr:-.04});T(f,'Flight time, with a 70 kg pilot',{x:126,y:968,z:32,w:400,a:440,b:479,tr:0,op:.92})}
  // S11 weight
- if(f>=482){T(f,'Under',{x:122,y:724,z:62,w:500,a:482,b:527,tr:-.01});T(f,`254<span style="font-size:.42em;font-weight:500;letter-spacing:0;margin-left:.16em">lb</span>`,{x:114,y:790,z:172,w:600,a:484,b:527,tr:-.04});T(f,'Empty weight (115 kg)',{x:126,y:968,z:32,w:400,a:488,b:527,tr:0,op:.92})}
+ if(f>=482){T(f,'Under',{x:124,y:664,z:78,w:500,a:482,b:527,tr:-.01});T(f,`254<span style="font-size:.42em;font-weight:500;letter-spacing:0;margin-left:.16em">lb</span>`,{x:112,y:742,z:230,w:600,a:484,b:527,tr:-.04});T(f,'Empty weight (115 kg)',{x:126,y:968,z:32,w:400,a:488,b:527,tr:0,op:.92})}
  // S12 licence
- T(f,'No pilot certificate',{x:1800,y:72,z:80,w:600,a:532,b:587,al:'r',tr:-.02});T(f,'required.',{x:1800,y:162,z:80,w:600,a:535,b:587,al:'r',tr:-.02});T(f,'Designed to FAA Part 103 ultralight rules (U.S.)',{x:1800,y:272,z:30,w:400,a:541,b:587,al:'r',tr:0,op:.95});
+ T(f,'No pilot certificate required.',{x:960,y:92,z:76,w:600,a:532,b:587,al:'c',tr:-.02});T(f,'Designed to FAA Part 103 ultralight rules (U.S.)',{x:960,y:192,z:30,w:400,a:540,b:587,al:'c',tr:0,op:.95});
  // S13 line
  T(f,'YOUR FLIGHT',{x:942,y:120,z:112,w:700,st:90,a:624,b:657,al:'r',tr:-.005});T(f,'STARTS HERE.',{x:978,y:120,z:112,w:700,st:90,a:636,b:657,tr:-.005});
- if(f>=340&&f<=655)H+=`<div class=l style="right:40px;bottom:30px;font-size:17px;font-weight:400;opacity:${.62*P(f,340,346)*(1-P(f,648,655))};text-shadow:0 0 8px rgba(0,0,0,.6)">Computer-generated imagery</div>`;
+ if(f>=340&&f<=655)H+=`<div class=l style="${f>=384&&f<432?'left:128px':'right:40px'};bottom:30px;font-size:17px;font-weight:400;opacity:${.62*P(f,340,346)*(1-P(f,648,655))};text-shadow:0 0 8px rgba(0,0,0,.6)">Computer-generated imagery</div>`;
  // S13 -> S14 : the ring opens until the brand colour owns the frame
- if(f>=650){const u=io(P(f,650,662)),R=lerp(0,1500,u);H+=`<svg class=f width=1920 height=1080><ellipse cx=${lerp(930,960,u)} cy=${lerp(640,540,u)} rx=${R} ry=${R*lerp(.30,1,u)} fill="${OR}"/></svg>`}
+ if(f>=650){const u=io(P(f,650,662)),R=lerp(0,1500,u);H+=`<svg class=f width=1920 height=1080><ellipse cx=${lerp(930,960,u)} cy=${lerp(690,540,u)} rx=${R} ry=${R*lerp(.30,1,u)} fill="${OR}"/></svg>`}
  if(f>=660){const g=f=>ex(f);const lw=700,lh=lw*357/1709,u=io(P(f,660,672));const up=io(P(f,684,698));const cy=lerp(540,372,up);
   H+=`<div id=end style="background:${f>=662?OR:'transparent'}"><div class=l style="left:960px;top:${cy}px;transform:translate(-50%,-50%);width:${lw}px;height:${lh}px;clip-path:inset(0 ${(1-u)*100}% 0 0)">${LOGO}</div></div>`;
   T(f,'CES 2027',{x:960,y:560,z:104,w:700,a:690,b:9999,al:'c',c:INK,sh:0,tr:-.02});

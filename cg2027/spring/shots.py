@@ -113,7 +113,7 @@ def sun_disc(mm,x,y,z,R,e=1.0,col=(1,.128,.0),rays=True):
 def dawn_world(mm,sun=(0,26,6,5.5),e=1.15):
     w=bpy.context.scene.world.node_tree.nodes['Background']; w.inputs[0].default_value=(1,.62,.48,1); w.inputs[1].default_value=.13
     bg=sheet(box(-70,-20,70,45),paper('skyd',(.42,.006,.008),(.95,.22,.045),(-2,17),trans=0,fib=.4),mm['gold'],.02,'sky',.01); bg.location.y=36; x,y,z,R=sun; glow('skyl',(x,y+4,z-2),(x,36,z+4),18,3600,(1,.70,.45)); return sun_disc(mm,x,y,z,R,e)
-def craft_st(lite=False): c=Craft(lite=lite,pilot=False,smear=True); return c
+def craft_st(lite=False): c=Craft(lite=lite,smear=True); return c
 class Fleet(Craft):
     """Pro / Urban with the same interface as Craft"""
     def __init__(s,kind):

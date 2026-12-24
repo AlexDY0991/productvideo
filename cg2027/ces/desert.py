@@ -49,7 +49,7 @@ def s08(sc,N):
     sm=sand_mat(1.0); haze(sm,(.62,.30,.19),700,.85); terrain(h,sm,(-34,34,-6,62),(760,760)); rk=rock_mat(); haze(rk,(.60,.30,.22),1500,.92); mountains(1100,150,3,(100,260),rk)
     z0=H(h,0,17)
     P=lambda f:V(cat([(-3,(2.6,23,z0-.7)),(5,(1.9,18.6,z0+.7)),(16,(1.2,14.6,z0+1.5)),(28,(.2,10.0,z0+.9)),(38,(-1.0,4.6,z0-.5)),(49,(-2.8,-4.2,z0-1.5))],f))
-    def fn(f): p=P(f); v=P(f+.5)-P(f-.5); c.root.location=p; c.root.rotation_euler=(math.radians(cat([(0,-14),(10,-2),(24,9),(40,15),(48,10)],f)),math.radians(cat([(0,8),(16,-6),(34,-13),(48,-20)],f)),math.radians(cat([(0,6),(20,2),(48,-10)],f)))
+    def fn(f): p=P(f); v=P(f+.5)-P(f-.5); c.root.location=p; c.root.rotation_euler=(math.radians(cat([(0,-15),(10,-13),(24,-8),(40,-5),(48,-5)],f)),math.radians(cat([(0,8),(16,-6),(34,-13),(48,-20)],f)),math.radians(cat([(0,6),(20,2),(48,-10)],f)))
     animate(1,N,fn,[c.root]); g=H(h,.8,-1)
     fill(c,(-2.0,-4.5,.2),240,(1,.74,.52),2.2); cam=camera(50,4); cz=g+1.0
     def cf(f): cam.location=(.9+.012*math.sin(f*1.1),-1+f*.018,cz+.01*math.sin(f*1.7)); aim(cam,P(f).lerp(V((0,17,z0)),lerp(.5,.0,smooth(prog(f,0,40))))+V((0,0,.55)),math.radians(-2))
@@ -61,33 +61,33 @@ def s08(sc,N):
     for i in range(26):
         b=r.uniform(14,42); p=P(b); x=p.x+r.uniform(-2.5,2.5); y=p.y+r.uniform(0,3); parts.append(dict(b=b,life=r.uniform(20,36),p=(x,y,H(h,x,y)+.2),v=(r.uniform(-4,4),r.uniform(-1,3),r.uniform(.4,1.6)),s0=1.6,s1=r.uniform(4,8),a=r.uniform(.12,.28),rot=r.uniform(0,6),w=.2))
     dust(cam,N,parts,dust_mat(warm=(1.22,.74,.47),cool=(.80,.46,.31),sun=(.3,0,.8)))
-# ---------------------------------------------------------------- s09 : flat-out over the dry lake
+# ---------------------------------------------------------------- s09 : flat-out over the dry lake, camera clamped to the airframe
 @shot('s09',48)
 def s09(sc,N):
-    c=Craft(smear=True); c.spin(1,N,101); sky('industrial_sunset_02_puresky',34,.8,9,(1,.52,.22),el=8,amb=.9,cap=8)
+    c=Craft(smear=True); c.spin(1,N,101); sky('industrial_sunset_02_puresky',-66,.8,9,(1,.52,.22),el=8,amb=.9,cap=8)
     pm=playa_mat(); haze(pm,(.75,.42,.24),650,.9); h=lambda X,Y:.05*fbm(X/6,Y/6,3,4)+.35*fbm(X/70,Y/70,9,3)-.2
-    terrain(h,pm,(-30,30,-60,40),(300,500),drop=.04); rk=rock_mat(); haze(rk,(.72,.42,.28),1300,.9); mountains(800,120,11,(60,300),rk)
+    terrain(h,pm,(-30,30,-60,40),(300,500),drop=.04); rk=rock_mat(); haze(rk,(.72,.42,.28),1300,.9); mountains(800,120,11,(-120,120),rk)
     Y=lambda f:18-f*1.16
     def fn(f): c.root.location=(0,Y(f),1.55+.10*math.sin(f*.17)); c.root.rotation_euler=(math.radians(13+1.2*math.sin(f*.23)),math.radians(2.0*math.sin(f*.19)),math.radians(1.2*math.sin(f*.11)))
-    fill(c,(-4.2,-1.6,1.2),190,(1,.80,.60),2.4); cam=camera(44,4)
-    def cf(f): u=prog(f,1,N); cam.location=(-6.6+.02*math.sin(f*1.9),Y(f)+lerp(-3.2,1.0,u),1.75+.012*math.sin(f*2.3)); aim(cam,(0,Y(f)+lerp(-.35,.35,u),1.62),math.radians(lerp(-2,1,u)))
-    animate(1,N,fn,[c.root]); animate(1,N,cf,[cam])
-    for f in range(0,N+2): cam.data.dof.focus_distance=5.9; cam.data.dof.keyframe_insert('focus_distance',frame=f)
+    fill(c,(-3.4,1.4,1.6),70,(1,.80,.60),2.0,(-.8,-1.0,.6)); cam=camera(20,7); cam.parent=c.root
+    def cf(f): j=lambda a,w:a*math.sin(f*w); cam.location=(-1.62+j(.004,2.3),.62+j(.003,1.9),.96+j(.005,2.9)); aim(cam,(-.66,-3,.42),math.radians(j(.25,1.7)))
+    animate(1,N,fn,[c.root]); animate(1,N,cf,[cam]); cam.data.dof.focus_distance=2.2
     r=rnd(8); parts=[]
     for i in range(170):
         b=r.uniform(-26,46); y=Y(b)+r.uniform(-1.6,2.0); parts.append(dict(b=b,life=r.uniform(26,50),p=(r.uniform(-1.8,2.2),y,r.uniform(.0,.25)),v=(r.uniform(-2.4,2.4),r.uniform(-9,-2),r.uniform(.3,1.3)),s0=r.uniform(.7,1.6),s1=r.uniform(3,6),a=r.uniform(.45,.9),rot=r.uniform(0,6),w=r.uniform(-.5,.5)))
     dust(cam,N,parts,dust_mat(warm=(1.3,.68,.34),cool=(.45,.24,.16),sun=(.3,0,.8)))
-# ---------------------------------------------------------------- s10 : straight down, long shadow
+# ---------------------------------------------------------------- s10 : only the shadow
 @shot('s10',48)
 def s10(sc,N):
-    c=Craft(smear=True); c.spin(1,N,89); sky('qwantani_sunset_puresky',28,.7,11,(1,.56,.27),el=28,amb=1.25,cap=6)
-    base=dunes(4.6,30,28,21,.2); h=lambda X,Y:base(X,Y); sm=sand_mat(1.25,(.52,.32,.18),(.42,.245,.13)); a=terrain(h,sm,(-34,34,-52,26),(1000,1150),200,200)
-    Y=lambda f:6-f*.62; sway=lambda f:1.6*math.sin(f*.055+.3)
-    def fn(f): y=Y(f); x=sway(f); c.root.location=(x,y,max(H(h,x,y),H(h,x,y-2),H(h,x,y+2))*.3+4.3); c.root.rotation_euler=(math.radians(8),math.radians(-9*math.cos(f*.055+.3)),math.radians(9*math.cos(f*.055+.3)))
-    animate(1,N,fn,[c.root]); cam=camera(50)
-    def cf(f): cam.location=(sway(f)*.4-3.4,Y(f)-1.6,lerp(30,36,prog(f,1,N))); cam.rotation_mode='XYZ'; cam.rotation_euler=(0,0,math.radians(lerp(62,48,prog(f,1,N))))
+    """the aircraft stays out of frame: its shadow runs over the ripples and across a crest"""
+    c=Craft(smear=True); c.spin(1,N,89); el=50; AZ=14; sky('qwantani_sunset_puresky',AZ,.7,12,(1,.60,.31),el=el,amb=.85,cap=6,angle=.22)
+    base=dunes(2.6,30,28,21,.05); h=lambda X,Y:base(X,Y); sm=sand_mat(1.25,(.52,.32,.18),(.42,.245,.13)); terrain(h,sm,(-34,34,-52,26),(1000,1150),200,200)
+    Y=lambda f:4-f*.62; sway=lambda f:1.0*math.sin(f*.055+.3); HT=10.0; L=HT/math.tan(math.radians(el)); SX,SY=-L*math.cos(math.radians(AZ)),-L*math.sin(math.radians(AZ))
+    def fn(f): y=Y(f); x=sway(f); c.root.location=(x-SX,y-SY,HT+.3); c.root.rotation_euler=(math.radians(8),math.radians(-9*math.cos(f*.055+.3)),math.radians(9*math.cos(f*.055+.3)))
+    animate(1,N,fn,[c.root]); cam=camera(50)   # everything below is framed on the shadow point (sway, Y)
+    def cf(f): u=prog(f,1,N); a=math.radians(lerp(-62,-50,u)); dx=lerp(-1.6,-1.0,u); dy=lerp(-.7,.1,u); cam.location=(sway(f)*.8+dx*math.cos(a)-dy*math.sin(a),Y(f)+dx*math.sin(a)+dy*math.cos(a),lerp(15.0,16.5,u)); cam.rotation_mode='XYZ'; cam.rotation_euler=(0,0,a)
     animate(1,N,cf,[cam])
-# ---------------------------------------------------------------- s11 : chase into the sun
+# ---------------------------------------------------------------- s11 : scale
 @shot('s11',48)
 def s11(sc,N):
     c=Craft(smear=True,lite=False); c.spin(1,N,97); sky('belfast_sunset_puresky',-86,1.0,9,(1,.46,.17),el=6,amb=.9,cap=8)
@@ -95,16 +95,17 @@ def s11(sc,N):
     r=rnd(3)
     for i,(x,y,R,z) in enumerate([(-120,-260,30,52),(150,-330,44,70),(-250,-520,60,80),(300,-640,80,96),(-150,-820,60,64),(-420,-900,110,90)]): butte(x,y,R,z,rk,i)
     mountains(1300,120,5,(-70,70),rk)
-    Y=lambda f:2-f*.95; X=lambda f:cat([(0,1.4),(16,.4),(34,-1.0),(49,-.3)],f)
-    def fn(f): c.root.location=(X(f),Y(f),cat([(0,2.6),(20,3.3),(49,4.6)],f)); c.root.rotation_euler=(math.radians(10),math.radians(cat([(0,10),(14,14),(32,-4),(49,-12)],f)),math.radians(cat([(0,-3),(20,-5),(49,3)],f)))
-    animate(1,N,fn,[c.root]); fill(c,(1.5,4.5,2.4),150,(1,.78,.60),2.2,(0,.6,.8)); cam=camera(38,4)
-    def cf(f): u=prog(f,1,N); cam.location=(X(f-5)*.7+lerp(1.3,-.6,u),Y(f)+lerp(6.0,7.4,u),lerp(4.6,6.6,u)+.012*math.sin(f*1.9)); aim(cam,(X(f)*.6,Y(f)-9,cat([(0,3.0),(49,4.6)],f)),math.radians(lerp(3,-3,u)))
+    # far and small: a light machine between very large rocks, going away from us into the sun
+    Y=lambda f:-26-f*1.15; X=lambda f:cat([(0,-5.5),(16,-2.0),(34,3.2),(49,5.0)],f)
+    def fn(f): c.root.location=(X(f),Y(f),cat([(0,3.4),(20,6.4),(49,14.5)],f)); c.root.rotation_euler=(math.radians(11),math.radians(cat([(0,-16),(16,-15),(34,-6),(49,10)],f)),math.radians(cat([(0,9),(24,8),(49,-2)],f)))
+    animate(1,N,fn,[c.root]); cam=camera(58,8)
+    def cf(f): u=prog(f,1,N); cam.location=(lerp(1.5,.8,u),lerp(12,-28,u),lerp(3.4,5.4,u)); aim(cam,(lerp(-1.2,3.0,u),-90,lerp(10.4,14.6,u)),math.radians(lerp(.8,-.8,u)))
     animate(1,N,cf,[cam])
-    for f in range(0,N+2): cam.data.dof.focus_distance=6.8; cam.data.dof.keyframe_insert('focus_distance',frame=f)
+    for f in range(0,N+2): cam.data.dof.focus_distance=lerp(12,-28,prog(f,1,N))-Y(f); cam.data.dof.keyframe_insert('focus_distance',frame=f)
     parts=[]
-    for i in range(70):
-        b=r.uniform(-20,46); y=Y(b)-r.uniform(-1.5,2.5); x=X(b)+r.uniform(-2.5,2.5); parts.append(dict(b=b,life=r.uniform(20,40),p=(x,y,H(h,x,y)+.3),v=(r.uniform(-3,3),r.uniform(-7,-3),r.uniform(.3,1.4)),s0=.8,s1=r.uniform(3,6),a=r.uniform(.35,.75),rot=r.uniform(0,6),w=.3))
-    dust(cam,N,parts,dust_mat(warm=(1.5,.72,.32),cool=(.50,.24,.15),sun=(0,0,1)))
+    for i in range(80):
+        b=r.uniform(-34,46); y=Y(b)-r.uniform(-1.5,2.5); x=X(b)+r.uniform(-2.0,2.0); parts.append(dict(b=b,life=r.uniform(36,64),p=(x,y,H(h,x,y)+.2),v=(r.uniform(-2.4,2.4),r.uniform(-4,-1),r.uniform(.2,.9)),s0=1.8,s1=r.uniform(5,9),a=r.uniform(.16,.36),rot=r.uniform(0,6),w=.16))
+    dust(cam,N,parts,dust_mat(warm=(1.35,.78,.46),cool=(.72,.40,.26),sun=(0,0,1)))
 def butte(x,y,R,z,mt,seed):
     """mesa: vertical fluted cliff above a talus skirt"""
     n,rows=420,46; A=np.linspace(0,2*math.pi,n,endpoint=False); ca,sa=np.cos(A),np.sin(A); out=1+.35*(fbm(ca*1.3+5,sa*1.3+5+seed,seed,4)-.5)*2; fl=fbm(ca*9+7,sa*9+seed*3,seed+20,5,ridged=True); L=[]
@@ -115,24 +116,22 @@ def butte(x,y,R,z,mt,seed):
         else: u=(t-.9)/.1; r=.95*(1-u); zz=z*(1+.012*math.sin(u*3)); k=.05
         rr=R*r*(out-(fl-.4)*k*2); L.append(np.stack([x+rr*ca,y+rr*sa,np.full(n,zz-2.)+fbm(ca*4+3,sa*4+t*6,seed+4,4)*z*.03],-1))
     co=np.concatenate(L); F=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(rows-1) for i in range(n)]; me=bpy.data.meshes.new('butte'); me.from_pydata(co.tolist(),[],F); me.materials.append(mt); return link(bpy.data.objects.new('butte',me))
-# ---------------------------------------------------------------- s12 : the pilot, held
+# ---------------------------------------------------------------- s12 : through the gap, from the seat
 @shot('s12',60)
 def s12(sc,N):
-    c=Craft(smear=True); c.spin(1,N,97); sky('industrial_sunset_02_puresky',40,.8,9,(1,.52,.22),el=9,amb=1.0,cap=8)
-    sm=sand_mat(.8); haze(sm,(.78,.44,.26),380,.93); base=dunes(4,60,60,41,.3); h=lambda X,Y:base(X,Y)-6; terrain(h,sm,(-40,60,-110,60),(420,640)); rk=rock_mat(); haze(rk,(.74,.42,.28),620,.9)
-    for i,(x,y,R,z) in enumerate([(300,150,46,60),(520,40,70,96),(220,420,60,72),(60,560,90,84),(620,420,110,120),(160,250,20,34)]): butte(x,y-30,R,z,rk,i+3)
-    mountains(1200,120,8,(20,250),rk)
-    Y=lambda f:12-f*.62
-    def fn(f):
-        c.root.location=(0,Y(f),1.2+.08*math.sin(f*.13)); c.root.rotation_euler=(math.radians(7+1.0*math.sin(f*.15)),math.radians(3*math.sin(f*.09)),math.radians(1.5*math.sin(f*.07))); u=smooth(prog(f,16,44)); c.helmet.rotation_euler=(c.hrot.x+math.radians(-2),0,math.radians(lerp(3,-30,u)))
-    animate(1,N,fn,[c.root,c.helmet]); fill(c,(-3.0,-2.6,2.2),120,(1,.82,.64),1.6,(0,.2,1.0)); cam=camera(52,2.8)
-    def cf(f): u=smooth(prog(f,-6,N+6)); a=math.radians(lerp(-22,-64,u)); R=lerp(3.7,3.15,u); cam.location=(R*math.sin(a),Y(f)-R*math.cos(a)+.2,lerp(2.10,1.95,u)+.006*math.sin(f*1.7)); aim(cam,(lerp(.0,.12,u),Y(f)+.10,2.12))
-    animate(1,N,cf,[cam])
-    for f in range(0,N+2): cam.data.dof.focus_distance=lerp(3.4,3.05,prog(f,0,N)); cam.data.dof.keyframe_insert('focus_distance',frame=f)
-# ---------------------------------------------------------------- s13 : home to the pad
+    c=Craft(smear=True); c.spin(1,N,97); sky('belfast_sunset_puresky',-80,1.0,9,(1,.46,.17),el=6,amb=1.0,cap=8)
+    base=dunes(1.8,40,75,37,.3); h=lambda X,Y:base(X,Y); sm=sand_mat(1.0,(.48,.25,.13),(.33,.155,.078)); haze(sm,(.80,.40,.22),420,.93); terrain(h,sm,(-34,34,-110,18),(560,1100)); rk=rock_mat(); haze(rk,(.74,.38,.24),620,.92)
+    for i,(x,y,R,z) in enumerate([(-50,-105,17,46),(47,-150,19,54),(-66,-235,24,62),(92,-300,34,76),(-40,-430,30,70),(150,-520,60,90),(-230,-560,70,96),(330,-860,110,110)]): butte(x,y,R,z,rk,i+11)
+    mountains(1300,120,9,(-80,80),rk)
+    Y=lambda f:2-f*1.25; X=lambda f:cat([(0,-3.0),(22,1.2),(44,2.6),(61,-1.0)],f); bank=lambda f:cat([(0,-13),(16,-9),(32,3),(48,12),(61,9)],f)
+    def fn(f): c.root.location=(X(f),Y(f),cat([(0,6.5),(30,8.0),(61,10.5)],f)); c.root.rotation_euler=(math.radians(9+.5*math.sin(f*.5)),math.radians(bank(f)),math.radians(cat([(0,5),(26,2),(61,-7)],f)))
+    animate(1,N,fn,[c.root]); cam=camera(21,6); cam.parent=c.root; fill(c,(0,1.6,2.6),26,(1,.80,.62),1.6,(0,-.8,.7))
+    def cf(f): cam.location=EYE+V((.003*math.sin(f*2.3),0,.004*math.sin(f*2.9))); aim(cam,(0,-3,1.06))
+    animate(1,N,cf,[cam]); cam.data.dof.focus_distance=6
+# ---------------------------------------------------------------- s13 : parked on the pad, rotors still, the seat is free
 @shot('s13',72)
 def s13(sc,N):
-    c=Craft(smear=True); c.spin(1,N,97); sky('qwantani_dusk_2_puresky',64,.55,2.3,(1,.56,.30),el=6,amb=1.05,cap=5,tint=(.80,.96,1.10))
+    c=Craft(); sky('qwantani_dusk_2_puresky',64,.55,2.3,(1,.56,.30),el=6,amb=1.05,cap=5,tint=(.80,.96,1.10))
     base=dunes(4.5,70,80,51,.25)
     def h(X,Y): r=np.sqrt(X**2+(Y+1)**2); k=np.clip((r-6.5)/16,0,1); k=k*k*(3-2*k); return base(X,Y)*k+.035*fbm(X/2.2,Y/2.2,7,4)*(1-k)-.02
     sm=sand_mat(.8,(.40,.27,.18),(.28,.185,.12)); haze(sm,(.25,.20,.23),420,.9); terrain(h,sm,(-22,22,-20,30),(760,860)); rk=rock_mat(); haze(rk,(.30,.21,.26),430,.95); mountains(900,92,14,(90,270),rk); rk2=rock_mat(); haze(rk2,(.40,.27,.31),420,.97); mountains(1900,300,23,(90,270),rk2)
@@ -141,13 +140,8 @@ def s13(sc,N):
     # the ring washes the sand: real area light under a soft disc
     for i in range(16):
         a=2*math.pi*i/16; area(f'w{i}',(2.75*math.cos(a),2.75*math.sin(a),.16),(2.75*math.cos(a)*2,2.75*math.sin(a)*2,0),.9,5,(1,.30,.06),sy=.05); area(f'v{i}',(2.75*math.cos(a),2.75*math.sin(a),.05),(1.5*math.cos(a),1.5*math.sin(a),1.4),.9,9,(1,.34,.08),sy=.10)
-    Z=lambda f:cat([(-2,3.6),(12,2.35),(30,1.15),(46,.42),(58,.06),(62,.05),(80,.05)],f)
-    def fn(f): k=1-prog(f,40,60); c.root.location=(cat([(0,.5),(24,.12),(50,0),(80,0)],f),cat([(0,2.4),(20,.8),(48,0),(80,0)],f),Z(f)); c.root.rotation_euler=(math.radians(cat([(0,-9),(20,-5),(44,-1),(58,0),(80,0)],f)+.6*k*math.sin(f*.4)),math.radians(1.6*k*math.sin(f*.27)),0)
-    animate(1,N,fn,[c.root]); fill(c,(-2.6,-4.5,2.6),150,(1,.80,.62),2.0); cam=camera(34,4)
-    def cf(f): u=outq(prog(f,-10,N+8),2); cam.location=(lerp(-2.1,-.8,u),lerp(-8.0,-9.8,u),lerp(2.5,3.0,u)); aim(cam,(0,-1.6,lerp(1.15,.98,u)))
+    for i,o in enumerate(c.props): o.rotation_euler.z=math.radians(i*37+12)
+    fill(c,(-2.6,-4.5,2.6),150,(1,.80,.62),2.0); area('seat',(0,-1.0,2.6),(0,.45,.8),.5,46,(1,.90,.78)); cam=camera(34,4); u_=lambda f:smoother(prog(f,-8,50))
+    def cf(f): u=u_(f); cam.location=(lerp(-1.25,-.8,u),lerp(-3.3,-9.8,u)-.25*prog(f,40,N),lerp(1.55,3.0,u)); aim(cam,V((0,.35,.92)).lerp(V((0,-1.6,.98)),u))
     animate(1,N,cf,[cam])
-    for f in range(0,N+2): cam.data.dof.focus_distance=7.4; cam.data.dof.keyframe_insert('focus_distance',frame=f)
-    r=rnd(12); parts=[]
-    for i in range(80):
-        b=r.uniform(-14,50); a=r.uniform(0,6.28); q=r.uniform(1.6,3.2); s=1.15-prog(b,0,60)*.5; parts.append(dict(b=b,life=r.uniform(34,58),p=(q*math.cos(a),q*math.sin(a)+.6,.05),v=(3.4*s*math.cos(a),3.4*s*math.sin(a),r.uniform(.05,.35)),s0=1.5,s1=r.uniform(4,7.5),a=r.uniform(.10,.26),rot=r.uniform(0,6),w=.16))
-    dust(cam,N,parts,dust_mat(warm=(.62,.42,.34),cool=(.36,.25,.24),sun=(.2,0,.8)))
+    for f in range(0,N+2): cam.data.dof.focus_distance=lerp(3.7,9.0,u_(f)); cam.data.dof.keyframe_insert('focus_distance',frame=f)

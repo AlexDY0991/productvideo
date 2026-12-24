@@ -6,12 +6,9 @@ HDR=f'{SP}/hdri'; FONT=f'{SP}/fonts'
 OR=(1,.102,.0)
 # ------------------------------------------------------------------ craft
 class Craft:
-    def __init__(s,lite=False,pilot=True,smear=False):
+    def __init__(s,lite=False,smear=False):
         s.d=load_st(lite); s.root=s.d['ST']; s.root.rotation_mode='XYZ'; s.props=[o for n,o in s.d.items() if n.startswith('prop_')]
-        s.home={o.name:o.location.copy() for o in s.d.values()}; s.pilot=None; s.smear=[]
-        if pilot:
-            with bpy.data.libraries.load(f'{LIB}/pilot.blend') as (a,b): b.collections=['PILOT']
-            link_col(b.collections[0]); p={o.name:o for o in b.collections[0].objects}; s.pilot=p['PILOT']; s.pilot.parent=s.root; s.helmet=p['p_helmet']; s.hrot=s.helmet.rotation_euler.copy()
+        s.home={o.name:o.location.copy() for o in s.d.values()}; s.smear=[]
         if smear:
             for o in s.props: o.hide_render=True; s.smear.append(s._smear(o))
     def _smear(s,p):
