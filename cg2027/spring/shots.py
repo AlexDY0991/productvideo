@@ -108,12 +108,19 @@ def sun_disc(mm,x,y,z,R,e=1.0,col=(1,.128,.0),rays=True):
     return o
 def dawn_world(mm,sun=(0,26,6,5.5),e=1.15):
     w=bpy.context.scene.world.node_tree.nodes['Background']; w.inputs[0].default_value=(1,.62,.48,1); w.inputs[1].default_value=.13
-    bg=sheet(box(-70,-20,70,45),paper('skyd',(.42,.006,.008),(.95,.22,.045),(-2,17),trans=0,fib=.4),mm['gold'],.02,'sky',.01); bg.location.y=36; x,y,z,R=sun; glow('skyl',(x,y+4,z-2),(x,36,z+4),18,3600,(1,.70,.45)); return sun_disc(mm,x,y,z,R,e)
+    bg=sheet(box(-70,-20,70,45),paper('skyd',(.42,.006,.008),(.95,.22,.045),(-2,17),trans=0,fib=.4),mm['gold'],.02,'sky',.01); bg.location.y=36; x,y,z,R=sun; l=glow('skyl',(x,y+4,z-2),(x,36,z+4),18,3600,(1,.70,.45)); n0=set(bpy.data.objects); s=sun_disc(mm,x,y,z,R,e)
+    c=bpy.data.collections.new('nosun')   # skyl is one-sided: its edge crossed the paper sun as a faint straight line at z+2, so it lights the sky only
+    for o in set(bpy.data.objects)-n0:
+        if o.type=='MESH': c.objects.link(o)
+    for k in c.collection_objects: k.light_linking.link_state='EXCLUDE'
+    l.light_linking.receiver_collection=c
+    me=bpy.data.meshes.new('pbox'); me.from_pydata([(x-R*1.1,y,z+1.5),(x+R*1.1,y,z+1.5),(x+R*1.1,y,z+R*1.1),(x-R*1.1,y,z+R*1.1)],[],[(0,1,2,3)]); b=bpy.data.objects.new('pbox',me); bpy.context.scene.collection.objects.link(b); b.hide_render=True   # area that --patch re-renders
+    return s
 FACE_R=90   # craft yaw that points the nose to +X
 for q in('goat3d','toy','scenes_b'): exec(open(f'/home/user/productvideo/cg2027/spring/{q}.py').read())
 # ============================================================ driver
 if __name__=='__main__':
-    ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--f',default=''); ap.add_argument('--w',type=int,default=1600); ap.add_argument('--spp',type=int,default=8); ap.add_argument('--out',default=f'{SP}/frames/spring'); ap.add_argument('--tag',default=''); a=ap.parse_args()
+    ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--f',default=''); ap.add_argument('--w',type=int,default=1600); ap.add_argument('--spp',type=int,default=8); ap.add_argument('--out',default=f'{SP}/frames/spring'); ap.add_argument('--tag',default=''); ap.add_argument('--patch',default='',help='folder of finished frames: render only the pbox area and blend it in'); a=ap.parse_args()
     fn,N=S[a.shot]; sc=reset(a.w,round(a.w*9/16),spp=a.spp,bounces=4); sc.cycles.diffuse_bounces=1; sc.cycles.glossy_bounces=2; sc.cycles.adaptive_min_samples=4; sc.cycles.transparent_max_bounces=48; sc.cycles.min_transparent_bounces=48
     sc.render.motion_blur_shutter=.36; fn(sc,N); fr=range(1,N+1)
     if a.f: fr=[int(x) for x in a.f.split(',')]
@@ -121,4 +128,5 @@ if __name__=='__main__':
     for f in fr:
         p=f'{a.out}/{a.shot}{a.tag}/{f:04d}.exr'
         if os.path.exists(p) and not a.tag: continue
+        if a.patch: sys.path.insert(0,'/home/user/productvideo/cg2027/lib'); import patch; t=time.time(); k=patch.frame(sc,f,f'{a.patch}/{a.shot}/{f:04d}.exr',p,mirror=False,names=('pbox',)); print('P',a.shot,f,round(k,3),round(time.time()-t,1),flush=True); continue
         sc.frame_set(f); sc.render.filepath=p+'.part.exr'; t=time.time(); bpy.ops.render.render(write_still=True); os.replace(p+'.part.exr',p); print('F',a.shot,f,round(time.time()-t,1),flush=True)
