@@ -132,11 +132,11 @@ def s12(sc,N):
 # ---------------------------------------------------------------- s13 : home to the pad
 @shot('s13',72)
 def s13(sc,N):
-    c=Craft(smear=True); c.spin(1,N,97); sky('qwantani_dusk_2_puresky',64,.55,1.2,(1,.56,.30),el=6,amb=1.2,cap=5,tint=(.80,.96,1.10))
+    c=Craft(smear=True); c.spin(1,N,97); sky('qwantani_dusk_2_puresky',64,.55,2.3,(1,.56,.30),el=6,amb=1.05,cap=5,tint=(.80,.96,1.10))
     base=dunes(4.5,70,80,51,.25)
     def h(X,Y): r=np.sqrt(X**2+(Y+1)**2); k=np.clip((r-6.5)/16,0,1); k=k*k*(3-2*k); return base(X,Y)*k+.035*fbm(X/2.2,Y/2.2,7,4)*(1-k)-.02
-    sm=sand_mat(.8,(.40,.27,.18),(.28,.185,.12)); haze(sm,(.25,.20,.23),420,.9); terrain(h,sm,(-22,22,-20,30),(760,860)); rk=rock_mat(); haze(rk,(.24,.20,.25),900,.9); mountains(900,130,14,(90,270),rk)
-    p=pad(16); 
+    sm=sand_mat(.8,(.40,.27,.18),(.28,.185,.12)); haze(sm,(.25,.20,.23),420,.9); terrain(h,sm,(-22,22,-20,30),(760,860)); rk=rock_mat(); haze(rk,(.30,.21,.26),430,.95); mountains(900,92,14,(90,270),rk); rk2=rock_mat(); haze(rk2,(.40,.27,.31),420,.97); mountains(1900,300,23,(90,270),rk2)
+    p=pad(16); p['m'].node_tree.nodes['Emission'].inputs['Strength'].default_value=5   # low enough for the ring to stay brand orange after tone mapping
     for o in [p['ring'],p['num']]+p['ticks']: o.location.z+=.035
     # the ring washes the sand: real area light under a soft disc
     for i in range(16):
@@ -149,5 +149,5 @@ def s13(sc,N):
     for f in range(0,N+2): cam.data.dof.focus_distance=7.4; cam.data.dof.keyframe_insert('focus_distance',frame=f)
     r=rnd(12); parts=[]
     for i in range(80):
-        b=r.uniform(-14,50); a=r.uniform(0,6.28); q=r.uniform(.8,2.6); s=1.25-prog(b,0,60)*.5; parts.append(dict(b=b,life=r.uniform(24,44),p=(q*math.cos(a),q*math.sin(a)+.6,.18),v=(3.6*s*math.cos(a),3.6*s*math.sin(a),r.uniform(.15,.7)),s0=.7,s1=r.uniform(2.6,5),a=r.uniform(.25,.6),rot=r.uniform(0,6),w=.3))
-    dust(cam,N,parts,dust_mat(warm=(.95,.42,.19),cool=(.22,.13,.12),sun=(.2,0,.8)))
+        b=r.uniform(-14,50); a=r.uniform(0,6.28); q=r.uniform(1.6,3.2); s=1.15-prog(b,0,60)*.5; parts.append(dict(b=b,life=r.uniform(34,58),p=(q*math.cos(a),q*math.sin(a)+.6,.05),v=(3.4*s*math.cos(a),3.4*s*math.sin(a),r.uniform(.05,.35)),s0=1.5,s1=r.uniform(4,7.5),a=r.uniform(.10,.26),rot=r.uniform(0,6),w=.16))
+    dust(cam,N,parts,dust_mat(warm=(.62,.42,.34),cool=(.36,.25,.24),sun=(.2,0,.8)))
