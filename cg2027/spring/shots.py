@@ -126,6 +126,22 @@ def ride(g,root,off,rotz,scale=1.0):
     """goat stands in the craft's own frame: off = shelf position (craft space), rotz turns the paper plane"""
     e=link(bpy.data.objects.new('ride',None)); e.parent=root; e.location=off; e.rotation_euler=(0,0,math.radians(rotz)); g.root.parent=e; g.root.location=(0,0,HOOF*scale); return e
 FACE_R=90   # craft yaw that points the nose to +X
+# the goat is the pilot: hips on the seat, front hooves on the controls. (hip in craft space, scale, body pitch)
+SIT=dict(hu=30,hl=-62,Hu=22,Hl=-54,fu=16,fl=6,Fu=6,Fl=12,head=-44,tail=20)
+STANDUP=dict(hu=-64,hl=6,Hu=-56,Hl=-4,fu=24,fl=8,Fu=14,Fl=14,head=-58,tail=-20)     # Urban is ridden standing, hooves on the handlebar
+SEAT={'st':((0,.36,.66),.53,46),'pro':((0,.36,.70),.53,46),'urban':((0,.86,.95),.80,66)}
+def sit(g,root,kind='st',turn=0,fill=0):
+    """turn: swings the paper towards the lens; fill: a lamp that only the goat receives"""
+    p,sc_,pit=SEAT[kind]; e=link(bpy.data.objects.new('sit',None)); e.parent=root; e.location=p; e.rotation_euler=(0,0,math.radians(-90+turn)); g.root.parent=e; g.root.scale=(sc_,)*3; g.pit=pit; g.base=STANDUP if kind=='urban' else SIT; seated(g)
+    if fill:
+        l=glow('fill_'+g.root.name,(0,0,0),(0,1,0),.7,fill,(1,.90,.78)); l.parent=e; l.location=(.5,-1.9,.9); l.rotation_mode='QUATERNION'; l.rotation_quaternion=(V((.15,0,.30))-V(l.location)).to_track_quat('-Z','Y'); l.visible_camera=False
+        c=bpy.data.collections.new('only_'+g.root.name); l.light_linking.receiver_collection=c
+        for o in g.root.children_recursive:
+            if o.type=='MESH': c.objects.link(o)
+    return e
+def seated(g,P=None,pitch=0):
+    """P adds to the resting pose; the hip joint stays on the cushion whatever the body does"""
+    k=g.root.scale[0]; a=math.radians(g.pit+pitch); hx,hz=GJ['hu']; g.pose({**g.base,**{k_:g.base.get(k_,0)+v for k_,v in (P or {}).items()}},-k*(hx*math.cos(a)-hz*math.sin(a)),-k*(hx*math.sin(a)+hz*math.cos(a)),0,g.pit+pitch)
 
 exec(open('/home/user/productvideo/cg2027/spring/scenes_b.py').read())
 # ============================================================ driver

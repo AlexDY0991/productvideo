@@ -63,8 +63,10 @@ def n04(sc,N):
     X=lambda f:lerp(-1.1,1.35,prog(f,1,N)); cam=camera(58,.26); cam_path(cam,N,lambda f:((X(f)+.5,-5.9,1.05),(X(f)+.28,0,1.16),lerp(-3,2.5,prog(f,1,N)),54),focus=lambda f:(X(f),0,1.0))
 # ---------------------------------------------------------------- 5. summit, silence
 SUM=[(0,0),(1.75,1.15),(3.35,2.35),(4.9,3.75),(6.7,5.35)]
-def summit(mm,moon=True):
-    pins(mm,SUM,w=.74,pines=((1,1.3,-.5),(3,1.2,-.55))); pinnacle((9.9,2.2,paper('pr',*GREEN2,(-4.5,.2),trans=.22),mm['gold'],.8),.8,11,17); back_range(mm,NIGHT,-6,18,seed=41,hs=(3.2,3.6,3.9,4.0)); clouds(mm,[(2.6,1.6,1.2,4.2),(10.4,1.4,2.3,5.0),(5.8,2.6,3.0,5.4),(-1,5,2.2,6),(13.5,6,4.4,7),(4,11,5.0,9)],drift=.3,N=96)
+def summit(mm,table=False):
+    pins(mm,SUM,w=.74,pines=((1,1.3,-.5),(3,1.2,-.55))); pr=paper('pr',*GREEN2,(-4.5,.2),trans=.22); pinnacle((9.9,2.2,pr,mm['gold'],.8),.8,11,17) if not table else pinnacle((X7,Z7-.05,pr,mm['gold'],-.35),2.1,11,17)
+    if table: t=sheet(shapely.affinity.scale(disc(2.55),1,.55),paper('table',(.10,.60,.37),(.05,.42,.30),(-1.5,1.5),trans=.1),mm['gold'],.05,'table',.004); t.rotation_euler=(math.radians(90),0,0); t.location=(X7,-.10,Z7-.06)
+    back_range(mm,NIGHT,-6,18,seed=41,hs=(3.2,3.6,3.9,4.0)); clouds(mm,[(2.6,1.6,1.2,4.2),(10.4,1.4,2.3,5.0),(5.8,2.6,3.0,5.4),(-1,5,2.2,6),(13.5,6,4.4,7),(4,11,5.0,9)],drift=.3,N=96)
 @shot('n05',96)
 def n05(sc,N):
     mm=mats(); night_world(mm,(5.7,20,8.0,4.6)); summit(mm); g=GOAT(mm)
@@ -74,8 +76,14 @@ def n05(sc,N):
     def cf(f): k=smoother(prog(f,2,58)); p=pf(f); return (V((lerp(1.6,7.5,k),lerp(-7.0,-9.6,k)+.5*smooth(prog(f,58,110)),lerp(-.5,5.75,k))),V((lerp(p.x+.4,6.85,k),0,lerp(p.z+1.0,6.55,k))),lerp(2.5,0,k),lerp(34,40,k))
     cam_path(cam,N,cf,focus=lambda f:pf(f)+V((0,0,.8)))
 # ---------------------------------------------------------------- 6. the machine
-TOP=1.215  # height of the cage rail under the hooves (craft space, y = 0.1)
-def gate_scene(mm,N,seed=0): night_world(mm,(2.4,22,8.1,4.5)); summit(mm); return craft_st()
+K7=1.35; X7=10.25; Z7=3.88                        # the aircraft waits on the next summit; scaled to the goat of the climb
+def gate_scene(mm,N,seed=0):
+    night_world(mm,(2.4,22,8.1,4.5)); summit(mm,table=True); c=Craft(); c.root.location=(X7,-.10,Z7); c.root.scale=(K7,)*3; c.root.rotation_euler=(0,0,math.radians(FACE_R))
+    for i,o in enumerate(c.props): o.rotation_euler.z=math.radians(i*37+15)
+    return c
+def seat7(dz=0,pitch=46):
+    """world position of the goat's root when it sits in the parked aircraft"""
+    k=SEAT['st'][1]*K7; a=math.radians(pitch); hx,hz=GJ['hu']; p=SEAT['st'][0]; return X7-p[1]*K7-k*(hx*math.cos(a)-hz*math.sin(a)),-.10,Z7+dz+p[2]*K7-k*(hx*math.sin(a)+hz*math.cos(a))
 def cloud_wake(mm,N,x0=9.6,z=4.4):
     """front bank of cloud that is pushed aside as the aircraft rises"""
     O=clouds(mm,[(x0-3.2,-1.9,z-2.3,4.0),(x0+2.5,-1.7,z-.8,4.2),(x0+.2,-2.6,z-1.9,5.0)],((.30,.38,.40),(.07,.18,.26)))
@@ -88,30 +96,35 @@ def stage_lights(x,z,k=1.0): nightlights(x,z,k,1.2); glow('top',(x+.4,-2.4,z+5),
 def hero(x,z): glow('hero',(x-2.2,-6.2,z+2.8),(x,0,z+.55),2.4,560,(1,.90,.80)); glow('hero2',(x+3.5,-4.5,z+1.2),(x,0,z+.5),1.2,170,(.62,.80,1))
 @shot('n07',48)
 def n07(sc,N):
-    mm=mats(); c=gate_scene(mm,N); c.spin(1,N,97); g=GOAT(mm); X=9.75; Zt=SUM[-1][1]-TOP-.25
-    def fn(f): u=outq(prog(f,-3,40),3); c.root.location=(X,-.10,lerp(Zt-5.0,Zt,u)+.05*math.sin(f*.2)); c.root.rotation_euler=(math.radians(lerp(-7,0,u)),math.radians(2*math.sin(f*.16)*(1-u*.5)),math.radians(lerp(48,FACE_R-6,smooth(prog(f,8,48)))))
-    animate(1,N,fn,[c.root]); animate(1,N,lambda f:g.pose(dict(head=lerp(18,-8,smooth(prog(f,4,22))),tail=12*math.sin(f*.5),fu=lerp(0,-6,prog(f,4,14)),fl=lerp(0,8,prog(f,4,14)),Fu=lerp(0,-6,prog(f,4,14)),Fl=lerp(0,8,prog(f,4,14))),*(lambda p:(p[0],p[1]+HOOF))(SUM[-1]),0,lerp(0,-2,prog(f,4,14))),g.objs)
-    cloud_wake(mm,N,X,SUM[-1][1]); stage_lights(8.8,4.6,.42); hero(X,Zt); flakes(80,N,(4,13,-3,2.5,3,10),mm['leaf'],12,fall=-.7,wind=.8)
-    cam=camera(36,.40); cam_path(cam,N,lambda f:((lerp(9.0,8.6,smooth(prog(f,1,N))),lerp(-8.4,-9.4,smooth(prog(f,1,N))),lerp(4.9,5.6,smooth(prog(f,1,N)))),(lerp(8.9,8.5,prog(f,1,N)),0,lerp(4.9,5.45,smooth(prog(f,1,N)))),lerp(-2,0,prog(f,1,N)),36),focus=lambda f:(X-1.0,-.8,5))
+    """the cloud draws back: Dream ST is parked on the next summit, rotors still, seat empty"""
+    mm=mats(); c=gate_scene(mm,N); g=GOAT(mm); led=bpy.data.materials['st_led'].node_tree.nodes['Principled BSDF']; keyval(led,"inputs['Emission Strength']",[(1,0),(16,0),(18,14),(24,8)])
+    animate(1,N,lambda f:g.pose(dict(head=lerp(18,-6,smooth(prog(f,6,22))),tail=12*math.sin(f*.5),ear=12*math.sin(f*.9)*math.exp(-abs(f-22)/7),fu=lerp(0,-6,prog(f,6,16)),fl=lerp(0,8,prog(f,6,16)),Fu=lerp(0,-6,prog(f,6,16)),Fl=lerp(0,8,prog(f,6,16))),*(lambda p:(p[0],p[1]+HOOF))(SUM[-1]),0,lerp(0,-2,prog(f,6,16))),g.objs)
+    cloud_wake(mm,N,X7+.3,SUM[-1][1]); stage_lights(8.8,4.6,.42); hero(X7,Z7+.3); flakes(80,N,(4,14,-3,2.5,3,10),mm['leaf'],12,fall=.25,wind=.5)
+    cam=camera(36,.40); cam_path(cam,N,lambda f:((lerp(9.7,9.2,smooth(prog(f,1,N))),lerp(-9.0,-10.0,smooth(prog(f,1,N))),lerp(4.9,5.5,smooth(prog(f,1,N)))),(lerp(9.6,9.2,prog(f,1,N)),0,lerp(4.9,5.25,smooth(prog(f,1,N)))),lerp(-2,0,prog(f,1,N)),35),focus=lambda f:(X7-1.0,-.6,5))
 @shot('n08',48)
 def n08(sc,N):
-    mm=mats(); c=gate_scene(mm,N); c.spin(1,N,97); g=GOAT(mm); X=9.75; Zt=SUM[-1][1]-TOP-.25; a=V((SUM[-1][0],0,SUM[-1][1])); LAND=33
-    Z=lambda f:Zt+.05*math.sin(f*.2+9.6)-.30*math.sin(clamp((f-LAND)/12)*math.pi)*math.exp(-max(0,f-LAND)/9)
-    def cr_(f): c.root.location=(X,-.10,Z(f)); c.root.rotation_euler=(math.radians(2.5*math.exp(-abs(f-LAND-3)/5)),math.radians(-3.0*math.exp(-max(0,f-LAND)/7)*(f>=LAND)),math.radians(FACE_R))
-    animate(1,N,cr_,[c.root])
+    """the goat takes the seat; only then do the rotors turn"""
+    mm=mats(); c=gate_scene(mm,N); g=GOAT(mm); LAND=30; ON=36; a=V((SUM[-1][0],0,SUM[-1][1]+HOOF))
+    dip=lambda f:-.07*math.sin(clamp((f-LAND)/9)*math.pi)*math.exp(-max(0,f-LAND)/8)
+    animate(1,N,lambda f:setattr(c.root,'location',(X7,-.10,Z7+dip(f))),[c.root])
+    def spin(f):
+        for i,o in enumerate(c.props): o.rotation_euler.z=math.radians((1 if i%2 else -1)*(i*37+15+.75*max(0,f-ON)**2.25))
+    animate(1,N,spin,c.props)
     def fn(f):
-        b=V((X-.0,-.32,Z(f)+TOP))
-        if f<=LAND: u=prog(f,-2,LAND)*.82; ps,k,h,pit=hop(u); q=a.lerp(b,k); q.z=lerp(a.z,b.z,k)+h*.80; q.y=lerp(0,b.y,smooth(k)); g.pose(ps,q.x,q.z+HOOF,q.y,pit)
-        else: u=.82+.18*prog(f,LAND,LAND+9); ps,k,h,pit=hop(u); w=prog(f,LAND+7,N); g.pose(mixp(ps,dict(head=14,tail=18),smooth(w)),b.x,b.z+HOOF,b.y,lerp(pit,-7.5,prog(f,LAND,LAND+6)))
-    animate(1,N,fn,g.objs); clouds(mm,[(6.6,-2.2,2.4,3.6),(12.8,-2.0,2.6,4.0)],drift=.3,N=N); stage_lights(8.8,4.8,.42); hero(X,Zt); flakes(80,N,(4,13,-3,2.5,3,10),mm['leaf'],13,fall=-.5,wind=.9)
-    cam=camera(40,.40); cam_path(cam,N,lambda f:((lerp(8.0,9.2,smooth(prog(f,1,40))),lerp(-8.6,-7.4,smooth(prog(f,1,46))),lerp(5.9,5.5,prog(f,1,N))),(lerp(8.2,9.35,smooth(prog(f,1,36))),0,lerp(5.95,5.6,prog(f,1,N))),lerp(-1,1.5,prog(f,1,N)),36),focus=lambda f:(lerp(7,9.6,prog(f,1,34)),-.2,5.8))
+        if f<=LAND:
+            u=prog(f,-2,LAND); b=V(seat7(0,46)); ps,k,h,pit=hop(min(u*.80,.795)); k=clamp(k/.99); w=smooth(prog(u,.70,1.0)); k2=1-(1-k)**1.35
+            q=V((lerp(a.x,b.x,k2),lerp(a.y,b.y,smooth(k)),lerp(a.z,b.z,k)+h*1.15)); ps=mixp(ps,SIT,w); sc_=lerp(1,SEAT['st'][1]*K7,smooth(prog(u,.25,.95))); g.root.scale=(sc_,)*3; g.pose(ps,q.x,q.z,q.y,lerp(pit,46,w))
+        else:
+            v=f-LAND; pitch=46+5*math.exp(-v/4)*math.cos(v*.9); x,y,z=seat7(dip(f),pitch); g.root.scale=(SEAT['st'][1]*K7,)*3; g.pose({**SIT,'head':SIT['head']-10*math.exp(-v/5)*math.cos(v*.8)+8*smooth(prog(f,ON,N)),'ear':14*math.sin(v*.9)*math.exp(-v/8),'beard':8*math.exp(-v/6)*math.sin(v)},x,z,y,pitch)
+    animate(1,N,fn,g.objs); clouds(mm,[(6.4,-2.2,2.3,3.4),(13.6,-2.0,2.7,4.0)],drift=.3,N=N); stage_lights(8.8,4.8,.42); hero(X7,Z7+.3); flakes(80,N,(4,14,-3,2.5,3,10),mm['leaf'],13,fall=.25,wind=.6)
+    cam=camera(40,.40); cam_path(cam,N,lambda f:((lerp(8.9,10.4,smooth(prog(f,1,38))),lerp(-9.6,-7.0,smooth(prog(f,1,44))),lerp(6.0,5.5,prog(f,1,N))),(lerp(9.0,10.25,smooth(prog(f,1,36))),0,lerp(5.75,5.15,smooth(prog(f,1,36)))),lerp(-1,1.5,prog(f,1,N)),37),focus=lambda f:(lerp(7,9.8,prog(f,1,30)),-.2,5.4))
 @shot('n09',48)
 def n09(sc,N):
-    mm=mats(); more_mats(mm); w=night_world(mm,(11.5,30,14.8,5)); c=craft_st(); c.spin(1,N,97); g=GOAT(mm); ride(g,c.root,(-.22,-.02,TOP),-90)
+    mm=mats(); more_mats(mm); w=night_world(mm,(11.5,30,14.8,5)); c=craft_st(); c.spin(1,N,97); g=GOAT(mm); sit(g,c.root,'st',20,60)
     P=lambda f:V((lerp(0,15.5,(f-1)/47),0,lerp(0,9.2,smooth(.5*(f-1)/47+.25*(1+(f-1)/47)) if False else ((f-1)/47)**1.15 if f>1 else 0)))
-    def fn(f): c.root.location=P(f); c.root.rotation_euler=(math.radians(-13+3*math.sin(f*.12)),math.radians(4*math.sin(f*.1)),math.radians(FACE_R-24)); g.pose(dict(head=12+3*math.sin(f*.3),tail=24+10*math.sin(f*.8),fu=4,Fu=4,hu=-4,Hu=-4,ear=8*math.sin(f*.9),beard=-10+6*math.sin(f*.7)),pitch=-7.5)
+    def fn(f): c.root.location=P(f); c.root.rotation_euler=(math.radians(-13+3*math.sin(f*.12)),math.radians(4*math.sin(f*.1)),math.radians(FACE_R-24)); seated(g,dict(head=3*math.sin(f*.3),fu=2*math.sin(f*.23),Fu=-2*math.sin(f*.23),ear=8*math.sin(f*.9),beard=-10+6*math.sin(f*.7)),1.5*math.sin(f*.17))
     animate(1,N,fn,[c.root]+g.objs); back_range(mm,NIGHT,-6,22,slope=.50,seed=51,hs=(-2.6,-2.0,-1.4,-1.0)); clouds(mm,[(2,2.4,1.2,4.6),(7.5,3,4.5,5),(13,2.6,7.8,5),(1,8,5,7),(12,10,12,9),(19,4,11,6)],drift=.3,N=N); clouds(mm,[(3.0,-3.2,-1.2,3.6),(13.4,-3.0,4.4,3.8)],((.05,.16,.22),(.01,.05,.09)),drift=.3,N=N,trans=.1); stage_lights(0,.5,.62); follow_lights(P,N,('key','rim','cool','top','und')); flakes(90,N,(-2,20,-3,3,-1,13),mm['leaf'],14,fall=.6,wind=-1.2)
-    cam=camera(38,.42); cam_path(cam,N,lambda f:(P(f)+V((lerp(3.4,1.6,prog(f,1,N)),lerp(-6.6,-7.4,prog(f,1,N)),lerp(.1,.9,prog(f,1,N)))),P(f)+V((lerp(.6,.2,prog(f,1,N)),0,1.12)),lerp(3,-2,prog(f,1,N)),38),focus=lambda f:P(f)+V((0,-.4,1.2)))
+    cam=camera(38,.42); cam_path(cam,N,lambda f:(P(f)+V((lerp(3.4,1.6,prog(f,1,N)),lerp(-6.6,-7.4,prog(f,1,N)),lerp(.1,.9,prog(f,1,N)))),P(f)+V((lerp(.5,.1,prog(f,1,N)),0,1.05)),lerp(3,-2,prog(f,1,N)),50),focus=lambda f:P(f)+V((0,-.4,1.2)))
 # ---------------------------------------------------------------- 7. new year's morning
 def dawn(mm,N,x0=-10,x1=10,H=-3.2,seed=61,sun=(0,26,6,5.5),e=2.0,ys=(4.5,8,13,19),hs=(3.0,3.8,4.4,5.0)):
     s=dawn_world(mm,sun,e); back_range(mm,DAWN,x0,x1,H=H,seed=seed,e=.55,col=(1,.62,.30),ys=ys,hs=hs); return s
@@ -119,36 +132,36 @@ DCL=((.92,.86,.72),(.90,.52,.28))
 def daylights(x=0,z=0,k=.72): glow('key',(x-4,-7,z+5.5),(x,0,z+.9),2.8,640*k,(1,.88,.72)); glow('rim',(x+3.8,3,z+4.4),(x,0,z+1),1.8,480*k,(1,.62,.26)); glow('cool',(x+5,-5.5,z+1.0),(x,0,z+.6),3,150*k,(1,.80,.70)); glow('top',(x,-2,z+5.4),(x,0,z),3.4,430*k,(1,.95,.88),sy=.8); glow('und',(x,-3.4,z-2.4),(x,0,z+.4),2.6,260*k,(1,.50,.20))
 @shot('n10',48)
 def n10(sc,N):
-    mm=more_mats(mats()); s=dawn(mm,N,sun=(6.4,24,9.0,5.6)); c=craft_st(); c.spin(1,N,97); g=GOAT(mm); ride(g,c.root,(-.22,-.02,TOP),-90)
+    mm=more_mats(mats()); s=dawn(mm,N,sun=(6.4,24,9.0,5.6)); c=craft_st(); c.spin(1,N,97); g=GOAT(mm); sit(g,c.root,'st',20,60)
     P=lambda f:V((lerp(-5.6,5.4,prog(f,-4,N+6)),0,lerp(-.4,2.1,smooth(prog(f,-10,N+10)))+.08*math.sin(f*.2)))
-    def fn(f): c.root.location=P(f); c.root.rotation_euler=(math.radians(-3+7*prog(f,0,N)),math.radians(5*math.sin(f*.09)),math.radians(FACE_R-lerp(14,30,prog(f,0,N)))); g.pose(dict(head=10+4*math.sin(f*.26),tail=20+10*math.sin(f*.8),fu=4,Fu=4,hu=-4,Hu=-4,beard=-10+6*math.sin(f*.7)),pitch=-7.5)
+    def fn(f): c.root.location=P(f); c.root.rotation_euler=(math.radians(-3+7*prog(f,0,N)),math.radians(5*math.sin(f*.09)),math.radians(FACE_R-lerp(14,30,prog(f,0,N)))); seated(g,dict(head=4*math.sin(f*.26),fu=2*math.sin(f*.23),Fu=-2*math.sin(f*.23),ear=7*math.sin(f*.8),beard=-10+6*math.sin(f*.7)),1.5*math.sin(f*.17))
     animate(1,N,fn,[c.root]+g.objs); clouds(mm,[(-5.5,2.6,-1.4,5),(5.6,2.4,-1.2,5.2),(-1,6,-.6,7),(9,9,1.4,8),(-9.5,9,1.6,8)],DCL,drift=.4,N=N); clouds(mm,[(-4.6,-3.0,-1.6,4),(5,-2.8,-1.9,4.2)],((.90,.80,.64),(.85,.40,.18)),drift=.4,N=N); daylights(0,.6); follow_lights(P,N,('key','rim','cool','top','und'))
     fm=[mm['fw1'],mm['fw2'],mm['fw3']]
     for x,y,z,R,t in((-7.6,15,7.6,2.8,1),(13.2,15,8.6,3.0,13),(-3.6,17,10.6,2.4,25),(.2,17,13.0,2.2,37)): firework(x,y,z,R,t,fm,N,int(t),life=60)
-    flakes(110,N,(-7,7,-3.4,3,-1,7),mm['leaf'],15,fall=.7,wind=.5); cam=camera(36,.42); cam_path(cam,N,lambda f:((P(f).x*.45+.5,lerp(-9.0,-8.2,prog(f,1,N)),lerp(.7,1.2,prog(f,1,N))),(P(f).x*.62,0,lerp(1.5,3.2,smooth(prog(f,1,N)))),lerp(-2,2,prog(f,1,N)),36),focus=lambda f:P(f)+V((0,-.5,1)))
+    flakes(110,N,(-7,7,-3.4,3,-1,7),mm['leaf'],15,fall=.7,wind=.5); cam=camera(36,.42); cam_path(cam,N,lambda f:((P(f).x*.45+.5,lerp(-9.0,-8.2,prog(f,1,N)),lerp(.7,1.2,prog(f,1,N))),(P(f).x*.62,0,lerp(1.2,2.9,smooth(prog(f,1,N)))),lerp(-2,2,prog(f,1,N)),45),focus=lambda f:P(f)+V((0,-.5,1)))
 @shot('n11',48)
 def n11(sc,N):
-    mm=more_mats(mats()); dawn(mm,N,sun=(-2.6,24,5.6,4.6),seed=71); c=craft_st(); c.spin(1,N,97); g=GOAT(mm); ride(g,c.root,(-.22,-.02,TOP),-90)
+    mm=more_mats(mats()); dawn(mm,N,sun=(-2.6,24,5.6,4.6),seed=71); c=craft_st(); c.spin(1,N,97); g=GOAT(mm); sit(g,c.root,'st',30,60)
     P=lambda f:V((lerp(-1.6,.9,smooth(prog(f,-6,N+6))),lerp(7.0,-1.4,prog(f,-2,N+4)),lerp(.2,1.0,prog(f,1,N))+.08*math.sin(f*.2)))
-    def fn(f): c.root.location=P(f); c.root.rotation_euler=(math.radians(8),math.radians(lerp(-9,7,smooth(prog(f,1,N)))),math.radians(lerp(38,52,prog(f,1,N)))); g.pose(dict(head=10+4*math.sin(f*.26),tail=20+10*math.sin(f*.8),fu=4,Fu=4,hu=-4,Hu=-4,beard=-10+6*math.sin(f*.7)),pitch=-7.5)
+    def fn(f): c.root.location=P(f); c.root.rotation_euler=(math.radians(8),math.radians(lerp(-9,7,smooth(prog(f,1,N)))),math.radians(lerp(38,52,prog(f,1,N)))); seated(g,dict(head=4*math.sin(f*.26),fu=2*math.sin(f*.23),Fu=-2*math.sin(f*.23),ear=7*math.sin(f*.8),beard=-10+6*math.sin(f*.7)),1.5*math.sin(f*.17))
     animate(1,N,fn,[c.root]+g.objs); clouds(mm,[(-6,9.5,-1.4,6),(6,9.0,-1.0,6.4)],DCL,drift=.4,N=N); daylights(0,.6); follow_lights(lambda f:P(f),N,('key','rim','cool','top','und'))
     r=random.Random(4); L=[(-4.4,-2.6,-1.4,.42),(4.0,-3.2,-.6,.46),(-3.0,1.6,1.6,.46),(3.6,2.4,-.6,.50),(-5.4,4.6,-.4,.55),(5.6,5.6,2.2,.55),(1.4,6.4,3.0,.5),(-1.8,8.6,3.6,.55),(-6.8,8.2,3.2,.6),(7.8,9.6,.4,.6),(2.6,-4.6,2.6,.36)]; lanterns(L,N); flakes(90,N,(-6,6,-5,5,-1,6),mm['leaf'],16,fall=.6,wind=.4)
-    cam=camera(36,.45); cam_path(cam,N,lambda f:((lerp(1.0,.4,prog(f,1,N)),-7.8,lerp(1.0,.9,prog(f,1,N))),(P(f).x*.7,P(f).y*.2,P(f).z+lerp(1.0,.95,prog(f,1,N))),lerp(1.5,-1.5,prog(f,1,N)),36),focus=lambda f:P(f)+V((0,-1.0,1)))
+    cam=camera(36,.45); cam_path(cam,N,lambda f:((lerp(1.0,.4,prog(f,1,N)),-7.8,lerp(1.0,.9,prog(f,1,N))),(P(f).x*.7,P(f).y*.2,P(f).z+lerp(1.0,.95,prog(f,1,N))),lerp(1.5,-1.5,prog(f,1,N)),44),focus=lambda f:P(f)+V((0,-1.0,1)))
 @shot('n12',72)
 def n12(sc,N):
     mm=more_mats(mats()); dawn(mm,N,-14,14,H=-4.2,sun=(0,26,6.4,6.4),seed=81,ys=(7,10.5,15,20)); A_=[]
-    c=craft_st(); g=GOAT(mm); ride(g,c.root,(-.22,-.02,TOP),-90); A_.append((c,g,V((0,0,0)),FACE_R-52,0))
-    p=Fleet('pro'); gp=GOAT(mm,1.0,'gold'); ride(gp,p.root,(-.27,.10,1.36),-90); A_.append((p,gp,V((-4.35,2.8,.60)),FACE_R-40,1))
-    u=Fleet('urban'); gu=GOAT(mm,1.0,'ivory'); ride(gu,u.root,(.0,.80,.47),-90); A_.append((u,gu,V((4.3,2.6,.80)),FACE_R-16,2))
+    c=craft_st(); g=GOAT(mm); sit(g,c.root,'st',32,60); A_.append((c,g,V((0,0,.35)),FACE_R-52,0))
+    p=Fleet('pro'); gp=GOAT(mm,1.0,'gold'); sit(gp,p.root,'pro',28,80); A_.append((p,gp,V((-4.35,2.8,.60)),FACE_R-40,1))
+    u=Fleet('urban'); gu=GOAT(mm,1.0,'ivory'); sit(gu,u.root,'urban',10); A_.append((u,gu,V((4.3,2.6,.80)),FACE_R-16,2))
     def fn(f):
         for c_,g_,o,yaw,i in A_:
-            t=prog(f,-6+i*5,44+i*5); c_.root.location=o+V((0,0,lerp(-5.2,.15,outq(t,3))+.10*math.sin(f*.13+i*2))); c_.root.rotation_euler=(math.radians(lerp(-6,2,t)),math.radians(2.5*math.sin(f*.1+i*2)),math.radians(yaw+3*math.sin(f*.05+i))); k=prog(f,36+i*4,44+i*4); g_.pose(dict(head=10+14*smooth(k)*(1-.5*prog(f,52,66))+3*math.sin(f*.25+i),tail=16+12*math.sin(f*.7+i),fu=3,Fu=3,hu=-3,Hu=-3,beard=6*math.sin(f*.6+i)),pitch=(-7.5,-5,0)[i])
+            t=prog(f,-6+i*5,44+i*5); c_.root.location=o+V((0,0,lerp(-5.2,.15,outq(t,3))+.10*math.sin(f*.13+i*2))); c_.root.rotation_euler=(math.radians(lerp(-6,2,t)),math.radians(2.5*math.sin(f*.1+i*2)),math.radians(yaw+3*math.sin(f*.05+i))); k=prog(f,36+i*4,44+i*4); seated(g_,dict(head=10*smooth(k)*(1-.5*prog(f,52,66))+3*math.sin(f*.25+i),fu=2*math.sin(f*.23+i),Fu=-2*math.sin(f*.23+i),ear=7*math.sin(f*.8+i),beard=6*math.sin(f*.6+i)),1.5*math.sin(f*.15+i))
     animate(1,N,fn,[q for c_,g_,*_ in A_ for q in [c_.root]+g_.objs]); 
     for c_,*_ in A_: c_.spin(1,N,97)
     clouds(mm,[(-6.5,5.4,-1.8,6),(6.8,5.2,-1.5,6),(0,6.4,-2.0,7),(-11,12,1.2,9),(11,12,1.6,9)],DCL,drift=.4,N=N); clouds(mm,[(-4.8,-2.6,-2.3,4.6),(5,-2.4,-2.4,4.8),(0,-3,-2.75,4.4)],((.90,.80,.64),(.85,.40,.18)),drift=.4,N=N); daylights(0,.6,.8); glow('kl',(-7,-3,6),(-4.9,3.6,1.6),2.4,520,(1,.88,.72)); glow('kr',(7,-3,6),(4.7,3.4,1.6),2.4,520,(1,.88,.72))
     fm=[mm['fw1'],mm['fw2'],mm['fw3']]
     for x,y,z,R,t in((-8.6,17,8.4,2.9,1),(8.8,17,9.0,3.0,13),(-4.6,18,12.0,2.4,25),(4.8,18,12.2,2.5,37),(-10.5,17,12.2,2.2,49),(10.6,17,12.6,2.3,49)): firework(x,y,z,R,t,fm,N,int(t),life=80)
-    flakes(130,N,(-8,8,-4,4,-1,8),mm['leaf'],18,fall=.7,wind=.4); cam=camera(34,.45); cam_path(cam,N,lambda f:((lerp(.9,-.3,smooth(prog(f,1,N))),lerp(-8.6,-9.8,smooth(prog(f,1,N))),lerp(.4,1.0,smooth(prog(f,1,N)))),(lerp(.1,0,prog(f,1,N)),0,lerp(1.7,2.05,smooth(prog(f,1,N)))),0,33),focus=lambda f:(0,-.3,1.2))
+    flakes(130,N,(-8,8,-4,4,-1,8),mm['leaf'],18,fall=.7,wind=.4); cam=camera(34,.45); cam_path(cam,N,lambda f:((lerp(.9,-.3,smooth(prog(f,1,N))),lerp(-8.6,-9.8,smooth(prog(f,1,N))),lerp(.4,1.0,smooth(prog(f,1,N)))),(lerp(.1,0,prog(f,1,N)),0,lerp(1.35,1.65,smooth(prog(f,1,N)))),0,33),focus=lambda f:(0,-.3,1.2))
 # ---------------------------------------------------------------- 8. back through the window: title
 def glyphs(txt,font,size,track=1.0):
     """font outlines -> shapely (centred), so the title is cut from the same paper as everything else"""
