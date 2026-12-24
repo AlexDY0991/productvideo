@@ -151,8 +151,9 @@ def s07b(sc,N):
 # ============================================================ DESERT
 exec(open('/home/user/productvideo/cg2027/ces/desert.py').read())
 # ============================================================ driver
+NAMES=('st_cowlF','st_cowlR','st_seat','st_seatpan','st_panelL','st_panelR','st_battery','st_frame','st_arm_FL','st_arm_FR','st_arm_RL','st_arm_RR')+tuple(f'prop_{a}{b}_{c}' for a in 'FR' for b in 'LR' for c in 'ul')   # whole aircraft
 if __name__=='__main__':
-    ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--f',default=''); ap.add_argument('--w',type=int,default=1600); ap.add_argument('--spp',type=int,default=8); ap.add_argument('--out',default=f'{SP}/frames/ces'); ap.add_argument('--tag',default=''); ap.add_argument('--border',default=''); ap.add_argument('--patch',action='store_true'); a=ap.parse_args()
+    ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--f',default=''); ap.add_argument('--w',type=int,default=1600); ap.add_argument('--spp',type=int,default=8); ap.add_argument('--out',default=f'{SP}/frames/ces'); ap.add_argument('--tag',default=''); ap.add_argument('--border',default=''); ap.add_argument('--patch',action='store_true'); ap.add_argument('--whole',action='store_true'); a=ap.parse_args()
     fn,N=S[a.shot]; sc=reset(a.w,round(a.w*9/16),spp=a.spp,bounces=4); sc.cycles.diffuse_bounces=1; sc.cycles.glossy_bounces=3; sc.cycles.adaptive_min_samples=4; sc.cycles.transparent_max_bounces=96; sc.cycles.min_transparent_bounces=96
     info=fn(sc,N) or {}
     if a.border: r=sc.render; r.use_border=True; r.use_crop_to_border=False; x0,x1,y0,y1=map(float,a.border.split(',')); r.border_min_x=x0; r.border_max_x=x1; r.border_min_y=1-y1; r.border_max_y=1-y0   # patch renders: image-space box, y down
@@ -164,5 +165,5 @@ if __name__=='__main__':
     for f in fr:
         p=f'{a.out}/{a.shot}{a.tag}/{f:04d}.exr'
         if os.path.exists(p) and not a.tag: continue
-        if a.patch: import patch; t=time.time(); k=patch.frame(sc,f,f'{SP}/frames/ces/{a.shot}/{f:04d}.exr',p,a.shot<'s08'); print('P',a.shot,f,round(k,3),round(time.time()-t,1),flush=True); continue   # only the cowls, blended into the finished frame
+        if a.patch: import patch; t=time.time(); k=patch.frame(sc,f,f'{SP}/frames/ces/{a.shot}/{f:04d}.exr',p,a.shot<'s08',NAMES if a.whole else patch.COWLS); print('P',a.shot,f,round(k,3),round(time.time()-t,1),flush=True); continue   # only the cowls, blended into the finished frame
         sc.frame_set(f); sc.render.filepath=p+'.part.exr'; t=time.time(); bpy.ops.render.render(write_still=True); os.replace(p+'.part.exr',p); print('F',a.shot,f,round(time.time()-t,1),flush=True)

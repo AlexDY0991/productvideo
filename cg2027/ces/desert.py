@@ -147,7 +147,7 @@ def s13(sc,N):
     for i in range(16):
         a=2*math.pi*i/16; area(f'w{i}',(2.75*math.cos(a),2.75*math.sin(a),.16),(2.75*math.cos(a)*2,2.75*math.sin(a)*2,0),.9,5,(1,.30,.06),sy=.05); area(f'v{i}',(2.75*math.cos(a),2.75*math.sin(a),.05),(1.5*math.cos(a),1.5*math.sin(a),1.4),.9,9,(1,.34,.08),sy=.10)
     for i,o in enumerate(c.props): o.rotation_euler.z=math.radians(i*37+12)
-    fill(c,(-2.6,-4.5,2.6),150,(1,.80,.62),2.0); area('seat',(0,-1.0,2.6),(0,.45,.8),.5,46,(1,.90,.78)); cam=camera(34,4); u_=lambda f:smoother(prog(f,-8,50))
+    fill(c,(-2.6,-4.5,2.6),150,(1,.80,.62),2.0); k=area('seat',(0,-1.0,2.6),(0,.45,.8),.5,46,(1,.90,.78)); k.visible_glossy=False; k=area('sheen',(0,-1.0,2.6),(0,-1.2,.7),1.5,34,(1,.90,.78),sy=.9); k.visible_diffuse=False; softstrip(k); cam=camera(34,4); u_=lambda f:smoother(prog(f,-8,50))   # the square lamp lit the nose with a hard-edged patch next to the stripes: soft sheen instead
     def cf(f): u=u_(f); cam.location=(lerp(-1.25,-.8,u),lerp(-3.3,-9.8,u)-.25*prog(f,40,N),lerp(1.55,3.0,u)); aim(cam,V((0,.35,.92)).lerp(V((0,-1.6,.98)),u))
     animate(1,N,cf,[cam])
     for f in range(0,N+2): cam.data.dof.focus_distance=lerp(3.7,9.0,u_(f)); cam.data.dof.keyframe_insert('focus_distance',frame=f)

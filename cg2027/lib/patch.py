@@ -4,6 +4,7 @@ import numpy as np
 def _verts(o,step=9):
     me=o.data; a=np.empty(len(me.vertices)*3); me.vertices.foreach_get('co',a); return np.c_[a.reshape(-1,3)[::step],np.ones((len(me.vertices)+step-1)//step)]
 _C={}
+COWLS=('st_cowlF','st_cowlR')
 def box(sc,f,names=('st_cowlF','st_cowlR'),mirror=True,pad=.018):
     """image-space box x0,x1,y0,y1 (0..1, y down) around the named objects over the shutter; None when out of frame"""
     import bpy,math
