@@ -131,10 +131,11 @@ def v07(sc,N):
     animate(1,N,cf,[cam])
 # ============================================================ driver
 if __name__=='__main__':
-    ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--f',default=''); ap.add_argument('--w',type=int,default=1600); ap.add_argument('--spp',type=int,default=8); ap.add_argument('--out',default=f'{SP}/frames/valentine'); ap.add_argument('--tag',default=''); a=ap.parse_args()
+    ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--f',default=''); ap.add_argument('--w',type=int,default=1600); ap.add_argument('--spp',type=int,default=8); ap.add_argument('--out',default=f'{SP}/frames/valentine'); ap.add_argument('--tag',default=''); ap.add_argument('--patch',action='store_true'); a=ap.parse_args()
     fn,N=S[a.shot]; sc=reset(a.w,round(a.w*9/16),spp=a.spp,bounces=5); sc.cycles.diffuse_bounces=1; sc.cycles.glossy_bounces=3; sc.cycles.adaptive_min_samples=4; sc.cycles.transparent_max_bounces=64; sc.cycles.min_transparent_bounces=64; sc.render.motion_blur_shutter=.45
     fn(sc,N); fr=[int(x) for x in a.f.split(',')] if a.f else range(1,N+1); os.makedirs(f'{a.out}/{a.shot}{a.tag}',exist_ok=True)
     for f in fr:
         p=f'{a.out}/{a.shot}{a.tag}/{f:04d}.exr'
         if os.path.exists(p) and not a.tag: continue
+        if a.patch: import patch; t=time.time(); k=patch.frame(sc,f,f'{SP}/frames/valentine/{a.shot}/{f:04d}.exr',p,True); print('P',a.shot,f,round(k,3),round(time.time()-t,1),flush=True); continue   # only the cowls, blended into the finished frame
         sc.frame_set(f); sc.render.filepath=p+'.part.exr'; t=time.time(); bpy.ops.render.render(write_still=True); os.replace(p+'.part.exr',p); print('F',a.shot,f,round(time.time()-t,1),flush=True)
