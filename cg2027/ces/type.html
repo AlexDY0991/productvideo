@@ -1,0 +1,47 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:NS;src:url(file:///tmp/claude-0/s/348198099212/scratchpad/fonts/NotoSans.ttf);font-weight:100 900;font-stretch:62.5% 100%}
+*{margin:0;box-sizing:border-box}body{width:1920px;height:1080px;overflow:hidden;font-family:NS;color:#fff;background:transparent;-webkit-font-smoothing:antialiased}
+.l{position:absolute;white-space:nowrap;line-height:1}.c{overflow:hidden;display:block}.c>span{display:inline-block;will-change:transform}
+.or{color:#FF5A00}svg.f{position:absolute;inset:0}
+#end{position:absolute;inset:0;color:#1D1D1F}
+</style><body><script>
+const OR='#FF5A00',INK='#1D1D1F';const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),P=(f,a,b)=>cl((f-a)/(b-a)),ex=x=>x>=1?1:1-2**(-10*x),io=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,inq=x=>x**3;
+let H='';const D=document.body;
+// one line of type: rises out of its own baseline, leaves by fading up a little
+function T(f,s,{x,y,z=60,w=600,st=100,a=0,b=999,al='l',c='#fff',tr=-.01,sh=1,d=0,op=1}){if(f<a||f>b)return;const i=ex(P(f,a+d,a+d+11)),o=P(f,b-5,b);if(f<a+d)return;const tx=al=='c'?'-50%':al=='r'?'-100%':'0';
+H+=`<div class=l style="left:${x}px;top:${y}px;transform:translateX(${tx});opacity:${(1-o)*op};${sh?`text-shadow:0 0 ${z*.5}px rgba(0,0,0,.38),0 2px ${z*.12}px rgba(0,0,0,.30)`:''}"><span class=c style="padding:.14em .06em .2em;margin:-.14em -.06em -.2em;${sh?'overflow:visible':''}"><span style="font-size:${z}px;font-weight:${w};font-stretch:${st}%;letter-spacing:${tr}em;color:${c};transform:translateY(${(1-i)*(sh?.42:1.15)}em);opacity:${sh?i:1}">${s}</span></span></div>`}
+const A=JSON.parse(decodeURIComponent(location.hash.slice(1)||'{}'));
+function call(f,L,key,{a,b,dx,dy,t,s,side}){const an=A[key];if(!an||f<a||f>b)return;const q=an[cl(f-L-1,0,an.length-1)],x=q[0]*1920,y=q[1]*1080;const i=ex(P(f,a,a+10)),o=P(f,b-4,b),op=1-o;const ex_=x+dx*i,ey=y+dy*i,W=330,x2=ex_+(side=='l'?-1:1)*W*ex(P(f,a+4,a+14));
+H+=`<svg class=f width=1920 height=1080 style="opacity:${op}"><circle cx=${x} cy=${y} r=${5*i} fill="${OR}"/><circle cx=${x} cy=${y} r=${5+15*ex(P(f,a,a+16))} fill=none stroke="${OR}" stroke-width=1.5 opacity=${.9-.55*P(f,a,a+16)} /><polyline points="${x},${y} ${ex_},${ey} ${x2},${ey}" fill=none stroke="#fff" stroke-opacity=.75 stroke-width=1.5 /></svg>`;
+const tx=side=='l'?ex_-W:ex_;T(f,t,{x:tx,y:ey-60,z:40,w:600,a:a+5,b});if(s)T(f,s,{x:tx,y:ey+16,z:25,w:400,a:a+8,b,op:.8,tr:0})}
+window.draw=f=>{H='';
+ // S04 one seat
+ T(f,'One seat.',{x:128,y:842,z:92,w:500,a:102,b:143}); T(f,'Yours.',{x:1792,y:842,z:92,w:500,a:120,b:143,al:'r'});
+ // S05 callouts (3-D anchored)
+ call(f,144,'arm',{a:168,b:218,dx:-70,dy:150,t:'4 arms, 8 propellers',s:'Folding, quick-detach',side:'l'});
+ call(f,144,'fc',{a:180,b:218,dx:210,dy:215,t:'NA80 flight control',s:'Dual-redundant',side:'r'});
+ call(f,144,'batt',{a:192,b:218,dx:-120,dy:130,t:'Main + backup battery',s:'All-electric',side:'l'});
+ // S06 name
+ T(f,'Dream ST',{x:120,y:96,z:132,w:600,a:263,b:287,tr:-.025}); T(f,'Single-seat electric VTOL',{x:128,y:246,z:36,w:400,a:266,b:287,op:.9,tr:0});
+ // S09 speed
+ {const n=Math.round(62*ex(P(f,386,404)));if(f>=386)T(f,`${n}<span style="font-size:.42em;font-weight:500;letter-spacing:0;margin-left:.16em">mph</span>`,{x:112,y:742,z:230,w:600,a:386,b:431,tr:-.04});T(f,'Top speed (100 km/h)',{x:126,y:968,z:32,w:400,a:392,b:431,tr:0,op:.92})}
+ // S10 endurance
+ {const n=Math.round(16*ex(P(f,434,448)));if(f>=434)T(f,`${n}<span style="font-size:.42em;font-weight:500;letter-spacing:0;margin-left:.16em">min</span>`,{x:112,y:742,z:230,w:600,a:434,b:479,tr:-.04});T(f,'Flight time, with a 70 kg pilot',{x:126,y:968,z:32,w:400,a:440,b:479,tr:0,op:.92})}
+ // S11 weight
+ if(f>=482){T(f,`<span style="font-size:.42em;font-weight:500;letter-spacing:0;margin-right:.2em">Under</span>254<span style="font-size:.42em;font-weight:500;letter-spacing:0;margin-left:.16em">lb</span>`,{x:112,y:742,z:230,w:600,a:482,b:527,tr:-.04});T(f,'Empty weight (115 kg)',{x:126,y:968,z:32,w:400,a:488,b:527,tr:0,op:.92})}
+ // S12 licence
+ T(f,'No pilot certificate',{x:1800,y:72,z:80,w:600,a:532,b:587,al:'r',tr:-.02});T(f,'required.',{x:1800,y:162,z:80,w:600,a:535,b:587,al:'r',tr:-.02});T(f,'Designed to FAA Part 103 ultralight rules (U.S.)',{x:1800,y:272,z:30,w:400,a:541,b:587,al:'r',tr:0,op:.95});
+ // S13 line
+ T(f,'YOUR FLIGHT',{x:942,y:120,z:112,w:700,st:90,a:624,b:657,al:'r',tr:-.005});T(f,'STARTS HERE.',{x:978,y:120,z:112,w:700,st:90,a:636,b:657,tr:-.005});
+ if(f>=340&&f<=655)H+=`<div class=l style="right:40px;bottom:30px;font-size:17px;font-weight:400;opacity:${.62*P(f,340,346)*(1-P(f,648,655))};text-shadow:0 0 8px rgba(0,0,0,.6)">Computer-generated imagery</div>`;
+ // S13 -> S14 : the ring opens until the brand colour owns the frame
+ if(f>=650){const u=io(P(f,650,662)),R=lerp(0,1500,u);H+=`<svg class=f width=1920 height=1080><ellipse cx=${lerp(930,960,u)} cy=${lerp(640,540,u)} rx=${R} ry=${R*lerp(.30,1,u)} fill="${OR}"/></svg>`}
+ if(f>=660){const g=f=>ex(f);const lw=700,lh=lw*357/1709,u=io(P(f,660,672));const up=io(P(f,684,698));const cy=lerp(540,372,up);
+  H+=`<div id=end style="background:${f>=662?OR:'transparent'}"><div class=l style="left:960px;top:${cy}px;transform:translate(-50%,-50%);width:${lw}px;height:${lh}px;clip-path:inset(0 ${(1-u)*100}% 0 0)">${LOGO}</div></div>`;
+  T(f,'CES 2027',{x:960,y:560,z:104,w:700,a:690,b:9999,al:'c',c:INK,sh:0,tr:-.02});
+  T(f,'January 6–9, Las Vegas',{x:960,y:700,z:42,w:500,a:697,b:9999,al:'c',c:INK,sh:0,tr:0});
+  T(f,'LVCC North Hall, Booth #15927',{x:960,y:762,z:42,w:500,a:701,b:9999,al:'c',c:INK,sh:0,tr:0});}
+ D.innerHTML=H};
+function lerp(a,b,t){return a+(b-a)*t}
+const LOGO=`<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1709 357"> <path fill="#000" fill-rule="evenodd" d="M1709,72 L1643,72 L1551,296 L1503,297 L1478,357 L1551,357 L1609,315Z M1498,72 L1550,247 L1586,164 L1586,158 L1559,72Z M789,71 L735,71 L713,133 L753,133 L754,135 L719,226 L625,225 L658,134 L695,133 L717,71 L667,71 L602,119 L560,235 L561,241 L593,286 L711,286 L778,238 L822,121 L822,117Z M521,71 L467,71 L445,133 L485,133 L486,135 L451,226 L357,225 L390,134 L427,133 L449,71 L399,71 L334,119 L292,235 L293,241 L325,286 L443,286 L510,238 L554,121 L554,117Z M1460,0 L1391,0 L1292,248 L1292,252 L1315,286 L1388,286 L1416,226 L1369,226 L1368,224Z M987,0 L918,0 L819,248 L819,252 L842,286 L915,286 L943,226 L896,226 L895,224Z M160,60 L313,60 L338,0 L185,0Z M129,0 L90,23 L0,252 L23,286 L249,287 L249,224 L77,223 L168,0Z"/> <path fill="#000" fill-rule="evenodd" d="M1165,60 L1318,60 L1343,0 L1190,0Z M1172,0 L1106,0 L989,286 L1055,286 L1100,178 L1246,178 L1271,118 L1124,117Z"/> </svg> `;
+</script>

@@ -1,0 +1,4 @@
+// node overlay.js <page.html> <outdir> <frames a-b,c-d> [query]  -> transparent 1920x1080 PNG per frame; page exposes window.draw(f)
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
+(async()=>{const [,,page,out,ranges,q='']=process.argv;fs.mkdirSync(out,{recursive:true});const b=await chromium.launch();const n=3;const list=[];for(const r of ranges.split(',')){const [a,c]=r.split('-').map(Number);for(let i=a;i<=(c??a);i++)list.push(i)}
+await Promise.all([...Array(n)].map(async(_,k)=>{const p=await b.newPage({viewport:{width:1920,height:1080}});await p.goto('file://'+path.resolve(page)+q);await p.evaluate(()=>document.fonts.ready);for(let i=k;i<list.length;i+=n){await p.evaluate(f=>window.draw(f),list[i]);await p.screenshot({path:`${out}/${String(list[i]).padStart(4,'0')}.png`,omitBackground:true})}}));await b.close();console.log('overlay',list.length)})()
