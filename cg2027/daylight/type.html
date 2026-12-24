@@ -11,7 +11,7 @@ window.draw=f=>{H='';
  T(f,'2:00 a.m.',{x:1368,y:852,z:92,w:600,a:9,b:29,tr:-.02,fo:2}); T(f,'3:00 a.m.',{x:1368,y:852,z:92,w:600,a:30,b:44,tr:-.02});
  if(f>=88&&f<=131)H+=`<div style="position:absolute;right:0;top:0;bottom:0;width:1000px;opacity:${P(f,88,96)*(1-P(f,124,131))};background:linear-gradient(270deg,rgba(24,8,0,.66),rgba(24,8,0,.42) 50%,rgba(24,8,0,0))"></div>`;
  T(f,'6:00 p.m.',{x:1792,y:760,z:92,w:600,a:92,b:131,al:'r',tr:-.02}); T(f,'Still light out.',{x:1792,y:880,z:52,w:400,a:98,b:131,al:'r',tr:0});
- T(f,'One more hour of sky.',{x:1792,y:120,z:96,w:600,a:158,b:202,al:'r',tr:-.02});
+ T(f,'One more hour of sky.',{x:1792,y:120,z:96,w:600,a:158,b:202,al:'r',tr:-.02,c:INK,sh:0});
  if(f>=88&&f<=312)H+=`<div class=l style="${f>=132&&f<204?'right:40px':'left:40px'};bottom:30px;font-size:17px;opacity:${.62*P(f,88,96)*(1-P(f,304,312))};text-shadow:0 0 8px rgba(0,0,0,.7)">Computer-generated imagery</div>`;
  // a clock hand sweeps the brand colour in
  if(f>=306){const u=io(P(f,306,320)),deg=360*u;H+=`<div style="position:absolute;inset:0;background:conic-gradient(from 0deg at 50% 50%,${OR} ${deg}deg,transparent ${deg+.15}deg)"></div>`;if(u<1)H+=`<div style="position:absolute;left:955px;top:-760px;width:10px;height:1300px;background:${INK};transform-origin:5px 1300px;transform:rotate(${deg}deg)"></div>`}

@@ -40,14 +40,14 @@ def cl_(x): return max(0,min(1,x))
 def d02(sc,N):
     golden(25,el=27,sun=11,k=.95); c=parked(lambda i:0); bpy.context.view_layer.update()
     for o in c.props: o.rotation_mode='XYZ'; o.rotation_euler.z=math.pi/2-blade_axis(o)
-    O=meadow(12,24,dense=2.7,lush=True); breeze(O,N); bpy.context.view_layer.update(); p=max(c.props,key=lambda o:(round(-o.matrix_world.translation.y,1),round(o.matrix_world.translation.x,1),o.matrix_world.translation.z)); q=p.matrix_world.translation.copy(); print('PROP',p.name,tuple(q)); cam=camera(50,5.6)
+    meadow(12,24,dense=2.4,lush=True); bpy.context.view_layer.update(); p=max(c.props,key=lambda o:(round(-o.matrix_world.translation.y,1),round(o.matrix_world.translation.x,1),o.matrix_world.translation.z)); q=p.matrix_world.translation.copy(); print('PROP',p.name,tuple(q)); cam=camera(50,5.6)
     def cf(f): u=smooth(prog(f,6,N+8)); cam.location=(lerp(q.x,0,u),lerp(q.y,-.1,u),q.z+lerp(2.05,8.2,u)); cam.rotation_mode='XYZ'; cam.rotation_euler=(0,0,math.radians(lerp(0,-16,u)))
     animate(1,N,cf,[cam])
     for f in range(0,N+2): u=smooth(prog(f,6,N+8)); cam.data.dof.focus_distance=lerp(2.05,8.0,u); cam.data.dof.keyframe_insert('focus_distance',frame=f)
 # ---------------------------------------------------------------- 3. the sun changes its mind
 @shot('d03',72)
 def d03(sc,N):
-    nt=sc.world.node_tree; bg=nt.nodes['Background']; s=nt.nodes.new('ShaderNodeTexSky'); s.sky_type='MULTIPLE_SCATTERING'; s.sun_disc=True; s.sun_size=math.radians(1.4); s.sun_intensity=.8; s.altitude=600; s.air_density=1.25; s.aerosol_density=2.4; s.ozone_density=1.6; az=math.radians(-121); s.sun_rotation=math.pi/2-az; nt.links.new(s.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=.20
+    nt=sc.world.node_tree; bg=nt.nodes['Background']; s=nt.nodes.new('ShaderNodeTexSky'); s.sky_type='MULTIPLE_SCATTERING'; s.sun_disc=True; s.sun_size=math.radians(.75); s.sun_intensity=1.0; s.altitude=600; s.air_density=1.25; s.aerosol_density=2.4; s.ozone_density=1.6; az=math.radians(-121); s.sun_rotation=math.pi/2-az; nt.links.new(s.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=.20
     c=parked(); O=meadow(17,130,sector=(4.4,3.0,215,48)); breeze(O,N); b=area('bounce',(3.6,5.2,2.6),(0,0,.7),3.0,150,(1,.80,.62)); b.visible_glossy=False; cam=camera(40,5.6)
     for f in range(0,N+2): e=cat([(0,4.4),(14,2.9),(22,2.5),(30,3.0),(N,9.0)],f); s.sun_elevation=math.radians(e); s.keyframe_insert('sun_elevation',frame=f); bg.inputs[1].default_value=cat([(0,.17),(22,.21),(40,.17),(N,.115)],f); bg.inputs[1].keyframe_insert('default_value',frame=f)
     cam_anim(cam,N,mix((3.6,3.9,.62),(3.3,4.3,.72),lambda u:u),mix((-.55,0,1.05),(-.55,0,1.10),lambda u:u),focus=lambda u:(.3,.3,.7))
@@ -73,9 +73,9 @@ def d05(sc,N):
 @shot('d06',46)
 def d06(sc,N):
     golden(168,el=19,sun=12,k=.62); c=Craft(smear=True); c.spin(1,N,83); meadow(27,130,clear=False,cx=15,cy=-13,sector=(-3,2,-28,56),dense=1.7,lush=True)
-    def fn(f): u=(f-1)/24; c.root.location=(.25*math.sin(f*.09),4-8.5*u,3.3+.5*u+.05*math.sin(f*.23)); c.root.rotation_euler=(math.radians(6+.4*math.sin(f*1.9)),math.radians(-3.5+1.8*math.sin(f*.11)),0)
+    def fn(f): u=(f-1)/24; c.root.location=(.25*math.sin(f*.09),4-8.5*u,2.15+.45*u+.05*math.sin(f*.23)); c.root.rotation_euler=(math.radians(6+.4*math.sin(f*1.9)),math.radians(-3.5+1.8*math.sin(f*.11)),0)
     animate(1,N,fn,[c.root]); cam=camera(26,8); cam.parent=c.root
-    def cf(f): cam.location=EYE+V((.02+.003*math.sin(f*2.9),-.05,.02+.004*math.sin(f*3.7))); aim(cam,EYE+V((1.0,lerp(-.50,-.62,prog(f,1,N)),-.20)))
+    def cf(f): cam.location=EYE+V((.02+.003*math.sin(f*2.9),-.05,.02+.004*math.sin(f*3.7))); aim(cam,EYE+V((1.0,lerp(-.40,-.52,prog(f,1,N)),-.25)))
     animate(1,N,cf,[cam]); cam.data.dof.focus_distance=9
 # ============================================================ driver
 if __name__=='__main__':
