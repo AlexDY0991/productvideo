@@ -34,7 +34,8 @@ def frame(f):
             if p: k=snap(f); img=grade(sharpen(up(load(p)))*k,seed=f,**LOOK.get(s,{})) if k else img
     q=f'{OV}/{f:04d}.png'
     if os.path.exists(q):
-        v=cv2.imread(q,-1); al=v[...,3:].astype('f4')/255
+        v=cv2.imread(q,-1); v=v if v.shape[2]==4 else np.dstack([v,np.full(v.shape[:2],255,'uint8')])  # a fully opaque page is saved without alpha
+        al=v[...,3:].astype('f4')/255
         if al.max()>0: img=(img*(1-al)+v[...,2::-1]*al+.5).astype('uint8')
     return f,img,miss
 if __name__=='__main__':
