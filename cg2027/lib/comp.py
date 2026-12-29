@@ -10,7 +10,8 @@ CES=[('s01',0,48),('s02',48,72),('s03',72,96),('s04',96,144),('s05',144,240),('s
 SPR=[('p01',0,160),('p03',160,200),('p04',200,240),('p05',240,290),('p06',290,340),('p07',340,380),('p08',380,460),('p09',460,540),('p10',540,600),('p11'+o.lang,600,780)]
 VAL=[('v01',0,75),('v02',75,135),('v03',135,180),('v04',180,210),('v05',210,240),('v06',240,285),('v07',285,420)]
 DAY=[('d01',0,84),('d02',84,132),('d03',132,204),('d04',204,234),('d05',234,276),('d06',276,322),('card',322,384)]
-TL=dict(ces=CES,spring=SPR,valentine=VAL,daylight=DAY)[o.film]; END=dict(ces=768,spring=780,valentine=420,daylight=384)[o.film]; o.range=o.range or f'0-{END-1}'; OV=f'{S}/ov_{o.film}'+('_'+o.lang if o.film=='spring' else ''); WAV=f'{S}/work/{o.film}.wav'; W,H=1920,1080
+DAWN=[('a01',0,96),('a02',96,168),('a03',168,240),('a04',240,288),('a05',288,384),('a06',384,480),('a07b',480,528),('a07',528,624),('a08',624,744),('a09',744,816),('a10'+('en' if o.lang=='en' else ''),816,960)]
+TL=dict(ces=CES,spring=SPR,valentine=VAL,daylight=DAY,dawn=DAWN)[o.film]; END=dict(ces=768,spring=780,valentine=420,daylight=384,dawn=960)[o.film]; o.range=o.range or f'0-{END-1}'; OV=f'{S}/ov_{o.film}'+('_'+o.lang if o.film in('spring','dawn') else ''); WAV=f'{S}/work/{o.film}.wav'; W,H=1920,1080
 def plate(shot,l,n):
     d=f'{o.src or S+"/frames/"+o.film}/{shot}'
     for k in sorted(range(1,n+1),key=lambda k:abs(k-l)):
