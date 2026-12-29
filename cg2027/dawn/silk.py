@@ -78,9 +78,9 @@ WARM=[(0,(.16,.018,.004)),(.22,(.62,.115,.020)),(.55,(1,.40,.105)),(1,(1,.74,.36
 def bulb(g,P,I,core,r,R):
     """how much of the bulb shines through here: a hot spot on the line of sight and a wide falloff"""
     q=core-P if isinstance(core,Vx) else g.vm('SUBTRACT',core,P); d=(q-I*(q.dot(I))).len(); D=q.len(); return g.exp(-((d/r)**2.)),1/(1+(D/R)**2.)
-def silk(name,tint=(1,1,1),core=(0,0,0),r=.3,R=.6,gain=2.4,base=(.30,.22,.16),ramp=WARM,fib=1.,lit='lit',extra=None,rough=.55,lift=.0,hot=.7,wide=.6,space='Object',thin=0):
+def silk(name,tint=(1,1,1),core=(0,0,0),r=.3,R=.6,gain=2.4,base=(.30,.22,.16),ramp=WARM,fib=1.,lit='lit',extra=None,rough=.55,lift=.0,hot=.7,wide=.6,space='Object',thin=0,fc=None):
     """a rigid lantern part: the bulb sits at `core` in object space, brightness is the custom property obj['lit'] (0..1+)"""
-    g=G(name); P=g.P(); I=g.I(); h,w=bulb(g,P,I,core,r,R); L=g.attr(lit,'OBJECT') if isinstance(lit,str) else lit; f=g.noise(P,26*fib,4,.6)*.55+.72; e=(h*hot+w*wide+lift)*f*(g.facing()*.45+.62); T=tint
+    g=G(name); P=g.P(); I=g.I(); h,w=bulb(g,P,I,core,r,R); L=g.attr(lit,'OBJECT') if isinstance(lit,str) else lit; f=g.noise(P,26*fib,4,.6)*.55+.72; e=(h*hot+w*wide+lift)*f*(g.facing()*.45+.62 if fc is None else g.facing()**1.6*fc[0]+fc[1]); T=tint
     if extra: e,T=extra(g,P,e,T)
     x=e*L; c=g.ramp(g.clamp(x*.8),ramp); c=c*T if isinstance(T,Vx) else (c*g.vec(*T) if tuple(T)!=(1,1,1) else c)
     g.set(Base_Color=base if not isinstance(T,Vx) else T*.35,Roughness=rough,Specular_IOR_Level=.3,Sheen_Weight=.2,Emission_Color=c,Emission_Strength=x*gain); g.bump(f,.25,.004/fib)
@@ -92,8 +92,8 @@ def lit(o,pts):
     return o
 CANDLE=[(0,(.20,.028,.006)),(.18,(.66,.170,.045)),(.42,(1,.50,.20)),(.72,(1,.76,.46)),(1,(1,.90,.70))]
 # ------------------------------------------------------------------ the lantern goat
-RIBY=[-.625,-.565,-.505,-.445,-.385,-.320,-.250,-.180,-.108,-.034,.040,.114,.188,.262,.332,.396,.448]; RIBZ=[.105,.165,.225,.285,.345,.405]
-SKIN={'ivory':dict(t=(1,.97,.90),p=(.80,.030,.012),s=(.70,.012,.008)),'rose':dict(t=(1,.24,.14),p=(1,.86,.52),s=(.95,.62,.20)),'jade':dict(t=(.34,.95,.58),p=(1,.90,.50),s=(.80,.030,.012))}
+RIBY=[-.572,-.505,-.445,-.385,-.320,-.250,-.180,-.108,-.034,.040,.114,.188,.262,.332,.396,.448]; RIBZ=[.105,.165,.225,.285,.345,.405]
+SKIN={'ivory':dict(t=(1,.97,.90),p=(.80,.030,.012),s=(.70,.012,.008)),'rose':dict(t=(1,.47,.40),p=(.92,.035,.05),s=(.98,.60,.12)),'jade':dict(t=(.42,1,.66),p=(.02,.40,.26),s=(.80,.030,.012))}
 def flank_tex():
     """paper-cut ornament for both flanks and the legs, side view: u = y (-.75 .. .60), v = z (0 .. 1.1)"""
     p=f'{SP}/tex/flank.png'
@@ -120,13 +120,19 @@ class LampGoat(Goat3D):
         g=G('lamp_'+k); g.set(Roughness=.6,Specular_IOR_Level=.25,Sheen_Weight=.2); P=g.P(); I=g.I(); s.cn=[]
         for nm,v0 in(('c0',(0,0,.62)),('c1',(0,-.45,.90))): n=g.node('ShaderNodeCombineXYZ'); n.name=nm; [setattr(n.inputs[i],'default_value',v0[i]) for i in range(3)]; s.cn.append(Vx(g,n.outputs[0]))
         h0,w0=bulb(g,P,I,s.cn[0],.150,.27); h1,w1=bulb(g,P,I,s.cn[1],.100,.17); L=g.val('lit',1.); rest=g.attr('rest',out='Vector'); f=g.noise(rest,11,3,.5)*.30+.85; veins=g.noise(rest*g.vec(1.,.25,1.),120,2,.5)*.16+.92
-        rib=g.attr('rib'); e=((h0*1.0+w0*.62)*(g.facing()**1.5*.80+.26)+(h1*.62+w1*.92)*(g.facing()*.42+.60))**1.3*1.12*f*veins*(1-rib*.50); x=e*L; tint=g.attr('tint',out='Color'); u,v,w=rest.xyz(); pt=g.img(flank_tex(),(v+.75)/1.35,w/1.1).xyz()[0]*g.step(g.abs(u),.055,.085)*g.attr('fl')
-        T=g.mix(pt,tint,c['p']); C=g.ramp(g.clamp(x*.80),CANDLE)*T; g.set(Base_Color=T*.22,Emission_Color=C,Emission_Strength=x*g.val('gain',3.0)); g.bump(f,.22,.003); s.m=g.done(); s.nt=g.nt
+        rib=g.attr('rib'); e=((h0*1.0+w0*.62)*(g.facing()**1.5*.80+.26)+(h1*.62+w1*.92)*(g.facing()*.42+.60))**1.3*1.12*f*veins*(1-rib*.50)+f*.055; x=e*L; tint=g.attr('tint',out='Color'); u,v,w=rest.xyz(); pt=g.img(flank_tex(),(v+.75)/1.35,w/1.1).xyz()[0]*g.step(g.abs(u),.055,.085)*g.attr('fl')
+        T=g.mix(pt,tint,c['p']); C=g.ramp(g.clamp(x*.80),CANDLE)*T; g.set(Base_Color=T*(.62-.40*g.clamp(L)),Emission_Color=C,Emission_Strength=x*g.val('gain',3.0)); g.bump(f,.22,.003); s.m=g.done(); s.nt=g.nt
         # paper drawn tight over the hoops: it sinks a little between them
         v_,f_,W=body_arrays(); n_=len(v_); no=np.empty(n_*3,'f4'); b.data.vertices.foreach_get('normal',no); no=no.reshape(-1,3); x,y,z=v_.T
         def near(q,R_): R_=A(R_); i=np.clip(np.searchsorted(R_,q),1,len(R_)-1); a,b_=R_[i-1],R_[i]; u=np.clip((q-a)/(b_-a),0,1); return np.sin(math.pi*u),np.minimum(np.abs(q-a),np.abs(q-b_))
         leg=sum(W.get(p+q,0) for p in('fu','fl','hu','hl') for q in'LR'); leg=leg*np.clip((.46-z)/.05,0,1); ear=sum(W.get('ear'+q,0) for q in'LR'); hd=W['head']*(1-ear); sy,dy=near(y,RIBY); sz,dz=near(z,RIBZ); pull=(1-leg)*(1-ear)*sy*(.011*(1-hd)+.0042*hd)+leg*sz*.0045
-        eye=np.exp(-(((np.abs(x)-.074)/.05)**2+((y+.50)/.055)**2+((z-.938)/.05)**2)**2); pull*=1-eye; nv=v_-no*pull[:,None]; b.data.vertices.foreach_set('co',nv.astype('f4').ravel()); rib=np.where(leg>.5,np.exp(-(dz/.0065)**2),np.exp(-(dy/.0065)**2)*(1-ear))*(1-eye)
+        eye=np.exp(-(((np.abs(x)-.074)/.05)**2+((y+.50)/.055)**2+((z-.938)/.05)**2)**2); pull*=1-eye; 
+        # needle triangles of the iso-surface: relax the net first, along clean normals, so the paper has no nicks
+        ed=np.empty(len(b.data.edges)*2,'i4'); b.data.edges.foreach_get('vertices',ed); ed=ed.reshape(-1,2); deg=np.maximum(np.bincount(ed.ravel(),minlength=n_),1)[:,None]
+        def relax(X,k,l=.5):
+            for _ in range(k): X=X*(1-l)+l*np.stack([np.bincount(ed[:,0],X[ed[:,1],c_],n_)+np.bincount(ed[:,1],X[ed[:,0],c_],n_) for c_ in range(3)],1)/deg
+            return X
+        no=relax(no,6); no/=np.maximum(np.linalg.norm(no,axis=1),1e-6)[:,None]; nv=relax(np.asarray(v_,'f8'),5)-no*pull[:,None]; nv=relax(nv,2); b.data.vertices.foreach_set('co',nv.astype('f4').ravel()); rib=np.where(leg>.5,np.exp(-(dz/.0065)**2),np.exp(-(dy/.0065)**2)*(1-ear))*(1-eye)
         mix_=lambda A_,B_,t:A_*(1-t[:,None])+B_*t[:,None]; cl=lambda a,b_,t:np.clip((t-a)/(b_-a),0,1); C_=np.tile(A(c['t'],'f8'),(n_,1)); C_=mix_(C_,A(c['t'])*A([1,.70,.52]),cl(.42,.10,z)*.8); inner=ear*cl(0,-.004,(y+.378)+.14*(np.abs(x)-.2)); C_=mix_(C_,A([1,.30,.20]),.75*inner); C_=mix_(C_,A([1,.40,.28]),.85*np.exp(-(((np.abs(x)-.098)/.026)**2+((y+.545)/.030)**2+((z-.862)/.024)**2)))
         s._at(b,rest=v_,tint=C_,rib=rib,fl=(1-hd)*(1-ear)); b.data.materials.clear(); b.data.materials.append(s.m)
         # hoops: contours of the solid itself
@@ -145,27 +151,29 @@ class LampGoat(Goat3D):
         a=A(VV); _,ix=kd.query(a); gm=bpy.data.materials.get('lamp_wire') or mat('lamp_wire',(.95,.52,.17),1,.32); s.wire=s._add(VV,FF,{b_:W[b_][ix] for b_ in names},gm)
         # a ram's curl of ringed amber paper, eyes with a spark, a tassel under the bell
         for o in list(s.parts):
-            n=o.data.materials[0].name if o.data.materials else ''
+            n=o.data.materials[0].name.split('.')[0] if o.data.materials else ''
             if n=='g_horn' or n=='g_slot': s.parts.remove(o); bpy.data.objects.remove(o)
-        hm=bpy.data.materials['g_horn']; em=bpy.data.materials.get('lamp_spark') or emission('lamp_spark',(1,.95,.86),5.5); red=bpy.data.materials.get('lamp_tassel') or mat('lamp_tassel',(.75,.018,.010),0,.5,emit=(1,.05,.015),e=.5)
+        hm=bpy.data.materials['g_horn']; gs=G('lamp_spark_'+k); on=gs.val('on',1.); gs.set(Base_Color=(0,0,0),Emission_Color=(1,.95,.86),Emission_Strength=on*5.5,Alpha=on); em=gs.done(); s.spark=gs.nt; red=bpy.data.materials.get('lamp_tassel') or mat('lamp_tassel',(.75,.018,.010),0,.5,emit=(1,.05,.015),e=.05)
         for q in(1,-1):
-            u=np.linspace(0,1,120); a=np.radians(70+300*u); r=.100*(1-u)**.9+.026; C_=np.stack([q*(.050+.085*u**.7+.030*u**2),-.350-r*np.cos(a)*1.02,.952+r*np.sin(a)],1); rr=(.046*(1-u)**.62+.007)*(1+.13*np.abs(np.sin(u*math.pi*11))**.6); s._add(*tube(C_,rr,24),{'head':1},hm)
-            for i_ in range(1,11): i=int(i_/11*119); t_=np.gradient(C_,axis=0)[i]; t_/=np.linalg.norm(t_); e1=np.cross(t_,[1.,0,0]); e1/=np.linalg.norm(e1); e2=np.cross(t_,e1); an=np.linspace(0,2*math.pi,25); s._add(*tube([C_[i]+rr[i]*1.03*(math.cos(w)*e1+math.sin(w)*e2) for w in an],np.full(25,.0024),6),{'head':1},gm)
+            u=np.linspace(0,1,150); a=np.radians(196-430*u); r=.104*(1-u)**.80+.020; ph_=math.radians(52); e1_=A([q*math.sin(ph_),-math.cos(ph_),0]); ax_=A([q*math.cos(ph_),math.sin(ph_),0]); C_=A([q*.140,-.352,1.012])+r[:,None]*(np.cos(a)[:,None]*e1_+np.sin(a)[:,None]*A([0,.18,1.]))+ax_*(.075*u**1.1-.012)[:,None]; rr=(.047*(1-u)**.60+.006)*(1+.13*np.abs(np.sin(u*math.pi*13))**.6); s._add(*tube(C_,rr,24),{'head':1},hm)
+            for i_ in range(1,13): i=int(i_/13*149); t_=np.gradient(C_,axis=0)[i]; t_/=np.linalg.norm(t_); e1=np.cross(t_,[1.,0,0]); e1/=np.linalg.norm(e1); e2=np.cross(t_,e1); an=np.linspace(0,2*math.pi,25); s._add(*tube([C_[i]+rr[i]*1.03*(math.cos(w)*e1+math.sin(w)*e2) for w in an],np.full(25,.0024),6),{'head':1},gm)
             ex=GB['eye'+('L' if q>0 else 'R')][1]; 
             for dx,dz,rr_ in((.014,.015,.0085),(-.012,-.013,.0040)): d_=V((q*.006+dx,-1.,dz)); d_=V((d_.x/.040,-math.sqrt(max(.1,1-(d_.x/.040)**2-(dz/.040)**2)),dz/.040)); s._add(*ball(tuple(ex+d_*.0417),(rr_,.0020,rr_),14,10),{'eye'+('L' if q>0 else 'R'):1},em)
         for i in range(22): a=2*math.pi*i/22; R_=.013*(1 if i%2 else .55); s._add(*tube([(R_*.35*math.cos(a),-.475+R_*.35*math.sin(a),.655),(R_*math.cos(a),-.478+R_*math.sin(a),.600),(R_*1.25*math.cos(a),-.480+R_*1.25*math.sin(a),.520)],[.0028,.0026,.0018],5),{'neck':.4,'chest':.6},red)
         for i in range(26):
             a=2*math.pi*i/26; R_=.020*(1 if i%2 else .55); bx,by=R_*math.cos(a),R_*.8*math.sin(a); s._add(*tube([(bx*.9,-.600+by,.785),(bx*1.15,-.612+by*1.1,.752+.006*(i%3)),(bx*.9,-.602+by*.9,.716+.012*(i%4)),(bx*.55,-.584+by*.5,.690+.016*(i%3))],[.0050,.0056,.0040,.0008],6),{'head':1},'beard')
-        eb=bpy.data.materials['g_eye'].node_tree; bs=eb.nodes['Principled BSDF']
-        if not bs.inputs['Emission Color'].is_linked: eb.links.new([n for n in eb.nodes if n.type=='ATTRIBUTE'][0].outputs['Color'],bs.inputs['Emission Color']); bs.inputs['Emission Strength'].default_value=4.5
+        me_=bpy.data.materials['g_eye'].copy(); me_.name='lamp_eye_'+k; eb=me_.node_tree; bs=eb.nodes['Principled BSDF']; s.eyeb=bs.inputs['Emission Strength']; bs.inputs['Emission Strength'].default_value=4.5
+        if not bs.inputs['Emission Color'].is_linked: eb.links.new([n for n in eb.nodes if n.type=='ATTRIBUTE'][0].outputs['Color'],bs.inputs['Emission Color'])
+        for o in s.parts:
+            if o.data.materials and o.data.materials[0].name.split('.')[0]=='g_eye': o.data.materials[0]=me_
         # the other parts
         horn=s._part('horn',(1,.62,.20),.75); paper_=s._part('face',c['t'],1.0); pink=s._part('pink',(1,.34,.24),.9); sc=s._part('scarf',c['s'],.55); hoof=mat('lamp_hoof'+k,(.30,.012,.008),0,.22,.6,.05)
         for o in s.parts:
             if o in(b,s.wire): continue
-            n=o.data.materials[0].name; q=horn if n=='g_horn' else paper_ if n.startswith('g_lid') else pink if n.startswith(('g_jaw','g_nose')) else sc if n.startswith('g_scarf') else hoof if n.startswith('g_hoof') else None
+            n=o.data.materials[0].name.split('.')[0]; q=horn if n=='g_horn' else paper_ if n.startswith('g_lid') else pink if n.startswith(('g_jaw','g_nose')) else sc if n.startswith('g_scarf') else hoof if n.startswith('g_hoof') else None
             if q: o.data.materials.clear(); o.data.materials.append(q)
         for o in s.parts:      # a finer muzzle: everything in front of the eyes narrows and shortens together
-            n_=len(o.data.vertices); c_=np.empty(n_*3,'f4'); o.data.vertices.foreach_get('co',c_); c_=c_.reshape(-1,3); t_=np.clip((-.50-c_[:,1])/.15,0,1); t_=t_*t_*(3-2*t_)*(c_[:,2]>.66); k_=1-.24*t_; c_[:,0]*=k_; c_[:,2]=.842+(c_[:,2]-.842)*np.where(c_[:,2]>.70,k_,1); c_[:,1]=np.where((c_[:,1]<-.50)&(c_[:,2]>.66),-.50+(c_[:,1]+.50)*.84,c_[:,1]); o.data.vertices.foreach_set('co',c_.ravel()); o.data.update()
+            n_=len(o.data.vertices); c_=np.empty(n_*3,'f4'); o.data.vertices.foreach_get('co',c_); c_=c_.reshape(-1,3); t_=np.clip((-.50-c_[:,1])/.15,0,1); t_=t_*t_*(3-2*t_)*(c_[:,2]>.66); k_=1-.30*t_; c_[:,0]*=k_; c_[:,2]=.842+(c_[:,2]-.842)*np.where(c_[:,2]>.70,k_,1); c_[:,1]=np.where((c_[:,1]<-.50)&(c_[:,2]>.66),-.50+(c_[:,1]+.50)*.86,c_[:,1]); o.data.vertices.foreach_set('co',c_.ravel()); o.data.update()
         for o in s.parts: o.visible_shadow=False
         s.lamp=link(bpy.data.objects.new('lamp',bpy.data.lights.new('lamp','POINT'))); s.lamp.data.color=(1,.52,.20); s.lamp.data.energy=power; s.lamp.data.shadow_soft_size=.16*scale; s.lamp.parent=s.o; s.power=power; s.L=None
     def _add(s,V_,F,W,m):
@@ -187,4 +195,5 @@ class LampGoat(Goat3D):
             for n,c in(('c0',c0),('c1',c1)):
                 for i in range(3): q=nt.nodes[n].inputs[i]; q.default_value=c[i]; q.keyframe_insert('default_value',frame=f)
             q=nt.nodes['lit'].outputs[0]; q.default_value=L; q.keyframe_insert('default_value',frame=f)
+        op=smooth(clamp((.80-P.get('lid',0.))/.45,0,1)); q=s.spark.nodes['on'].outputs[0]; q.default_value=op*clamp(.25+L,0,1); q.keyframe_insert('default_value',frame=f); s.eyeb.default_value=(2.6-1.3*P.get('laugh',0.))*L+.05; s.eyeb.keyframe_insert('default_value',frame=f)
         s.lamp.location=c0; s.lamp.keyframe_insert('location',frame=f); s.lamp.data.energy=s.power*L; s.lamp.data.keyframe_insert('energy',frame=f)

@@ -162,10 +162,12 @@ def carp(name='carp',tint=(1,.16,.04),tail=(1,.42,.10),L_=1.5,bend=0.):
 _S=S; exec(open('/home/user/productvideo/cg2027/spring/fest.py').read(),globals()); S=_S
 class LampDragon(Dragon):
     def __init__(s,n=46,R=.34,gap=.235,power=0):
-        mm={k:mat('dg_'+k,(.95,.52,.17),1,.32) for k in('gold',)}; mm['leaf']=mm['gold']; mm['fu']=mat('dg_fu',(.95,.50,.15),1,.30,emit=(1,.42,.10),e=.12); mm['cream']=mat('dg_cream',(.9,.7,.4),0,.5); Dragon.__init__(s,mm,n,R,gap)
+        mm={k:mat('dg_'+k,(.95,.50,.14),1,.30,emit=(1,.40,.08),e=.42) for k in('gold',)}; mm['leaf']=mm['gold']; mm['fu']=mat('dg_fu',(.95,.50,.15),1,.30,emit=(1,.42,.10),e=.12); mm['cream']=mat('dg_cream',(.9,.7,.4),0,.5); Dragon.__init__(s,mm,n,R,gap)
         def scales(g,P,e,T):
             x,y,z=P.xyz(); a=g.m('ARCTAN2',x,z)*(18/6.28318); row=g.m('FLOOR',y*2.+1.); fy=y*2.+1.-row; seam=g.step(g.abs(y),.36,.50); a2=a+g.m('MODULO',row,2.)*.5; fa=a2-g.m('FLOOR',a2)-.5; d=(fa*fa*1.2+(fy-.1)*(fy-.1))**.5; edge=g.step(g.abs(d-.62),.11,.02); return e*(g.step(d,.72,.10)*.75+.38)*(1-seam*.62),g.mix(edge,(1,.27,.03),(1,.70,.22))
-        body=silk('dg_body',(1,.4,.06),(0,0,0),.75,1.0,2.6,ramp=CANDLE,fib=.12,extra=scales,hot=.35,wide=.95); belly=silk('dg_belly',(1,.80,.50),(0,0,0),.75,1.0,2.4,ramp=CANDLE,fib=.12,hot=.3,wide=.9); head=silk('dg_head',(1,.36,.05),(0,-.30,.08),.30,.50,2.7,ramp=CANDLE,fib=.5,hot=.55,wide=.85); fin=silk('dg_fin',(.10,.95,.60),(0,0,-.2),.5,.9,2.4,ramp=CANDLE,fib=.4,hot=.3,wide=.9); red=silk('dg_red',(1,.09,.03),(0,0,0),.45,.75,2.8,ramp=CANDLE,fib=.4,hot=.3,wide=.9); cream=silk('dg_cr',(1,.72,.40),(0,0,0),.45,.75,2.6,ramp=CANDLE,fib=.4,hot=.3,wide=.85)
+        def face(g,P,e,T):      # hoops, brow and cheek painted on silk
+            x,y,z=P.xyz(); hy=y*7.; r_=g.abs(hy-g.m('FLOOR',hy)-.5); rib=g.step(r_,.455,.49); n=g.noise(P,4.5,3,.5); ax=g.abs(x); sw=g.sin((y*1.6+z*2.6+ax*1.2+n*.5)*13.)*.5+.5; line=g.step(g.abs(sw-.5),.13,.03)*g.step(ax,.06,.11)*g.step(z,-.02,.04); T2=g.mix(g.step(z+n*.12,.16,.0),(1,.30,.035),(1,.66,.24)); T2=g.mix(line*.85,T2,(1,.055,.012)); T2=g.mix(g.step(y+n*.35,-.62,-.98)*.8,T2,(1,.13,.02)); return e*(1-rib*.62),T2
+        body=silk('dg_body',(1,.4,.06),(0,0,0),.75,1.0,3.0,ramp=CANDLE,fib=.12,extra=scales,hot=.35,wide=.95,fc=(1.0,.16)); belly=silk('dg_belly',(1,.72,.36),(0,0,0),.75,1.0,2.2,ramp=CANDLE,fib=.12,hot=.3,wide=.9,fc=(.9,.2)); head=silk('dg_head',(1,.36,.05),(0,-.30,.08),.30,.50,2.5,ramp=CANDLE,fib=.5,hot=.30,wide=.80,extra=face,fc=(.95,.16)); fin=silk('dg_fin',(.06,.85,.62),(0,0,-.2),.5,.9,1.7,ramp=CANDLE,fib=.4,hot=.3,wide=.9); red=silk('dg_red',(1,.09,.03),(0,0,0),.45,.75,2.8,ramp=CANDLE,fib=.4,hot=.3,wide=.9); cream=silk('dg_cr',(1,.72,.40),(0,0,0),.45,.75,2.6,ramp=CANDLE,fib=.4,hot=.3,wide=.85)
         SW={'d_red':head,'d_jade':fin,'d_fur':cream,'d_hot':red,'dg_cream':belly}; me=bpy.data.meshes['d_hoop']; me.materials[0]=body; me.materials[2]=belly; seen=set()
         s.groups=[s.head]+[e for e,_ in s.seg]+[s.tail]; s.kids=[]
         for g_ in s.groups:
@@ -176,7 +178,18 @@ class LampDragon(Dragon):
                 for i,m in enumerate(o.data.materials):
                     if m and m.name in SW: o.data.materials[i]=SW[m.name]
         for o in s.tail.children: o.data.materials[0]=red
-        s.head.scale=(R/.34*.92,)*3; s.tail.scale=(R/.34*.8,)*3
+        
+        em_=bpy.data.meshes['d_eye']; w=A([v.co[:] for v in em_.vertices]); an=np.degrees(np.arccos(np.clip(-w[:,1],-1,1))); slit=np.hypot(w[:,0]*2.6,w[:,2]); C_=np.where((slit<.62)[:,None]&(w[:,1]<0)[:,None],A([.006,.002,.001]),np.where((an<54)[:,None],A([1.,.40,.02]),np.where((an<60)[:,None],A([.05,.012,.004]),A([1.,.78,.42])))); t_=bpy.data.objects.new('t_',em_); setcol(t_,C_)
+        nt=em_.materials[0].node_tree; bs=nt.nodes['Principled BSDF']; ats=[n for n in nt.nodes if n.type in('ATTRIBUTE','VERTEX_COLOR')]
+        if ats and not bs.inputs['Emission Color'].is_linked: nt.links.new(ats[0].outputs['Color'],bs.inputs['Emission Color']); bs.inputs['Emission Strength'].default_value=1.6
+        tb=bpy.data.materials['d_wht'].node_tree.nodes['Principled BSDF']; tb.inputs['Emission Color'].default_value=(1,.80,.52,1); tb.inputs['Emission Strength'].default_value=.55
+        for o in s.head.children:
+            n_=o.data.name.split('.')[0] if o.type=='MESH' else ''
+            if n_ in('d_horn','d_horn2'): o.scale=V(o.scale)*1.55
+            elif n_=='d_brow': o.scale=V((o.scale[0]*1.35,1.35,1.5)); o.location.z-=.018
+            elif n_=='d_whis': o.scale=V(o.scale)*1.45
+        for k,o in enumerate(s.mane): o.scale=V(o.scale)*(1.75 if k%2 else 1.55)
+        s.head.scale=(R/.34*1.12,)*3; s.tail.scale=(R/.34*.8,)*3
     def light(s,fn,N):
         """fn(i,n) -> [(frame,value)] : brightness of part i (0 = head)"""
         for i,k in enumerate(s.kids):
