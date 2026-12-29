@@ -25,7 +25,7 @@ def a02(sc,N):
         up=smooth(prog(f,43,55)); j=prog(f,58,66); z+=.42*j*(1-j); q*=1-.10*math.sin(math.pi*prog(f,54,58))-.09*math.sin(math.pi*prog(f,65,70)); return dict(at=(x,y,.045+z),yaw=lerp(62,72,up),tilt=(tl-13*up+1.5*math.sin(f*.2)*up,2.*math.sin(f*.23)),sq=q,lit=1+.30*smooth(prog(f,42,56)),wind=(-.10 if f<37 else 0,.05,.28*z/.26),wv=1.2)
     l.act(N,fn); flakes_(5200,N,(-5,5,-6,6,-.4,4),3)
     k_=area('nose',(-2.3,-3.7,1.0),(.05,-1.2,.62),.9,1,(1,.46,.17)); power(k_,[(0,0),(41,0),(47,26),(50,14),(58,95),(72,110)]); k_.visible_glossy=False
-    cam=camera(42,1.8); cam_path(cam,N,lambda f:((lerp(-.75,-.35,smooth(prog(f,1,50))),lerp(-5.6,-5.05,smooth(prog(f,36,72))),1.15),(lerp(-.95,-.45,smooth(prog(f,1,50))),-1.2,.60),0,42),lambda f:(-1.5,-2.1,.6))
+    cam=camera(42,1.8); cam_path(cam,N,lambda f:((lerp(-.75,-.35,smooth(prog(f,1,50)))-.26*smooth(prog(f,40,68)),lerp(-5.6,-5.05,smooth(prog(f,36,72))),1.15),(lerp(-.95,-.45,smooth(prog(f,1,50)))-.26*smooth(prog(f,40,68)),-1.2,.60),0,42),lambda f:(-1.5,-2.1,.6))
 @shot('a05',96)
 def a05(sc,N):
     """straight down: the aircraft writes a wave of light on black water"""
