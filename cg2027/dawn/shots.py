@@ -30,19 +30,20 @@ def a05(sc,N):
         if abs(x)<13 and abs(y)<11 : L.append((x,y))
     def on(p,i):
         d=abs(p[0]); t=1+(9-p[1])/17.5*(N-1)+d*2.6+r.uniform(-1.5,1.5); return [(max(0,t-1),0.),(t+5,1.5),(t+13,1.0)]
-    g_halo(k=.075); float_lotus(L,0,on,(.85,1.35)); area('moon',(8,10,14),(0,0,0),6,900,(.40,.60,1)).visible_glossy=False; rig(c,90,40,gl=False); cam=camera(35); cam_path(cam,N,lambda f:((0,P(f).y*.8+1.9,13.0),(0,P(f).y*.8+1.91,0),180+lerp(-9,9,prog(f,1,N)),35))
+    g_halo(k=.075); float_lotus(L,0,on,(.85,1.35)); area('moon',(8,10,14),(0,0,0),6,900,(.40,.60,1)).visible_glossy=False; rig(c,90,40,gl=False); cam=camera(35); cam_path(cam,N,lambda f:((0,P(f).y*.9+1.0,13.0),(0,P(f).y*.9+1.01,0),180+lerp(-9,9,prog(f,1,N)),35))
 @shot('a07',120)
 def a07(sc,N):
     """the valley: silk mountains take the light one behind the other"""
-    night(.16,(.030,.085,.24),(.10,.16,.26)); water(0,500,.8); c=Craft(lite=True,smear=True); c.spin(1,N); P=lambda f:V((lerp(-2.6,1.0,prog(f,1,N)),lerp(-2,14,prog(f,1,N)),lerp(2.2,3.6,smooth(prog(f,1,N)))))
+    sky2(); FOG.update(z=(-.5,5.0),d=(34,170),col=(.022,.080,.125),k=.86); water(0,500,.8); c=Craft(lite=True,smear=True); c.spin(1,N); P=lambda f:V((lerp(-2.6,1.0,prog(f,1,N)),lerp(-2,14,prog(f,1,N)),lerp(2.2,3.6,smooth(prog(f,1,N)))))
     animate(1,N,lambda f:(setattr(c.root,'location',P(f)),setattr(c.root,'rotation_euler',(math.radians(-6),math.radians(5),math.radians(180-10)))),[c.root]); pilot(c,'ivory',N,lambda f:SEATED(head=(4,0,0),sc=wave(f,1.2,1.0,4.2)),.9,60)
     M=[(-13,26,15,6.0,'jade'),(14,30,18,6.5,'azure'),(-25,46,26,9,'azure'),(27,50,27,9.5,'jade'),(-10,62,30,10,'teal'),(10,78,38,12,'azure'),(-36,78,36,12,'jade'),(38,84,40,13,'teal'),(-14,108,50,16,'azure'),(26,120,56,18,'jade'),(-52,112,48,16,'teal'),(62,112,46,16,'azure')]
     for i,(x,y,H,R,k) in enumerate(M):
-        t=lerp(-30,70,prog(y,20,120))
-        for o in peak(x,y,-.6,H,R,i+11,k): lit(o,[(0,0 if t>0 else 1),(max(0,t),0 if t>0 else 1),(t+18,1.12),(t+30,1.)])
+        t=lerp(-24,104,prog(y,20,120)); s_=lerp(.92,.60,prog(y,20,110))
+        for o in peak(x,y,-.6,H,R,i+11,k): lit(o,[(0,0 if t>0 else s_),(max(0,t),0 if t>0 else s_),(t+16,1.25*s_),(t+30,s_)])
     r=random.Random(7); L=[]
     for i in range(1100):
         y=80*r.random()**1.35; x=7.5*math.sin(y*.085+.4)+r.gauss(0,1.3+y*.055); L.append((x,y-6))
+    for i,(y,z,H,k,cl) in enumerate(((22,-.6,5.5,.55,(.07,.22,.27)),(38,-.6,9,.62,(.075,.26,.34)),(56,-.6,13,.70,(.07,.26,.38)),(72,-.6,17,.75,(.065,.24,.40)),(95,-.6,23,.80,(.040,.14,.27)))): mist(-90,90,y,z,H,cl,k,i,.8,N)
     float_lotus(L,0,None,(1.1,1.8)); rig(c,170,70); moon(1500,(14,30,24),(.45,.65,1),8,(0,8,3)); cam=camera(27); cam_path(cam,N,lambda f:((lerp(-3.4,-1.0,prog(f,1,N)),P(f).y-lerp(7.6,8.4,prog(f,1,N)),P(f).z+lerp(2.0,1.7,prog(f,1,N))),(lerp(.0,1.6,prog(f,1,N)),P(f).y+30,lerp(3.2,5.0,prog(f,1,N))),0,27))
 FLY=lambda f,**k:{**SEATED(sc=wave(f,1.2,1.0,4.2)),**k}
 def moon(e=700,loc=(8,14,14),col=(.42,.62,1),s=6,tgt=(0,0,.5)): return area('moon',loc,tgt,s,e,col)
@@ -145,7 +146,7 @@ def a10en(sc,N): a10(sc,N,'en')
 def a10(sc,N,lang='zh'):
     """morning. the words go on the sun"""
     dv=sky2(1.); cs=cloudsea(-60,60,-6,200,-4.6,(0,1,.12),9,amp=2.2); [setattr(q,'default_value',1.) for n,q in SUNV]; o,wv=sunlamp(0,60,9.2,14.4); wv.default_value=1.3; title3(lang,0,54.4,9.6,3.75)
-    PP=lambda f,i:V(((0,-4.75,4.7)[i],(-.2,4.6,4.2)[i],(-.55,.10,-.35)[i]+.12*math.sin(f*.1+i*2))); trio(N,PP,lambda f,i:(2*math.sin(f*.07),3*math.sin(f*.06+i),(28,30,-26)[i]),(50,40,40),None,.5); area('key',(-6,-9,7),(0,2,.4),6,1700,(1,.80,.62)); area('rimL',(-9,16,7),(0,2,0),8,4200,(1,.40,.13)); area('rimR',(9,16,7),(0,2,0),8,4200,(1,.40,.13))
+    PP=lambda f,i:V(((0,-4.75,4.7)[i],(-.2,4.6,4.2)[i],(-.22,.12,-.30)[i]+.10*math.sin(f*.1+i*2))); trio(N,PP,lambda f,i:(2*math.sin(f*.07),3*math.sin(f*.06+i),(28,30,-26)[i]),(50,40,40),None,.5); area('key',(-6,-9,7),(0,2,.4),6,1700,(1,.80,.62)); area('rimL',(-9,16,7),(0,2,0),8,4200,(1,.40,.13)); area('rimR',(9,16,7),(0,2,0),8,4200,(1,.40,.13))
     for q in(-1,1):
         for k_,(x_,t_) in enumerate(((13,4),(9.6,30),(15.5,62),(11.5,96))): ironflower(q*x_,26,-4.5,1500,t_,N,20+q*5+k_*40,15,.30,(q*-.05,0,1),(1.4,3.4),.034,gain=7)
     for i,(x,y,H,R_,k) in enumerate([(-26,46,15,6,'jade'),(27,50,17,6.5,'azure'),(-40,70,24,9,'teal'),(42,74,25,9,'jade')]): peak(x,y,-5,H,R_,i+80,k,.42,4)

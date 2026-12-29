@@ -121,7 +121,7 @@ class LampGoat(Goat3D):
         for nm,v0 in(('c0',(0,0,.62)),('c1',(0,-.45,.90))): n=g.node('ShaderNodeCombineXYZ'); n.name=nm; [setattr(n.inputs[i],'default_value',v0[i]) for i in range(3)]; s.cn.append(Vx(g,n.outputs[0]))
         h0,w0=bulb(g,P,I,s.cn[0],.150,.27); h1,w1=bulb(g,P,I,s.cn[1],.100,.17); L=g.val('lit',1.); rest=g.attr('rest',out='Vector'); f=g.noise(rest,11,3,.5)*.30+.85; veins=g.noise(rest*g.vec(1.,.25,1.),120,2,.5)*.16+.92
         rib=g.attr('rib'); e=((h0*1.0+w0*.62)*(g.facing()**1.5*.80+.26)+(h1*.62+w1*.92)*(g.facing()*.42+.60))**1.3*1.12*f*veins*(1-rib*.50)+f*.055; x=e*L; tint=g.attr('tint',out='Color'); u,v,w=rest.xyz(); pt=g.img(flank_tex(),(v+.75)/1.35,w/1.1).xyz()[0]*g.step(g.abs(u),.055,.085)*g.attr('fl')
-        T=g.mix(pt,tint,c['p']); C=g.ramp(g.clamp(x*.80),CANDLE)*T; g.set(Base_Color=T*(.62-.40*g.clamp(L)),Emission_Color=C,Emission_Strength=x*g.val('gain',3.0)); g.bump(f,.22,.003); s.m=g.done(); s.nt=g.nt
+        T=g.mix(pt,tint,c['p']); C=g.ramp(g.clamp(x*.80),CANDLE)*T; g.set(Base_Color=T*(.62-.40*g.clamp(L)),Emission_Color=C,Emission_Strength=x*g.val('gain',2.7)); g.bump(f,.22,.003); s.m=g.done(); s.nt=g.nt
         # paper drawn tight over the hoops: it sinks a little between them
         v_,f_,W=body_arrays(); n_=len(v_); no=np.empty(n_*3,'f4'); b.data.vertices.foreach_get('normal',no); no=no.reshape(-1,3); x,y,z=v_.T
         def near(q,R_): R_=A(R_); i=np.clip(np.searchsorted(R_,q),1,len(R_)-1); a,b_=R_[i-1],R_[i]; u=np.clip((q-a)/(b_-a),0,1); return np.sin(math.pi*u),np.minimum(np.abs(q-a),np.abs(q-b_))
@@ -167,7 +167,7 @@ class LampGoat(Goat3D):
         for o in s.parts:
             if o.data.materials and o.data.materials[0].name.split('.')[0]=='g_eye': o.data.materials[0]=me_
         # the other parts
-        horn=s._part('horn',(1,.62,.20),.75); paper_=s._part('face',c['t'],1.0); pink=s._part('pink',(1,.34,.24),.9); sc=s._part('scarf',c['s'],.55); hoof=mat('lamp_hoof'+k,(.30,.012,.008),0,.22,.6,.05)
+        horn=s._part('horn',(1,.62,.20),.75); paper_=s._part('face',c['t'],.66); pink=s._part('pink',(1,.34,.24),.9); sc=s._part('scarf',c['s'],.55); hoof=mat('lamp_hoof'+k,(.30,.012,.008),0,.22,.6,.05)
         for o in s.parts:
             if o in(b,s.wire): continue
             n=o.data.materials[0].name.split('.')[0]; q=horn if n=='g_horn' else paper_ if n.startswith('g_lid') else pink if n.startswith(('g_jaw','g_nose')) else sc if n.startswith('g_scarf') else hoof if n.startswith('g_hoof') else None

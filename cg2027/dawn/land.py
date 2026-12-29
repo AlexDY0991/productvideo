@@ -115,8 +115,14 @@ def peakmat(k):
     n=f'peak_{k}'
     if n in bpy.data.materials: return bpy.data.materials[n]
     a,b,c=MT[k]; g=G(n); P=g.P(); I=g.I(); h=g.attr('h'); L=g.attr('lit','OBJECT'); fold=g.attr('fold'); line=g.attr('line'); n1=g.noise(P,1.6,6,.65); n2=g.noise(P*g.vec(1.,1.,.22),26,3,.6); q,w=bulb(g,P,I,g.vec(0.,0.,.30),.34,.60)
-    x=(q*.55+w*.85+.16)*(n1*.6+.68)*(n2*.35+.80)*(fold**1.35*.88+.14)*(g.facing()*.45+.62); T=g.ramp(h+(n1-.5)*.30+(fold-.5)*.10,[(.03,c),(.20,tuple((p_*.5+r*.5) for p_,r in zip(b,c))),(.40,b),(.82,a)]); hotc=g.mix(g.clamp(x*.8-.45),T,T*1.6+g.vec(.05,.05,.02)); C=g.mix(line,hotc,(1,.40,.075)); e=(x+line*.40)*(L+.022)*2.5; C2,m=fogged(g,C,e)
+    x=(q*.55+w*.85+.16)*(n1*.6+.68)*(n2*.35+.80)*(fold**1.35*.88+.14)*(g.facing()*.45+.62); T=g.ramp(h+(n1-.5)*.30+(fold-.5)*.10,[(.03,c),(.20,tuple((p_*.5+r*.5) for p_,r in zip(b,c))),(.40,b),(.82,a)]); hotc=g.mix(g.clamp(x*.8-.45),T,T*1.6+g.vec(.05,.05,.02)); C=g.mix(line,hotc,(1,.40,.075)); foot=g.step(h+(n1-.5)*.25,.02,.42); e=(x*(.30+.70*foot)+line*(.20+.26*foot))*(L+.022)*2.35; C2,m=fogged(g,C,e)
     g.set(Base_Color=T*.25,Roughness=.7,Specular_IOR_Level=.2,Emission_Color=C2,Emission_Strength=1.); return g.done()
+def mist(x0,x1,y,z,H,col=(.05,.16,.22),k=.5,seed=0,drift=.0,N=0):
+    """a hanging veil of mist between two rows of mountains: additive, soft on every edge"""
+    n=f'mist{seed}'; g=G(n); u=g.attr('u'); v=g.attr('v'); t=g.val('t',0.); w=g.world(); q=g.noise(w*g.vec(1.,1.,2.6)+g.vec(1.,0.,0.)*t,.075,5,.6); q2=g.noise(w*g.vec(1.,1.,2.)+g.vec(1.6,0.,.2)*t,.24,4,.6); a=g.step(q*.75+q2*.35-g.abs(v-.30)*.90,.08,.52)*g.step(u,0.,.12)*(1-g.step(u,.88,1.))*g.step(v,0.,.10)*(1-g.step(v,.70,1.)); e=g.node('ShaderNodeEmission'); tr=g.node('ShaderNodeBsdfTransparent'); ad=g.node('ShaderNodeAddShader'); mx=g.node('ShaderNodeMixShader'); g.put(g.vec(*col),e.inputs[0]); e.inputs[1].default_value=1.; g.put(a*k,mx.inputs[0]); g.nt.links.new(tr.outputs[0],mx.inputs[1]); g.nt.links.new(e.outputs[0],mx.inputs[2]); g.nt.links.new(mx.outputs[0],g.out.inputs[0]); m=g.done()
+    U_=np.linspace(0,1,2); P_=[(lerp(x0,x1,a_),y,z+H*b_) for b_ in U_ for a_ in U_]; o=grid(n,P_,2,2,m,attrs=dict(u=[0,1,0,1],v=[0,0,1,1])); o.visible_shadow=False; q=g.nt.nodes['t'].outputs[0]
+    if N: q.default_value=0; q.keyframe_insert('default_value',frame=0); q.default_value=drift*N/24; q.keyframe_insert('default_value',frame=N)
+    return o
 def pinn(H,R,seed,kind,par,loc,lit_=1.0,nu=264,nv=84,squash=.8):
     """one fluted summit in unit space: ridges start at the crown, fork on the way down, and flare at the foot"""
     r=np.random.default_rng(seed); n=int(r.integers(6,9)); a=np.linspace(0,2*np.pi,nu,endpoint=False); t=np.linspace(0,1,nv); T_,A_=np.meshgrid(t,a,indexing='ij'); W_=.50*(fbm(np.cos(A_)*1.4+seed,np.sin(A_)*1.4+T_*2.2,seed,4)-.5)+.10*np.sin(T_*7+seed); tri=lambda x:1-np.abs(((x/(2*np.pi))%1)*2-1); B=A_+W_*(1.2-T_*.6); f1=tri(B*n); f2=tri(B*n*2+.9+1.5*W_); f3=tri(B*n*4+2.1+3*W_); lo=np.clip((.74-T_)/.25,0,1); lo2=np.clip((.42-T_)/.25,0,1)
@@ -197,11 +203,11 @@ class LampDragon(Dragon):
 # ------------------------------------------------------------------ sea of clouds, the last lantern, molten-iron sparks
 SUNV=[]
 def lum(name,g,v): n=g.val(name,v); SUNV.append((name,g.nt.nodes[name].outputs[0])); return n
-def cloudsea(x0,x1,y0,y1,z,sun=(0,1,.12),seed=0,nx=420,ny=260,amp=2.4,scale=1.0,night_=(.018,.042,.085),day=(1,.36,.085)):
-    from scipy.spatial import cKDTree; r=np.random.default_rng(seed); X_,Y_=np.meshgrid(np.linspace(x0,x1,nx),np.linspace(0,1,ny)**1.7*(y1-y0)+y0); H=np.zeros_like(X_); W_=np.stack([X_.ravel(),Y_.ravel()],1); W_=W_+1.6*np.stack([fbm(X_*.10,Y_*.10,seed+1,3).ravel()-.5,fbm(X_*.10+9,Y_*.10,seed+2,3).ravel()-.5],1)*6
-    for cell,a in((15,1.0),(7.4,.72),(3.6,.40),(1.8,.20),(.95,.09)):
-        c=cell*scale; n=int((x1-x0+20)*(y1-y0+20)/c**2); C=np.stack([r.uniform(x0-10,x1+10,n),r.uniform(y0-10,y1+10,n)],1); d,ix=cKDTree(C).query(W_); h=r.uniform(.5,1.1,n)[ix]; H+=a*(h*np.sqrt(np.clip(1-(d/(c*.95))**2,0,1))).reshape(X_.shape)
-    g=G('cloudsea'); ge=g.node('ShaderNodeNewGeometry'); Nn=Vx(g,ge.outputs['Normal']); P=g.world(); sd=V(sun).normalized(); dl=Nn.dot(g.vec(*sd)); up=Nn.xyz()[2]; hh=g.attr('h'); D=Sx(g,g.node('ShaderNodeCameraData').outputs['View Distance']); far=g.step(D,30.,150.,False); s_=lum('sun',g,0.); ngt=g.vec(*night_)*(up*.35+.12+hh**2.*.95); dy=g.vec(*day)*(g.clamp(dl*.80+.30)**1.8*(hh*.9+.35)*1.7)+g.vec(.17,.024,.030)*(up*.4+.15+hh*.5)+g.vec(1.,.60,.30)*(g.clamp(dl)**4.)*(hh*1.6)
+def cloudsea(x0,x1,y0,y1,z,sun=(0,1,.12),seed=0,nx=560,ny=360,amp=2.4,scale=1.0,night_=(.018,.042,.085),day=(1,.36,.085)):
+    from scipy.spatial import cKDTree; r=np.random.default_rng(seed); U_,T_=np.meshgrid(np.linspace(-1,1,nx),np.linspace(0,1,ny)); T_=T_**2.1; Y_=T_*(y1-y0)+y0; HW=max((x1-x0)/2,.78*(y1-y0)); X_=(x0+x1)/2+U_*(16+(HW-16)*T_); x0,x1=(x0+x1)/2-HW,(x0+x1)/2+HW; H=np.zeros_like(X_); W_=np.stack([X_.ravel(),Y_.ravel()],1); W_=W_+1.6*np.stack([fbm(X_*.10,Y_*.10,seed+1,3).ravel()-.5,fbm(X_*.10+9,Y_*.10,seed+2,3).ravel()-.5],1)*6
+    for cell,a in((15,.85),(7.0,.80),(3.4,.62),(1.7,.34),(.85,.15)):
+        c=cell*scale; n=int((x1-x0+20)*(y1-y0+20)/c**2); C=np.stack([r.uniform(x0-10,x1+10,n),r.uniform(y0-10,y1+10,n)],1); d,ix=cKDTree(C).query(W_,k=5); h=r.uniform(.55,1.1,n)[ix]; dome=h*np.sqrt(np.clip(1-(d/(c*1.05))**2,0,1)); H+=a*(np.log(np.exp(dome*22).sum(1))/22-.073).reshape(X_.shape)
+    g=G('cloudsea'); ge=g.node('ShaderNodeNewGeometry'); Nn=Vx(g,ge.outputs['Normal']); P=g.world(); sd=V(sun).normalized(); dl=Nn.dot(g.vec(*sd)); up=Nn.xyz()[2]; hh=g.attr('h'); D=Sx(g,g.node('ShaderNodeCameraData').outputs['View Distance']); far=g.step(D,30.,150.,False); s_=lum('sun',g,0.); ngt=g.vec(*night_)*(up*.35+.12+hh**2.*.95); dy=g.vec(*day)*(g.clamp(dl*.80+.34)**1.5*(g.clamp(hh)**1.6*1.55+.14)*1.7)+g.vec(.17,.024,.030)*(up*.4+.15+hh*.5)+g.vec(1.,.60,.30)*(g.clamp(dl)**4.)*(hh*1.6)
     c=ngt*(1-far*.55)+(dy*(1+far*.6))*s_; g.set(Base_Color=(.16,.18,.22),Roughness=.95,Specular_IOR_Level=.0,Emission_Color=c,Emission_Strength=1.); m=g.done(); return grid('sea',np.stack([X_,Y_,z+amp*H],-1).reshape(-1,3),nx,ny,m,attrs=dict(h=(H/1.9).ravel()))
 def sunlamp(x,y,z,R,gores=22):
     """the biggest lantern of all: orange silk on a cage as tall as a mountain. value nodes: wave (0..1.3) spreads the fire from the heart"""
@@ -250,7 +256,7 @@ def title3(lang,x,y,C,s=4.0,t=(8,18,28,40),N=0):
     iv=emission('t_iv',(1,.90,.70),1.15); ink=emission('t_ink',(.0015,.0012,.0012),1.0); T=[]
     def pt(g,z,m,t0,dy=0.): o=sheet(shapely.affinity.scale(g,s,s,origin=(0,0)),m,m,.02,'ty',.002); o.location=(x,y-dy,C+z*s); o.visible_shadow=False; T.append((o,t0)); return o
     if lang=='zh': pt(glyphs('新春快乐','SerifSC-Black',1.34,1.04),.92,iv,t[0]); pt(glyphs('丁未羊年  二〇二七','SansSC-Bold',.36,1.18),-.13,ink,t[1]); 
-    else: pt(glyphs('Happy','SerifSC-Black',1.06),1.52,iv,t[0]); pt(glyphs('Chinese New Year','SerifSC-Black',.70),.58,iv,t[0]+5); pt(glyphs('Year of the Goat 2027','NS-Bold',.38,1.02),-.18,ink,t[1])
+    else: pt(glyphs('Happy','SerifSC-Black',1.06),1.52,iv,t[0]); pt(glyphs('Chinese New Year','SerifSC-Black',.61),.62,iv,t[0]+5); pt(glyphs('Year of the Goat 2027','NS-Bold',.38,1.02),-.18,ink,t[1])
     pt(logo_geo(2.3),-.90,ink,t[2])
     def fn(f):
         for o,t0 in T: u=back(prog(f,t0,t0+10),1.4); q=max(u,.0005); o.scale=(q,1,q)
