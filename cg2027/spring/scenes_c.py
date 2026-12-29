@@ -225,9 +225,9 @@ def title2(mm,lang,C,y,s=1.0):
     ink=paper('ink',(.006,.006,.006),trans=0,rough=.8,sheen=0); ink.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.05; T=[]
     def pt(g,z,dy,m,e,th,t0): o=sheet(shapely.affinity.scale(g,s,s,origin=(0,0)),m,e,th,'ty',.0006); o.location=(0,y-dy,C+z*s); T.append((o,t0)); return o
     iv=mm['ivory']
-    if lang=='zh': pt(glyphs('三羊开泰','SerifSC-Black',1.32,1.02),1.36,.16,iv,mm['gold'],.10,11); pt(glyphs('新春快乐','SerifSC-Black',.92,1.20),.06,.16,iv,mm['gold'],.08,21); pt(glyphs('丁未羊年  二〇二七','SansSC-Bold',.38,1.15),-.80,.12,ink,ink,.03,31)
-    else: pt(glyphs('Happy','SerifSC-Black',1.30),1.62,.16,iv,mm['gold'],.10,11); pt(glyphs('Chinese New Year','SerifSC-Black',.665),.40,.16,iv,mm['gold'],.08,21); pt(glyphs('Year of the Goat 2027','NS-Bold',.42,1.02),-.58,.12,ink,ink,.03,31)
-    pt(logo_geo(2.5),-1.62,.12,ink,ink,.03,41)
+    if lang=='zh': pt(glyphs('三羊开泰','SerifSC-Black',1.30,1.02),1.56,.16,iv,mm['gold'],.10,11); pt(glyphs('新春快乐','SerifSC-Black',.92,1.20),.30,.16,iv,mm['gold'],.08,21); pt(glyphs('丁未羊年  二〇二七','SansSC-Bold',.38,1.15),-.52,.12,ink,ink,.03,31)
+    else: pt(glyphs('Happy','SerifSC-Black',1.30),1.76,.16,iv,mm['gold'],.10,11); pt(glyphs('Chinese New Year','SerifSC-Black',.665),.60,.16,iv,mm['gold'],.08,21); pt(glyphs('Year of the Goat 2027','NS-Bold',.42,1.02),-.34,.12,ink,ink,.03,31)
+    pt(logo_geo(2.5),-1.22,.12,ink,ink,.03,41)
     def fn(f):
         for o,t0 in T: u=back(prog(f,t0,t0+9),1.8); q=max(u,.0005); o.scale=(q,1,q)
     animate(1,max(t for _,t in T)+12,fn,[o for o,_ in T])

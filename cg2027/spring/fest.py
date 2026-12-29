@@ -86,7 +86,7 @@ def drum(mm,loc,R=.62,H=.72,par=None):
 def sticks(goat,mm):
     """drum sticks with red silk, held in the front hooves"""
     for S_,q in(('L',1),('R',-1)):
-        x=q*.115; V_,F=tube([(x,-.20+t*-.30,.030+t*.05) for t in np.linspace(-.25,1,8)],np.array([.013]*7+[.016]),10); o=skin_mesh('g_st',V_,F,{'ff'+S_:1},mm['wood']); o2=skin_mesh('g_sb',*ball((x,-.505,.081),(.030,.034,.030),14,10),{'ff'+S_:1},mm['fu'])
+        x=q*.115; V_,F=tube([(x,-.20+t*-.30,.030+t*.05) for t in np.linspace(-.25,1,8)],np.array([.014]*7+[.017]),10); o=skin_mesh('g_st',V_,F,{'ff'+S_:1},mm['ivory']); o2=skin_mesh('g_sb',*ball((x,-.505,.081),(.030,.034,.030),14,10),{'ff'+S_:1},mm['fu'])
         W_=[]; 
         for k in range(10): t=k/9; W_+=[(x+q*.02+.05*math.sin(t*4+q),-.13+.05*t,.02-.34*t),(x+q*.02+.05*math.sin(t*4+q)+.085*(1-.2*t),-.10+.09*t,.03-.34*t)]
         o3=skin_mesh('g_si',W_,[(2*k,2*k+1,2*k+3,2*k+2) for k in range(9)],{'ff'+S_:1},mm['silk'])
