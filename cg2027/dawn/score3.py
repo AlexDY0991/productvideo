@@ -86,6 +86,7 @@ tune(mel("5:.25 6:.25 1':.25 2':.25 3':.25 5':.25 6':.25 1'':.25",60),1.0); M.ad
 for i in range(16): M.add('pc',dagu(.45+.045*i,64,.4),t_(60)+i*B/8,.30); M.add('pc',cha(.3+.04*i,.2,.05),t_(60)+i*B/8,.055)
 # 62-64  silence: the first four notes again, alone
 play(mel("5:.5 6:.25 1':.25 2':1",62),lambda m,d:box(m,2.6),'solo',.30); M.add('solo',glow(57,1.3),t_(62.1),.07)
+[M.add('solo',box(m,1.6),F_(62,f),g) for f,m,g in((17,93,.10),(20,98,.09),(23,102,.08))]; M.add('fx',whoosh(.75,700,6200,.9,.6),F_(62,24)-.75,.045)
 # 64  the sun
 s=F_(62,24); M.add('fx',boom(3.4,135,29,1.1),s,.85); M.add('fx',daluo(1.3,5.0,104),s,.34); M.add('pc',cha(1.6,2.4,.8),s,.17); M.add('fx',whoosh(2.0,220,5200,.25,1.2),s-.12,.18); M.add('kick',kick(.5,160,44,.35,.2),s,.6); kt.append(s)
 sun=[(D[0],38),(G[0],43)]; band_on(64,sun,lv=1.08); [st.append((s,m,2*B,108)) for m in(38,50,57,62,66,69,74,78,81)]; [br.append((s,m,1.9*B,116)) for m in(50,57,62,66,69)]; tune(mel(A2,64),1.12); zheng(64,68,sun,.07)

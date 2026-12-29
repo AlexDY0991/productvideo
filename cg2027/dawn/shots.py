@@ -29,7 +29,7 @@ def a02(sc,N):
 @shot('a05',96)
 def a05(sc,N):
     """straight down: the aircraft writes a wave of light on black water"""
-    night(.06); water(0,120,.7); c=Craft(lite=True,smear=True); c.spin(1,N); P=lambda f:V((0,lerp(9,-8.5,prog(f,1,N)),1.6)); animate(1,N,lambda f:(setattr(c.root,'location',P(f)),setattr(c.root,'rotation_euler',(math.radians(-7),0,0))),[c.root]); pilot(c,'round',N,ride,74)
+    night(.06); water(0,120,.7); c=Craft(lite=True,smear=True); c.spin(1,N); P=lambda f:V((0,lerp(9,-8.5,prog(f,1,N)),1.6)); animate(1,N,lambda f:(setattr(c.root,'location',P(f)),setattr(c.root,'rotation_euler',(math.radians(7),0,0))),[c.root]); pilot(c,'round',N,ride,74)
     r=random.Random(4); L=[]
     from scipy.stats import qmc
     for q in qmc.PoissonDisk(2,radius=.0170,seed=2).random(4200):
@@ -42,7 +42,7 @@ def a05(sc,N):
 def a07(sc,N):
     """the valley: silk mountains take the light one behind the other"""
     sky2(); FOG.update(z=(-.5,5.0),d=(34,170),col=(.022,.080,.125),k=.86); water(0,500,.8); c=Craft(lite=True,smear=True); c.spin(1,N); P=lambda f:V((lerp(-2.6,1.0,prog(f,1,N)),lerp(-2,14,prog(f,1,N)),lerp(2.2,3.6,smooth(prog(f,1,N)))))
-    animate(1,N,lambda f:(setattr(c.root,'location',P(f)),setattr(c.root,'rotation_euler',(math.radians(-6),math.radians(7),math.radians(180-lerp(56,44,prog(f,1,N)))))),[c.root]); pilot(c,'round',N,ride,37)
+    animate(1,N,lambda f:(setattr(c.root,'location',P(f)),setattr(c.root,'rotation_euler',(math.radians(6),math.radians(6),math.radians(180-lerp(56,44,prog(f,1,N)))))),[c.root]); pilot(c,'round',N,ride,37)
     M=[(-13,26,15,6.0,'jade'),(14,30,18,6.5,'azure'),(-25,46,26,9,'azure'),(27,50,27,9.5,'jade'),(-10,62,30,10,'teal'),(10,78,38,12,'azure'),(-36,78,36,12,'jade'),(38,84,40,13,'teal'),(-14,108,50,16,'azure'),(26,120,56,18,'jade'),(-52,112,48,16,'teal'),(62,112,46,16,'azure')]
     for i,(x,y,H,R,k) in enumerate(M):
         t=lerp(-24,104,prog(y,20,120)); s_=lerp(.92,.60,prog(y,20,110))
@@ -110,7 +110,7 @@ def a04(sc,N):
 @shot('a06',96)
 def a06(sc,N):
     """silk carp leap over the aircraft"""
-    sky2(); water(0,300,1.2); c=Craft(lite=True,smear=True); c.spin(1,N); P=lambda f:V((lerp(-1.6,1.9,prog(f,1,N)),lerp(1.2,-.4,prog(f,1,N)),1.05+.10*math.sin(f*.12))); animate(1,N,lambda f:(setattr(c.root,'location',P(f)),setattr(c.root,'rotation_euler',(math.radians(-4),math.radians(-9),math.radians(62)))),[c.root]); pilot(c,'round',N,ride,74)
+    sky2(); water(0,300,1.2); c=Craft(lite=True,smear=True); c.spin(1,N); P=lambda f:V((lerp(-1.6,1.9,prog(f,1,N)),lerp(1.2,-.4,prog(f,1,N)),1.05+.10*math.sin(f*.12))); animate(1,N,lambda f:(setattr(c.root,'location',P(f)),setattr(c.root,'rotation_euler',(math.radians(5),math.radians(-7),math.radians(62)))),[c.root]); pilot(c,'round',N,ride,74)
     for i,(nm,t,x0,y0,dx,dy,H,L_,t0,T) in enumerate((('cA',(1,.085,.02),-4.4,.9,8.0,1.0,3.75,2.5,2,72),('cB',(1,.36,.045),6.4,4.6,-5.0,-1.2,2.5,1.9,26,60),('cC',(1,.70,.50),-3.7,-2.6,1.3,.4,.62,1.15,24,44),('cD',(1,.12,.03),-10.5,9.5,5.2,-1.2,3.9,2.2,10,70),('cE',(1,.10,.025),5.6,2.4,-6.6,.2,3.45,2.2,50,54))):
         e,pp=carp(nm,t,(1,.42,.10) if i!=2 else (1,.16,.06),L_); u=lambda f:(f-t0)/T; X=lambda f:V((x0+dx*u(f),y0+dy*u(f),-1.0+(H+1.0)*4*u(f)*(1-u(f))))
         for f in range(0,N+2):
@@ -138,7 +138,7 @@ def a08(sc,N):
     path=lambda u:cat(list(zip(T_,CP)),clamp(u+T_[12]-1.0,0,T_[-1])) if u+T_[12]-1.0<T_[-1] else V(CP[-1])
     ph=lambda f:lerp(-13.5,5.0,prog(f,1,N)**.85); d.follow(N,path,ph,span=120); d.light(lambda i,n:[(0,0.),(max(1,2+i*.36),0.),(max(2,2+i*.36+6),1.35),(2+i*.36+14,1.)],N)
     gl=area('dgl',(-3,20,2.2),(0,20,-8),16,0,(1,.30,.09)); power(gl,[(0,0),(8,700),(60,3600)]); gl.visible_glossy=False
-    PP=lambda f,i:V(((.4,-4.0,4.3)[i]+lerp(-.5,.5,prog(f,1,N)),(1.2,4.0,2.8)[i],(.15,-.55,.75)[i]+.10*math.sin(f*.1+i*2))); trio(N,PP,lambda f,i:(-5,4*math.sin(f*.06+i),(24,30,16)[i]))
+    PP=lambda f,i:V(((.4,-4.0,4.3)[i]+lerp(-.5,.5,prog(f,1,N)),(1.2,4.0,2.8)[i],(.15,-.55,.75)[i]+.10*math.sin(f*.1+i*2))); trio(N,PP,lambda f,i:(4+2*math.sin(f*.05+i),4*math.sin(f*.06+i),(24,30,16)[i]))
     for i,(x,y,H,R_,k) in enumerate([(-34,60,30,9,'azure'),(33,64,34,10,'jade'),(-14,96,40,12,'teal'),(18,110,44,13,'azure')]): peak(x,y,-9,H,R_,i+60,k,.8,4)
     moon(2600,(30,4,28)); cam=camera(27,5); cam_path(cam,N,lambda f:((lerp(-.8,.6,prog(f,1,N)),-9.0,lerp(.5,.9,prog(f,1,N))),(0,8,lerp(4.0,4.5,prog(f,1,N))),0,27),lambda f:(0,2.5,1))
 @shot('a07b',48)
@@ -156,7 +156,7 @@ def a09(sc,N):
     """the last lantern is the sun"""
     dv=sky2(); cs=cloudsea(-110,110,-4,230,-6.5,(0,1,.10),5,amp=2.6); o,wv=sunlamp(0,150,17,30); T=24; keysock(wv,[(0,0.),(T,0.)]+[(T+3*k,1.05*outq(k/12,2)) for k in range(1,13)]); keysock(dv,[(0,0.),(T+4,0.),(T+44,1.)])
     for n,q in SUNV: keysock(q,[(0,0.),(T+2,0.),(T+44,1.)])
-    PP=lambda f,i:V(((0,-4.4,4.3)[i],(8,11,10.4)[i]+lerp(0,3.0,prog(f,1,N)),(1.0,2.2,1.7)[i]+lerp(0,1.2,prog(f,1,N))+.10*math.sin(f*.1+i*2))); trio(N,PP,lambda f,i:(-6,(0,-4,4)[i],180+(-52,-58,62)[i]),(60,50,50)); l=area('sunl',(0,60,12),(0,0,2),22,1,(1,.42,.14)); power(l,[(0,0),(T+2,0),(T+40,26000)]); moon(700,(10,20,16))
+    PP=lambda f,i:V(((0,-4.4,4.3)[i],(8,11,10.4)[i]+lerp(0,3.0,prog(f,1,N)),(1.0,2.2,1.7)[i]+lerp(0,1.2,prog(f,1,N))+.10*math.sin(f*.1+i*2))); trio(N,PP,lambda f,i:(5,(0,-4,4)[i],180+(-52,-58,62)[i]),(60,50,50)); l=area('sunl',(0,60,12),(0,0,2),22,1,(1,.42,.14)); power(l,[(0,0),(T+2,0),(T+40,26000)]); moon(700,(10,20,16))
     for i,(x,y,H,R_,k) in enumerate([(-50,90,26,9,'azure'),(48,96,28,10,'jade'),(-78,130,38,13,'teal'),(80,140,40,13,'azure')]): peak(x,y,-8,H,R_,i+80,k,.75,4)
     CM=lambda f:V((0,lerp(-4,-1.5,prog(f,1,N)),lerp(1.6,2.2,prog(f,1,N)))); q=raw('spark',*ball((0,0,0),(1,1,1),16,12),emission('spark',(1,.60,.22),45))      # the first lamp sends its spark on to the last one
     for f in range(0,N+2):
@@ -168,7 +168,7 @@ def a10en(sc,N): a10(sc,N,'en')
 def a10(sc,N,lang='zh'):
     """morning. the words go on the sun"""
     dv=sky2(1.); cs=cloudsea(-60,60,-6,200,-4.6,(0,1,.12),9,amp=2.2); [setattr(q,'default_value',1.) for n,q in SUNV]; o,wv=sunlamp(0,60,9.2,14.4); wv.default_value=1.3; title3(lang,0,54.4,9.6,3.75,(12,24,36,48))
-    PP=lambda f,i:V(((0,-4.75,4.7)[i],(-.2,4.6,4.2)[i],(-.22,.12,-.30)[i]+.10*math.sin(f*.1+i*2))); trio(N,PP,lambda f,i:(2*math.sin(f*.07),3*math.sin(f*.06+i),(28,30,-26)[i]),(50,40,40),None,.5); area('key',(-6,-9,7),(0,2,.4),6,1700,(1,.80,.62)); area('rimL',(-9,16,7),(0,2,0),8,4200,(1,.40,.13)); area('rimR',(9,16,7),(0,2,0),8,4200,(1,.40,.13))
+    PP=lambda f,i:V(((0,-4.75,4.7)[i],(-.2,4.6,4.2)[i],(-.22,.12,-.30)[i]+.10*math.sin(f*.1+i*2)+(.24,.10,.10)[i]*BW(f))); BW=lambda f:smooth(prog(f,94,101))*(1-smooth(prog(f,108,124))); trio(N,PP,lambda f,i:(2*math.sin(f*.07)*(1-BW(f))+(13,13,9)[i]*BW(f),3*math.sin(f*.06+i)*(1-BW(f)),(28,30,-26)[i]),(50,40,40),None,.5)      # on the last gong all three bow; area('key',(-6,-9,7),(0,2,.4),6,1700,(1,.80,.62)); area('rimL',(-9,16,7),(0,2,0),8,4200,(1,.40,.13)); area('rimR',(9,16,7),(0,2,0),8,4200,(1,.40,.13))
     for q in(-1,1):
         for k_,(x_,t_) in enumerate(((13,1),(9.6,25),(15.5,49),(11.5,85))): ironflower(q*x_,26,-4.5,1500,t_,N,20+q*5+k_*40,15,.30,(q*-.05,0,1),(1.4,3.4),.034,gain=7)
     for i,(x,y,H,R_,k) in enumerate([(-26,46,15,6,'jade'),(27,50,17,6.5,'azure'),(-40,70,24,9,'teal'),(42,74,25,9,'jade')]): peak(x,y,-5,H,R_,i+80,k,.42,4)
