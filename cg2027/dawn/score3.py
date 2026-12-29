@@ -64,7 +64,7 @@ for i in range(14): M.add('fx',box(74+(0,2,4,7,9,12,14,16)[(i*5)%8]+12,1.2),t_(2
 # 32-40  carp
 soft(mel(B1_+' '+B2_,32),1.1); pads(32,Q2,72,hi=True); bass(32,Q2,.16); zheng(32,40,Q2,.075); light_drums(32,40,1.0)
 def splash(v=1): t=T(.9); return (hp(noise(.9,1),900)*np.exp(-t/.13)+.9*lp(noise(.9,1),700)*np.exp(-t/.07))*v
-for t0,T0,H,g,p in((2,72,3.75,1.,-.5),(26,60,2.5,.7,.6),(24,44,.62,.45,-.3),(10,70,3.9,.35,-.6)):
+for t0,T0,H,g,p in((2,72,3.75,1.,-.5),(26,60,2.5,.7,.6),(24,44,.62,.45,-.3),(10,70,3.9,.35,-.6),(50,54,3.45,.8,.4)):
     q=math.sqrt(1-1/(1+H)); a,b=t0+T0*.5*(1-q),t0+T0*.5*(1+q); [M.add('fx',splash(),F_(32,f),.075*g*k,pan=p*sg) for f,k,sg in((a,1,1),(b,1.2,-1))]; M.add('fx',whoosh(1.2,280,2400,.5,1.0),F_(32,(a+b)/2)-.6,.055*g); [M.add('gz',pluck(m,.8,1,.7),F_(32,a)+k*.045,.055*g,pan=p) for k,m in enumerate((74,76,78,81,83,86,88,90))]
 # 40-44  two more wake
 for f,ms,p in((8,(81,85,88),.4),(18,(83,86,90),-.4)): M.add('fx',fwoomp(1,1.0),F_(40,f),.26,pan=p); [M.add('mb',box(m,2.2),F_(40,f)+k*.06,.13,pan=p) for k,m in enumerate(ms)]

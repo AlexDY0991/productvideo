@@ -37,7 +37,7 @@ def a05(sc,N):
         if abs(x)<13 and abs(y)<11 : L.append((x,y))
     def on(p,i):
         d=abs(p[0]); t=1+(9-p[1])/17.5*(N-1)+d*2.6+r.uniform(-1.5,1.5); return [(max(0,t-1),0.),(t+5,1.5),(t+13,1.0)]
-    g_halo(k=.075); float_lotus(L,0,on,(.85,1.35)); area('moon',(8,10,14),(0,0,0),6,900,(.40,.60,1)).visible_glossy=False; rig(c,90,40,gl=False); cam=camera(35); cam_path(cam,N,lambda f:((0,P(f).y*.9+1.0,13.0),(0,P(f).y*.9+1.01,0),180+lerp(-9,9,prog(f,1,N)),35))
+    g_halo(k=.075); float_lotus(L,0,on,(.85,1.35)); area('moon',(8,10,14),(0,0,0),6,900,(.40,.60,1)).visible_glossy=False; rig(c,170,55,gl=False); cam=camera(35); cam_path(cam,N,lambda f:((0,P(f).y+lerp(.35,1.10,prog(f,1,N)),13.0),(0,P(f).y+lerp(.35,1.10,prog(f,1,N))+.01,0),180+lerp(-9,9,prog(f,1,N)),35))
 @shot('a07',96)
 def a07(sc,N):
     """the valley: silk mountains take the light one behind the other"""
@@ -104,14 +104,14 @@ def a03(sc,N):
 @shot('a04',48)
 def a04(sc,N):
     """off the jetty, low over black glass"""
-    sky2(); water(-.55,300,.7); jetty(-3.2,3.2,5.0,10.6,0,[(-3.1,5.1,.7),(3.1,5.1,.7),(-3.1,10.5,.7),(3.1,10.5,.7)],2); [lampost(x_,y_,0,2.0,.42,yw,[(0,0.),(t_,0.),(t_+4,1.25),(t_+10,1.)]) for x_,y_,yw,t_ in((-2.9,5.2,180,4),(2.9,5.2,0,9),(-2.9,10.3,180,14),(2.9,10.3,0,18))]; c=Craft(lite=True,smear=True); c.spin(1,N); P=lambda f:V((lerp(-.3,.6,prog(f,1,N)),lerp(4.8,-2.6,smooth(prog(f,-8,N+6))),lerp(.10,.34,smooth(prog(f,1,34))))); animate(1,N,lambda f:(setattr(c.root,'location',P(f)),setattr(c.root,'rotation_euler',(math.radians(9*math.sin(math.pi*prog(f,1,N))),math.radians(-3),math.radians(14)))),[c.root]); pilot(c,'round',N,ride,56)
+    sky2(); water(-.55,300,.7); jetty(-3.2,3.2,5.0,10.6,0,[(-3.1,5.1,.7),(3.1,5.1,.7),(-3.1,10.5,.7),(3.1,10.5,.7)],2); [lampost(x_,y_,0,2.0,.42,yw,[(0,0.),(t_,0.),(t_+4,1.25),(t_+10,1.)]) for x_,y_,yw,t_ in((-2.9,5.2,180,4),(2.9,5.2,0,9),(-2.9,10.3,180,14),(2.9,10.3,0,18))]; c=Craft(lite=True,smear=True); c.spin(1,N); P=lambda f:V((lerp(-.3,.6,prog(f,1,N)),lerp(4.8,-2.6,smooth(prog(f,-8,N+6))),lerp(.10,.62,smooth(prog(f,2,44))))); animate(1,N,lambda f:(setattr(c.root,'location',P(f)),setattr(c.root,'rotation_euler',(math.radians(9*math.sin(math.pi*prog(f,1,N))),math.radians(-3),math.radians(14)))),[c.root]); pilot(c,'round',N,ride,56)
     for i,(x,y,H,R_,k) in enumerate([(-24,62,17,7,'azure'),(-6,80,26,9,'teal'),(14,70,20,8,'azure'),(34,66,24,8,'teal')]): peak(x,y,-1.,H,R_,i+40,k,0.0,3)
-    flakes_(4200,N,(-6,6,-7,12,-.4,5),3); moon(1400,(9,16,12)); rig(c,120,90); cam=camera(33,2.4); cam_path(cam,N,lambda f:((-1.5,-7.6,lerp(.18,.40,prog(f,1,N))),(P(f).x*.7,P(f).y,lerp(-.28,-.22,prog(f,1,N))),0,33),lambda f:P(f)+V((0,-.6,.8)))
+    flakes_(4200,N,(-6,6,-7,12,-.4,5),3); moon(1400,(9,16,12)).visible_glossy=False; rig(c,120,90,gl=False); cam=camera(33,2.4); cam_path(cam,N,lambda f:((-1.5,-7.6,lerp(.18,.40,prog(f,1,N))),(P(f).x*.7,P(f).y,lerp(-.28,.34,smooth(prog(f,4,N)))),0,33),lambda f:P(f)+V((0,-.6,.8)))
 @shot('a06',96)
 def a06(sc,N):
     """silk carp leap over the aircraft"""
     sky2(); water(0,300,1.2); c=Craft(lite=True,smear=True); c.spin(1,N); P=lambda f:V((lerp(-1.6,1.9,prog(f,1,N)),lerp(1.2,-.4,prog(f,1,N)),1.05+.10*math.sin(f*.12))); animate(1,N,lambda f:(setattr(c.root,'location',P(f)),setattr(c.root,'rotation_euler',(math.radians(-4),math.radians(-9),math.radians(62)))),[c.root]); pilot(c,'round',N,ride,74)
-    for i,(nm,t,x0,y0,dx,dy,H,L_,t0,T) in enumerate((('cA',(1,.085,.02),-4.4,.9,8.0,1.0,3.75,2.5,2,72),('cB',(1,.36,.045),6.4,4.6,-5.0,-1.2,2.5,1.9,26,60),('cC',(1,.70,.50),-3.7,-2.6,1.3,.4,.62,1.15,24,44),('cD',(1,.12,.03),-10.5,9.5,5.2,-1.2,3.9,2.2,10,70))):
+    for i,(nm,t,x0,y0,dx,dy,H,L_,t0,T) in enumerate((('cA',(1,.085,.02),-4.4,.9,8.0,1.0,3.75,2.5,2,72),('cB',(1,.36,.045),6.4,4.6,-5.0,-1.2,2.5,1.9,26,60),('cC',(1,.70,.50),-3.7,-2.6,1.3,.4,.62,1.15,24,44),('cD',(1,.12,.03),-10.5,9.5,5.2,-1.2,3.9,2.2,10,70),('cE',(1,.10,.025),5.6,2.4,-6.6,.2,3.45,2.2,50,54))):
         e,pp=carp(nm,t,(1,.42,.10) if i!=2 else (1,.16,.06),L_); u=lambda f:(f-t0)/T; X=lambda f:V((x0+dx*u(f),y0+dy*u(f),-1.0+(H+1.0)*4*u(f)*(1-u(f))))
         for f in range(0,N+2):
             d=(X(f+.5)-X(f-.5)).normalized(); e.location=X(f); e.rotation_mode='QUATERNION'; e.rotation_quaternion=(-d).to_track_quat('Y','Z')@Quaternion((0,1,0),.35*math.sin(f*.16+i)); e.keyframe_insert('location',frame=f); e.keyframe_insert('rotation_quaternion',frame=f)
@@ -136,7 +136,7 @@ def a08(sc,N):
     sky2(); cloudsea(-80,80,-6,170,-7.0,seed=3,night_=(.034,.075,.150)); d=LampDragon(160,.92,.60); CP=[(-60,86,-9),(-40,70,6),(-27,58,23),(-10,50,19),(3,44,6),(14,37,2.5),(23,31,9),(20,26,17.5),(8,22,17.2),(-4,19,13.0),(-11.5,15,8.2),(-11.0,10.5,4.2),(-6.8,7.2,3.7),(-2.2,5.6,5.0),(2.6,5.2,6.6),(8,7,7.5)]; T_=[0.]
     for a,b in zip(CP,CP[1:]): T_.append(T_[-1]+(V(b)-V(a)).length)
     path=lambda u:cat(list(zip(T_,CP)),clamp(u+T_[12]-1.0,0,T_[-1])) if u+T_[12]-1.0<T_[-1] else V(CP[-1])
-    ph=lambda f:lerp(-7.0,4.5,prog(f,1,N)); d.follow(N,path,ph,span=120); d.light(lambda i,n:[(0,0.),(max(1,2+i*.36),0.),(max(2,2+i*.36+6),1.35),(2+i*.36+14,1.)],N)
+    ph=lambda f:lerp(-13.5,5.0,prog(f,1,N)**.85); d.follow(N,path,ph,span=120); d.light(lambda i,n:[(0,0.),(max(1,2+i*.36),0.),(max(2,2+i*.36+6),1.35),(2+i*.36+14,1.)],N)
     gl=area('dgl',(-3,20,2.2),(0,20,-8),16,0,(1,.30,.09)); power(gl,[(0,0),(8,700),(60,3600)]); gl.visible_glossy=False
     PP=lambda f,i:V(((.4,-4.0,4.3)[i]+lerp(-.5,.5,prog(f,1,N)),(1.2,4.0,2.8)[i],(.15,-.55,.75)[i]+.10*math.sin(f*.1+i*2))); trio(N,PP,lambda f,i:(-5,4*math.sin(f*.06+i),(24,30,16)[i]))
     for i,(x,y,H,R_,k) in enumerate([(-34,60,30,9,'azure'),(33,64,34,10,'jade'),(-14,96,40,12,'teal'),(18,110,44,13,'azure')]): peak(x,y,-9,H,R_,i+60,k,.8,4)
@@ -144,13 +144,13 @@ def a08(sc,N):
 @shot('a07b',48)
 def a07b(sc,N):
     """the light reaches two more sleepers"""
-    sky2(); water(-.55); jetty(-4.2,3.0,-1.7,4.4,0,[(-4.1,-1.6,.6),(2.9,-1.6,.6),(-4.1,4.3,.6),(2.9,4.3,.6)],4); u=UrbanToy(); p=Fleet('pro'); u.root.location=(.35,.3,.07); u.root.rotation_euler=(0,0,math.radians(20)); p.root.location=(-2.4,2.5,.07); p.root.rotation_euler=(0,0,math.radians(30)); [o_.__setattr__('hide_render',True) for o_ in u.smear+p.smear]
+    sky2(); water(-.55); jetty(-4.2,3.0,-1.7,4.4,0,[(-4.1,-1.6,.6),(2.9,-1.6,.6),(-4.1,4.3,.6),(2.9,4.3,.6)],4); u=UrbanToy(); p=Fleet('pro'); u.root.location=(.35,.3,.07); u.root.rotation_euler=(0,0,math.radians(20)); p.root.location=(-2.15,1.75,.07); p.root.rotation_euler=(0,0,math.radians(-22)); [o_.__setattr__('hide_render',True) for o_ in u.smear+p.smear]
     for o_,sk,t0,ph in((u,'tall',8,0),(p,'hex',18,3)):
-        def fn(f,t0=t0,ph=ph): v=f-t0; w=smooth(prog(v,6,15)); return ride(f,ph,lit=0 if v<0 else cat([(0,0),(2,.5),(4,.18),(7,1.35),(16,1.),(99,1.)],v),sq=1-.10*math.sin(math.pi*prog(v,3,9))+.09*math.sin(math.pi*prog(v,9,15)),tilt=(lerp(9,-3,w)+2*math.sin(f*.2+ph)*w,lerp(-6,0,w)+7*math.sin(v*1.4)*math.exp(-abs(v-14)/4.)),yaw=lerp(-16,6,w),limp=0,grab=1.,wind=(0,.02,-.14*(1-w)+.05*w),wv=.3+1.0*w)
+        def fn(f,t0=t0,ph=ph): v=f-t0; w=smooth(prog(v,6,15)); return ride(f,ph,lit=0 if v<0 else cat([(0,0),(2,.5),(4,.18),(7,1.35),(16,1.),(99,1.)],v),sq=1-.10*math.sin(math.pi*prog(v,3,9))+.09*math.sin(math.pi*prog(v,9,15)),tilt=(lerp(9,-3,w)+2*math.sin(f*.2+ph)*w,lerp(-6,0,w)+7*math.sin(v*1.4)*math.exp(-abs(v-14)/4.)),yaw=lerp(-16,6,w),off=(0,0,.24*prog(f,35+ph,43+ph)*(1-prog(f,35+ph,43+ph))),limp=0,grab=1.,wind=(0,.02,-.14*(1-w)+.05*w),wv=.3+1.0*w)
         pilot(o_,sk,N,fn,40)
     r=random.Random(9); L=[(r.uniform(-20,20),r.uniform(6,60)) for _ in range(520)]; float_lotus(L,-.55,lambda q,i:[(max(0,(lambda t:t-1)(max(1,-14+q[1]*.6))),0. if q[1]>24 else 1.),(max(2,-14+q[1]*.6+5),1.)],(1.0,1.7)); rig(u,110,30,gl=False); rig(p,130,30)
     for i,(x,y,H,R_,k) in enumerate([(-26,64,20,8,'teal'),(-4,84,28,10,'azure'),(18,70,22,8,'jade'),(38,80,28,9,'azure')]): peak(x,y,-1,H,R_,i+140,k,0.0,4)
-    flakes_(3200,N,(-5,5,-5,8,0,4),6); moon(1000,(8,12,10)).visible_glossy=False; cam=camera(40,2.4); cam_path(cam,N,lambda f:((lerp(1.9,1.3,prog(f,1,N)),lerp(-5.6,-5.1,prog(f,1,N)),1.45),(-.55,.6,.98),0,40),lambda f:(.35,.2,1.3))
+    flakes_(3200,N,(-5,5,-5,8,0,4),6); moon(1000,(8,12,10)).visible_glossy=False; cam=camera(40,2.8); cam_path(cam,N,lambda f:((lerp(1.75,1.15,prog(f,1,N)),lerp(-4.9,-4.35,prog(f,1,N)),1.35),(-.52,.6,.98),0,40),lambda f:(.35,.2,1.3))
 @shot('a09',72)
 def a09(sc,N):
     """the last lantern is the sun"""
@@ -158,6 +158,9 @@ def a09(sc,N):
     for n,q in SUNV: keysock(q,[(0,0.),(T+2,0.),(T+44,1.)])
     PP=lambda f,i:V(((0,-4.4,4.3)[i],(8,11,10.4)[i]+lerp(0,3.0,prog(f,1,N)),(1.0,2.2,1.7)[i]+lerp(0,1.2,prog(f,1,N))+.10*math.sin(f*.1+i*2))); trio(N,PP,lambda f,i:(-6,(0,-4,4)[i],180+(-52,-58,62)[i]),(60,50,50)); l=area('sunl',(0,60,12),(0,0,2),22,1,(1,.42,.14)); power(l,[(0,0),(T+2,0),(T+40,26000)]); moon(700,(10,20,16))
     for i,(x,y,H,R_,k) in enumerate([(-50,90,26,9,'azure'),(48,96,28,10,'jade'),(-78,130,38,13,'teal'),(80,140,40,13,'azure')]): peak(x,y,-8,H,R_,i+80,k,.75,4)
+    CM=lambda f:V((0,lerp(-4,-1.5,prog(f,1,N)),lerp(1.6,2.2,prog(f,1,N)))); q=raw('spark',*ball((0,0,0),(1,1,1),16,12),emission('spark',(1,.60,.22),45))      # the first lamp sends its spark on to the last one
+    for f in range(0,N+2):
+        u=prog(f,5,T); c0=CM(f); a_=(V((.05,PP(5,0).y,PP(5,0).z+.75))-c0); b_=(V((0,136,17))-c0); D_=a_.length*(b_.length/a_.length)**(u**.9); d_=a_.normalized().lerp(b_.normalized(),smooth(u))+V((.055*math.sin(u*math.pi*2)*(1-u),0,.050*math.sin(u*math.pi))); q.location=c0+d_.normalized()*D_; k=.0052*D_*(1-.35*u)*(1 if 5<=f<=T else 0)+1e-5; q.scale=(k,)*3; q.keyframe_insert('location',frame=f); q.keyframe_insert('scale',frame=f)
     cam=camera(32); cam_path(cam,N,lambda f:((0,lerp(-4,-1.5,prog(f,1,N)),lerp(1.6,2.2,prog(f,1,N))),(0,60,lerp(7.0,7.8,prog(f,1,N))),0,32))
 @shot('a10en',144)
 def a10en(sc,N): a10(sc,N,'en')
