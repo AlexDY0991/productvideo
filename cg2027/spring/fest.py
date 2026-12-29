@@ -3,7 +3,7 @@ Q=lambda n,f:bpy.data.materials.get(n) or f()
 def fmats():
     mm=more_mats(mats()); P=lambda n,*a,**k:mm.__setitem__(n,Q('f_'+n,lambda:paper('f_'+n,*a,**k)))
     P('verm',(.74,.028,.012),(.46,.010,.010),(-1,2),trans=.12); P('cream',(.95,.84,.66),(.88,.62,.36),(0,2.4),trans=.12); P('jade',(.10,.56,.40),(.025,.27,.23),(-.2,1.0),trans=.10); P('jaded',(.022,.21,.18),(.012,.12,.11),(-.2,1),trans=.1); P('pillar',(.66,.020,.012),trans=0,rough=.45); P('fu',(.80,.022,.010),trans=.05); P('pink',(.95,.24,.25),trans=.25); P('rose',(.86,.06,.075),trans=.2); P('bark',(.085,.028,.022),trans=0); P('snow',(.96,.92,.90),(.90,.66,.52),(-.3,.3),trans=.1)
-    mm['lac']=Q('f_lac',lambda:mat('f_lac',(.62,.012,.008),0,.22,.6,.05)); mm['skin']=Q('f_skin',lambda:paper('f_skin',(.93,.80,.58),trans=0,rough=.6,fib=.5)); mm['silk']=Q('f_silk',lambda:mat('f_silk',(.80,.012,.010),0,.42,0)); mm['wood']=Q('f_wood',lambda:mat('f_wood',(.62,.30,.10),0,.5)); mm['lit']=Q('f_lit',lambda:emission('f_lit',(1,.50,.13),3.0)); mm['flash']=Q('f_flash',lambda:emission('f_flash',(1,.66,.26),9.0)); return mm
+    mm['lac']=Q('f_lac',lambda:mat('f_lac',(.62,.012,.008),0,.22,.6,.05)); mm['skin']=Q('f_skin',lambda:paper('f_skin',(.93,.80,.58),trans=0,rough=.6,fib=.5)); mm['silk']=Q('f_silk',lambda:mat('f_silk',(.80,.012,.010),0,.42,0)); mm['wood']=Q('f_wood',lambda:mat('f_wood',(.62,.30,.10),0,.5)); mm['lit']=Q('f_lit',lambda:emission('f_lit',(1,.50,.13),3.0)); mm['flash']=Q('f_flash',lambda:emission('f_flash',(1,.66,.26),9.0)); fmats.last=mm; return mm
 def grp(loc=(0,0,0),yaw=0,par=None,s=1): e=link(bpy.data.objects.new('grp',None)); e.location=loc; e.rotation_euler=(0,0,math.radians(yaw)); e.scale=(s,)*3; e.parent=par; return e
 def put(g,m,e,th,par,loc=(0,0,0),name='sh',simp=.0008): o=sheet(g,m,e,th,name,simp); o.parent=par; o.location=loc; return o
 def lathe(name,prof,mats_,par,loc=(0,0,0),n=64,idx=None):
@@ -117,7 +117,7 @@ def crackers(mm,N,x,y,z,n=26,t0=0,rate=1.0,seed=0,sw=.05,floor=None,R=.045,sh=5)
     return g
 def smoke(mm,N,L,col=(1,.80,.62),seed=0):
     """paper puffs of smoke: small clouds that swell and drift"""
-    m=Q('f_smoke',lambda:paper('f_smoke',(.98,.80,.62),(.92,.55,.36),(-.1,.5),trans=.45)); r=random.Random(seed)
+    m=Q('f_smoke',lambda:paper('f_smoke',(.99,.93,.86),(.97,.74,.60),(-.1,.5),trans=.35)); r=random.Random(seed)
     for i,(x,y,z,w,t0) in enumerate(L):
         o=sheet(cloud(w,seed+i),m,mm['gold'],.012,'smk',.002)
         def fn(f,o=o,x=x,y=y,z=z,t0=t0,k=r.uniform(-1,1)): t=(f-t0)/24; s=max(.001,back(prog(f,t0,t0+10),1.3)*(1+.18*max(0,t))) ; o.scale=(s,1,s); o.location=(x+.35*k*max(0,t),y,z+.40*max(0,t)); o.rotation_euler=(0,math.radians(6*k*t),0)
@@ -135,7 +135,7 @@ def dmesh(name,f,lo,hi,h,m):
 class Dragon:
     """papier-mache head, body of pleated silk hoops; the whole thing follows a path. head space: looks towards -Y, about 1.5 m long"""
     def __init__(s,mm,n=46,R=.34,gap=.235):
-        s.n,s.R,s.gap=n,R,gap; s.head=grp(); H=s.head; q_=lambda q:(lambda o:o)(q); red=Q('d_red',lambda:paper('d_red',(.82,.030,.012),trans=.08,rough=.5,sheen=.4)); jd=Q('d_jade',lambda:paper('d_jade',(.05,.50,.36),trans=.08,rough=.5)); wht=Q('d_wht',lambda:mat('d_wht',(.95,.90,.80),0,.35)); fur=Q('d_fur',lambda:paper('d_fur',(.98,.86,.62),trans=.3)); hot=Q('d_hot',lambda:paper('d_hot',(1,.33,.02),trans=.25)); s.jaw=grp(par=H,loc=(0,-.10,-.10)); sm=lambda a,b,k=.10:smin(a,b,k)
+        s.n,s.R,s.gap=n,R,gap; s.head=grp(); H=s.head; q_=lambda q:(lambda o:o)(q); red=Q('d_red',lambda:paper('d_red',(.98,.50,.050),trans=.08,rough=.46,sheen=.4)); jd=Q('d_jade',lambda:paper('d_jade',(.05,.50,.36),trans=.08,rough=.5)); wht=Q('d_wht',lambda:mat('d_wht',(.95,.90,.80),0,.35)); fur=Q('d_fur',lambda:paper('d_fur',(.98,.86,.62),trans=.3)); hot=Q('d_hot',lambda:paper('d_hot',(.86,.020,.012),trans=.2)); s.jaw=grp(par=H,loc=(0,-.10,-.10)); sm=lambda a,b,k=.10:smin(a,b,k)
         up=lambda p:sm(sm(sm(sm(ell(p,(0,.02,.10),(.33,.36,.30)),cone(p,(0,-.10,.06),(0,-.72,.03),.235,.185),.16),ell(p,(0,-.80,.10),(.205,.135,.125)),.10),np.minimum(ell(p,(.155,-.12,.335),(.125,.150,.095)),ell(p,(-.155,-.12,.335),(.125,.150,.095))),.07),np.minimum(ell(p,(.115,-.86,.175),(.070,.075,.060)),ell(p,(-.115,-.86,.175),(.070,.075,.060))),.045)
         inst(dmesh('d_up',lambda p:np.maximum(up(p),-(p[...,2]+.105)),(-.45,-1.0,-.2),(.45,.45,.55),.017,red),H); lo=lambda p:sm(cone(p,(0,.05,-.06),(0,-.60,-.06),.200,.150),ell(p,(0,-.62,-.05),(.17,.13,.10)),.08); inst(dmesh('d_lo',lambda p:np.maximum(lo(p),p[...,2]+.045),(-.35,-.85,-.35),(.35,.35,.1),.017,red),s.jaw,(0,.10,.02))
         inst(mesh_('d_tong',lambda:(*ball((0,-.36,-.035),(.095,.30,.035),20,14),Q('g_tongue',lambda:mat('g_tongue',(.90,.26,.24),0,.42)))),s.jaw,(0,.06,.02))
@@ -160,8 +160,8 @@ class Dragon:
             for j in range(8):
                 for i in range(nu): F.append((j*nu+i,(j+1)*nu+i,(j+1)*nu+(i+1)%nu,j*nu+(i+1)%nu)); M_.append(1 if j in(0,7) else 2 if 30<=i<=42 else 0)
             return V_,F,M_
-        V_,F,M_=hoop(1,1); me=bpy.data.meshes.new('d_hoop'); me.from_pydata(V_,[],F); [me.materials.append(m) for m in(red,mm['gold'],mm['goldp'])]; me.polygons.foreach_set('material_index',M_); me.polygons.foreach_set('use_smooth',[True]*len(F)); me.update(); s.seg=[]; sc_=U(*[Point(0,0).buffer(.17,20).difference(Point(0,0).buffer(.125,20))]); fin=poly(np.concatenate([cr([(-.5,0),(-.2,.42),(.55,.80)],0),cr([(.55,.80),(.42,.30),(.5,0)],0)]))
-        scm=sheet(sc_,mm['leaf'],mm['gold'],.02,'d_sc',.001); fnm=sheet(fin,jd,mm['gold'],.03,'d_fin',.001); scm.hide_render=fnm.hide_render=True
+        V_,F,M_=hoop(1,1); me=bpy.data.meshes.new('d_hoop'); me.from_pydata(V_,[],F); [me.materials.append(m) for m in(red,mm['fu'],mm['cream'])]; me.polygons.foreach_set('material_index',M_); me.polygons.foreach_set('use_smooth',[True]*len(F)); me.update(); s.seg=[]; sc_=U(*[Point(0,0).buffer(.17,20).difference(Point(0,0).buffer(.125,20))]); fin=poly(np.concatenate([cr([(-.5,0),(-.2,.42),(.55,.80)],0),cr([(.55,.80),(.42,.30),(.5,0)],0)]))
+        scm=sheet(sc_,mm['fu'],mm['gold'],.02,'d_sc',.001); fnm=sheet(fin,jd,mm['gold'],.03,'d_fin',.001); scm.hide_render=fnm.hide_render=True
         for i in range(n):
             t=i/(n-1); w=R*(.80+.32*math.sin(math.pi*min(1,t*1.5+.12)))*(1-.72*max(0,(t-.62)/.38)**1.4); e=grp(); inst(me,e,s=(w,gap*1.12,w)); f_=inst(fnm.data,e,(0,0,w*.96),(0,0,-90),(w*.75,w*.8,w*.95)); s.seg.append((e,w))
             for q in(1,-1):
@@ -199,9 +199,25 @@ def PARTY(f,off=0,style=0,z=0,amp=1.0,**k):
 def BOW(f,t0,z=0,cyc=20,**k):
     """New Year greeting: front hooves together in front of the chest, bow, shake them twice"""
     v=max(0,f-t0); c=(v%(cyc*2))/(cyc*2); d=smooth(prog(c,.0,.20))*(1-smooth(prog(c,.42,.70))); sh=.030*math.sin(v*1.15)*(1-d*.3); b=bt(f)
-    P=dict(hip=(0,.10+.05*d,.520+.012*hop_(b)+z),pit=lerp(91,64,d),bend=lerp(-4,-2,d),nk=lerp(-70,-62,d),head=(lerp(4,-20,d),0,6*math.sin(v*.12)),fL=(.052,lerp(-.43,-.60,d),lerp(1.06,.86,d)+sh+z),fR=(-.052,lerp(-.43,-.60,d),lerp(1.06,.86,d)+sh+z),ff=(35,35),fk=(1.0,.1,-.55),hL=(.145,.03,z),hR=(-.145,.03,z),hk=(.25,-1,0),tail=(-30,18*math.sin(v*.5)),ear=(6+20*d,0),joy=smooth(prog(c,.02,.14))*(1-smooth(prog(c,.80,.95))),laugh=.35+.45*(1-d),sc=wave(f,.6,.4,1.8)); P.update(k); return P
+    P=dict(hip=(0,.10+.05*d,.520+.012*hop_(b)+z),pit=lerp(91,64,d),bend=lerp(-4,-2,d),nk=lerp(-70,-62,d),head=(lerp(4,-20,d),0,6*math.sin(v*.12)),fL=(.052,lerp(-.43,-.60,d),lerp(1.06,.86,d)+sh+z),fR=(-.052,lerp(-.43,-.60,d),lerp(1.06,.86,d)+sh+z),ff=(35,35),fk=(1.0,.1,-.55),hL=(.145,.03,z),hR=(-.145,.03,z),hk=(.25,-1,0),tail=(-30,18*math.sin(v*.5)),ear=(6+20*d,0),joy=smooth(prog(c,.03,.08))*(1-smooth(prog(c,.86,.91))),laugh=.35+.45*(1-d),sc=wave(f,.6,.4,1.8)); P.update(k); return P
 def BEATDRUM(f,z=0,off=0,**k):
     """both sticks on a big drum, right-left on the half beats"""
-    b=bt(f,off); P=PARTY(f,off,0,z,.55); 
-    for S_,q in(('L',1),('R',-1)): t=(b+(0 if q>0 else .5))%1; h=(1-math.exp(-t*7))*(1-smooth(prog(t,.55,1.0))) ; P['f'+S_]=(q*lerp(.17,.30,h),lerp(-.50,-.32,h),lerp(.74,1.36,h)+z)
-    P['ff']=(10,10); P.update(k); return P
+    b=bt(f,off); P=PARTY(f,off,0,z,.55); H_=[]
+    for S_,q in(('L',1),('R',-1)): t=(b+(0 if q>0 else .5))%1; h=(1-math.exp(-t*7))*(1-smooth(prog(t,.55,1.0))); H_.append(h); P['f'+S_]=(q*lerp(.17,.30,h),lerp(-.50,-.32,h),lerp(.74,1.36,h)+z)
+    P['ff']=tuple(lerp(-14,62,h_) for h_ in H_); P.update(k); return P
+_BIB={}
+def bib(goat,mm,R=.185,y0=-.105):
+    """a red New Year bib with a gold fu, laid on the chest"""
+    if 'z' not in _BIB:
+        P=[q for q in prims() if q[0] in('hips','chest','neck')]; xs=np.linspace(-.24,.24,33); ys=np.linspace(-.36,.16,36); zs=np.linspace(.25,.75,101); g=np.stack(np.meshgrid(xs,ys,zs,indexing='ij'),-1); d=field(g.reshape(-1,3),P).reshape(33,36,101); i=np.argmax(d<0,axis=2); _BIB['z']=(xs,ys,np.where(d.min(2)<0,zs[i],.60))
+    xs,ys,Zg=_BIB['z']
+    def zat(x,y):
+        i=np.clip((x-xs[0])/(xs[1]-xs[0]),0,31.999); j=np.clip((y-ys[0])/(ys[1]-ys[0]),0,34.999); a=i.astype(int); b=j.astype(int); u,v=i-a,j-b; return Zg[a,b]*(1-u)*(1-v)+Zg[a+1,b]*u*(1-v)+Zg[a,b+1]*(1-u)*v+Zg[a+1,b+1]*u*v
+    def put_(V_,F,m,name):
+        o=skin_mesh(name,V_,F,{'chest':1},m); o.parent=goat.o; md=o.modifiers.new('a','ARMATURE'); md.object=goat.o; return o
+    n=30; k=np.linspace(-1,1,n+1); a,b=np.meshgrid(k,k,indexing='ij'); sq=lambda q:q*(1-.10*(1-q*q)); x=(sq(a)+sq(b))/2*R*1.12; y=(sq(a)-sq(b))/2*R; f=lambda x,y,o:np.stack([x,y0+y,zat(x,y0+y)-o],-1); T=f(x,y,.020); F=[(i*(n+1)+j,(i+1)*(n+1)+j,(i+1)*(n+1)+j+1,i*(n+1)+j+1) for i in range(n) for j in range(n)]
+    nz=lambda V_,F:F if np.cross(A(V_[F[0][1]])-A(V_[F[0][0]]),A(V_[F[0][2]])-A(V_[F[0][0]]))[2]<0 else [q[::-1] for q in F]; V_=[tuple(p) for p in T.reshape(-1,3)]; put_(V_,nz(V_,F),mm['silk'],'g_bib')
+    e=np.concatenate([T[:,0],T[-1,1:],T[::-1,-1][1:],T[0,::-1][1:-1]]); e=np.concatenate([e,e[:1]]); put_(*tube(e,np.full(len(e),.0062),8,False),mm['gold'],'g_bibe'); e2=np.concatenate([f(x*.86,y*.86,.023)[:,0],f(x*.86,y*.86,.023)[-1,1:],f(x*.86,y*.86,.023)[::-1,-1][1:],f(x*.86,y*.86,.023)[0,::-1][1:-1]]); e2=np.concatenate([e2,e2[:1]]); put_(*tube(e2,np.full(len(e2),.0026),6,False),mm['gold'],'g_bibf')
+    if 'bib_fu' not in bpy.data.meshes: o=sheet(glyphs('福','MaShanZheng-Regular',R*1.02),mm['leaf'],mm['gold'],.006,'bib_fu',.0004); _BIB['fu']=([tuple(v.co) for v in o.data.vertices],[tuple(p.vertices) for p in o.data.polygons]); bpy.data.objects.remove(o)
+    W_,F=_BIB['fu']; W_=A(W_); X,Y=W_[:,0],-W_[:,2]; put_([tuple(p) for p in np.stack([X,y0+Y,zat(X,y0+Y)-.026+W_[:,1]],1)],F,mm['gold'],'g_bibt').data.polygons.foreach_set('use_smooth',[False]*len(F))
+    v=A([p.co[:] for p in goat.body.data.vertices]); m=(np.abs(v[:,0])/(1.12*R)+np.abs(v[:,1]-y0)/R<1.12)&(v[:,2]<.56)&(np.abs(v[:,2]-zat(v[:,0],v[:,1]))<.05); vg=goat.body.vertex_groups['len']; vg.add([int(i) for i in np.nonzero(m)[0]],.10,'REPLACE')

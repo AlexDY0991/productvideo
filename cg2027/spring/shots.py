@@ -117,7 +117,7 @@ def dawn_world(mm,sun=(0,26,6,5.5),e=1.15):
     me=bpy.data.meshes.new('pbox'); me.from_pydata([(x-R*1.1,y,z+1.5),(x+R*1.1,y,z+1.5),(x+R*1.1,y,z+R*1.1),(x-R*1.1,y,z+R*1.1)],[],[(0,1,2,3)]); b=bpy.data.objects.new('pbox',me); bpy.context.scene.collection.objects.link(b); b.hide_render=True   # area that --patch re-renders
     return s
 FACE_R=90   # craft yaw that points the nose to +X
-for q in('goat3d','toy','scenes_b'): exec(open(f'/home/user/productvideo/cg2027/spring/{q}.py').read())
+for q in('goat3d','toy','urban','fest','scenes_b','scenes_c'): exec(open(f'/home/user/productvideo/cg2027/spring/{q}.py').read())
 # ============================================================ driver
 if __name__=='__main__':
     ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--f',default=''); ap.add_argument('--w',type=int,default=1600); ap.add_argument('--spp',type=int,default=8); ap.add_argument('--out',default=f'{SP}/frames/spring'); ap.add_argument('--tag',default=''); ap.add_argument('--patch',default='',help='folder of finished frames: render only the pbox area and blend it in'); a=ap.parse_args()
