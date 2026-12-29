@@ -99,8 +99,7 @@ def crackers(mm,N,x,y,z,n=26,t0=0,rate=1.0,seed=0,sw=.05,floor=None,R=.045,sh=5)
     for i in range(n):
         lv=i//2; sd=1 if i%2 else -1; p=V((sd*R*1.45,(-1)**lv*.012,-(lv+.5)*step)); o=inst(cm,g,p,(0,sd*52,0),(R*2.0,R*2.0,R*4.2)); inst(cg,o); te=t0+(n-1-i)*rate+r.uniform(-.6,.6); K.append((o,p,te)); 
         if te>N+1: continue
-        keyval(o,'hide_render',[(0,False),(max(1,int(te)),te<=1)]); const(o); fl=inst(st,None,(x+p.x+r.uniform(-.05,.05),y-.08,z+p.z),(0,r.uniform(0,40),0),.001)
-        for c in bpy.data.objects: pass
+        keyval(o,'hide_render',[(0,te<=0),(max(1,int(te)),True)]); const(o); fl=inst(st,None,(x+p.x+r.uniform(-.05,.05),y-.08,z+p.z),(0,r.uniform(0,40),0),.001)
         for a_,b_ in((-1,.001),(0,1),(1.6,1.25),(3.2,.001)): f_=te+a_; fl.scale=(max(.001,b_*R*r.uniform(3.4,5.2)),)*3; fl.keyframe_insert('scale',frame=f_)
         linear(fl)
         for k in range(sh):
@@ -113,7 +112,8 @@ def crackers(mm,N,x,y,z,n=26,t0=0,rate=1.0,seed=0,sw=.05,floor=None,R=.045,sh=5)
     def fn(f): g.rotation_euler=(math.radians(3*math.sin(f*.9+seed)),math.radians(5*sw/.05*math.sin(f*.31+seed)),0)
     animate(1,N,fn,[g])
     for o,p,te in K:      # children of a burnt cracker vanish with it
-        for c in o.children: c.hide_render=False; keyval(c,'hide_render',[(0,False),(max(1,int(te)),te<=1)]) if te<=N+1 else None; const(c) if te<=N+1 else None
+        for c in o.children:
+            if te<=N+1: keyval(c,'hide_render',[(0,te<=0),(max(1,int(te)),True)]); const(c)
     return g
 def smoke(mm,N,L,col=(1,.80,.62),seed=0):
     """paper puffs of smoke: small clouds that swell and drift"""
@@ -194,7 +194,7 @@ def PARTY(f,off=0,style=0,z=0,amp=1.0,**k):
     b=bt(f,off); s=math.sin(math.pi*b); u=hop_(b,.8); sw=math.sin(math.pi*b+.0); L=lambda q:.5+.5*math.sin(math.pi*b*1.0+(0 if q>0 else math.pi)); j=.16*amp*max(0,u-.25)/.75
     P=dict(hip=(.055*sw*amp,.10,.505+.045*u+j+z),pit=90+3*math.cos(2*math.pi*b),bend=-5,nk=-72,roll=5*sw*amp,yaw=(9*sw if style!=1 else 16*sw)*amp,head=(4+7*math.cos(2*math.pi*b),-6*sw,-11*sw*amp),hf=lerp(0,-22,min(1,j*7)),hk=(.25,-1,0),tail=(-30,25*math.sin(2*math.pi*b)),ear=(8-34*(u-.5),0),laugh=.55+.45*u,joy=1 if (int(b)//2)%2 else 0,sc=wave(f,1.2,.8,2.2))
     for S_,q in(('L',1),('R',-1)):
-        l=L(q); P['h'+S_]=(q*.150+.02*sw,.03,z+j*.92+.05*max(0,q*sw)*amp); P['f'+S_]=(q*lerp(.30,.27,l),lerp(-.44,-.30,l),lerp(.86,1.34,l)+j+z) if style==0 else (q*.33,-.30-.06*l,lerp(1.05,1.38,u)+j+z) if style==1 else (q*lerp(.36,.18,u),lerp(-.30,-.48,u),lerp(1.12,1.02,u)+j+z)
+        l=L(q); kk=max(0,q*s)**1.5*amp; P['h'+S_]=(q*(.150+.085*kk)+.02*sw,.03-.10*kk,z+j*.92+.13*kk); P['f'+S_]=(q*lerp(.30,.27,l),lerp(-.44,-.30,l),lerp(.86,1.34,l)+j+z) if style==0 else (q*.33,-.30-.06*l,lerp(1.05,1.38,u)+j+z) if style==1 else (q*lerp(.36,.18,u),lerp(-.30,-.48,u),lerp(1.12,1.02,u)+j+z)
     P['ff']=(-20,-20); P['fk']=(1.0,.15,-.6); P.update(k); return P
 def BOW(f,t0,z=0,cyc=20,**k):
     """New Year greeting: front hooves together in front of the chest, bow, shake them twice"""

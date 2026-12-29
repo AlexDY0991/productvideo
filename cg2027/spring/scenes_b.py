@@ -10,7 +10,7 @@ def smoothed(p,k=10): return lambda f:sum((p(f+d) for d in range(-k,k+1)),V((0,0
 def nightlights(x=0,z=0,k=1.0,rim=1.0):
     glow('key',(x-3.8,-6.5,z+5.5),(x,0,z+.9),2.4,430*k,(1,.82,.60)); glow('rim',(x+3.6,2.4,z+4.4),(x,0,z+1),1.4,260*rim,(1,.70,.38)); glow('cool',(x+5,-5,z+.5),(x,0,z+.5),3,90*k,(.45,.72,1))
 def follow_lights(pf,N,names=('key','rim','cool')):
-    L=[bpy.data.objects[n] for n in names]; h=[o.location.copy() for o in L]; p0=pf(1)
+    L=[bpy.data.objects[n] for n in names]; assert all(o.type=='LIGHT' for o in L),names; h=[o.location.copy() for o in L]; p0=pf(1)
     def fn(f):
         for o,q in zip(L,h): o.location=q+pf(f)-p0
     animate(1,N,fn,L)

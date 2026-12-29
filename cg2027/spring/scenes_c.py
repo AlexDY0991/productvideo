@@ -85,18 +85,18 @@ def p01(sc,N):
         V_,F=tube([(.125*math.sin(t),0,-.125*math.cos(t)) for t in np.linspace(0,2*math.pi,33)],np.full(33,.018),10); me=bpy.data.meshes.new('rg'); me.from_pydata([tuple(v) for v in V_],[],F); me.materials.append(mm['gold']); me.polygons.foreach_set('use_smooth',[True]*len(F)); inst(me,g,(-q*(X-.30),-.115,1.60))
     HIT=(1,11,21,26)
     def door(f):
-        a=sum(4.6*(1+.5*i)*abs(math.sin((f-t)*1.05))*math.exp(-(f-t)/3.0) for i,t in enumerate(HIT) if f>=t); v=f-OPEN
+        a=sum(9.0*(1+.35*i)*abs(math.sin((f-t)*.95))*math.exp(-(f-t)/3.2) for i,t in enumerate(HIT) if f>=t); v=f-OPEN
         if v>0: a=0 if v<0 else 112*(1-math.exp(-v/4.2)*math.cos(v*.33))
         for h,q in leaves: h.rotation_euler.z=math.radians(-q*a*1.0); h.location.y=GY+(.025*math.sin(f*2.6)*sum(math.exp(-(f-t)/2.5) for t in HIT if f>=t) if v<=0 else 0)
     animate(1,N,door,[h for h,_ in leaves])
-    fl=glow('flood',(0,GY+2.6,2.4),(0,GY-6,1.6),4.2,0,(1,.78,.44)); power(fl,[(1,2600),(OPEN,3000),(OPEN+4,5200),(66,900),(84,0)])
+    fl=glow('flood',(0,GY+2.6,2.4),(0,GY-6,1.6),4.2,0,(1,.78,.44)); power(fl,[(1,3400),(OPEN,3400),(OPEN+3,3000),(OPEN+12,1500),(66,500),(84,0)])
     for t in HIT: cannon(mm,N,(0,GY-.1,2.3),16,t,(0,-1.4,1.2),1.1,int(t),(.02,.05))
     for q in(-1,1): cannon(mm,N,(q*1.0,GY+.4,.8),110,OPEN+1,(q*-.3,-7.5,6.4),2.1,31+q,(.035,.085)); cannon(mm,N,(q*3.0,-1.6,.2),90,92,(q*-.8,-.6,7.2),1.4,41+q,floor=0); cannon(mm,N,(q*3.0,-1.6,.2),80,132,(q*-.8,-.6,7.2),1.4,51+q,floor=0)
     for i,(c,x,h,st) in enumerate((('gold',-1.85,.62,0),('white',0,.98,1),('brown',1.85,.62,2))): drum(mm,(x,.25*abs(x),0),.66,h); dancer(c,grp((x,.25*abs(x),h)),N,lambda f,st=st:PARTY(f,0,(st+max(0,int((f-1)//40)))%3,at=(0,0,0),joy=joybeat(bt(f)+st)),.5)
-    garland(mm,(-5.4,-3.0,4.5),(5.4,-3.0,4.7),8,1.0,.23,N,3); boom(mm,[(-9,17,10.5,3.4,88),(9.5,17,11.2,3.6,98),(-4.6,18,14.0,2.8,108),(5.2,18,14.2,2.9,118),(-11,17,12.5,3.0,128),(11,17,8.6,3.0,138)],N,72); confetti(mm,120,N,(-5,5,-4.5,3,0,8),7,fall=1.0)
-    sunny(0,.6,1.0,-.4); glow('gk',(-4,GY-7,6),(0,GY,2.4),3.0,1500,(1,.86,.68)); glow('gk2',(6,GY-6,2.5),(0,GY,2.6),2.0,420,(1,.70,.45)); cam=camera(34,.5)
+    garland(mm,(-5.4,-3.0,4.5),(5.4,-3.0,4.7),8,1.0,.23,N,3); boom(mm,[(-6.6,17,8.7,2.7,68),(7.0,17,8.9,2.8,78),(-9.6,17,9.4,2.6,92),(9.8,17,9.6,2.6,106),(-5.4,18,9.8,2.5,122),(6.0,18,10.0,2.6,136)],N,72); confetti(mm,120,N,(-5,5,-4.5,3,0,8),7,fall=1.0)
+    sunny(0,.6,1.0,-.4); glow('gk',(-4,GY-7,6),(0,GY,2.4),3.0,980,(1,.92,.82)); glow('gk2',(6,GY-6,2.5),(0,GY,2.6),2.0,420,(1,.70,.45)); cam=camera(34,.5)
     def cf(f):
-        k=sum(.16*(1-math.exp(-(f-t)/2.2)) for t in HIT if f>=t); u=smoother(prog(f,OPEN-3,92)); v=smooth(prog(f,86,N+14)); y=lerp(-16.2+k*1.3,-5.75,u)+.75*v; return V((lerp(0,1.15,v),y,lerp(2.62,1.62,u)+.10*v)),V((lerp(0,.10,v),0,lerp(2.62,1.72,u))),lerp(0,-1.6*math.sin(math.pi*prog(f,OPEN,92)),1),lerp(34,33,u)
+        k=sum(.16*(1-math.exp(-(f-t)/2.2)) for t in HIT if f>=t); u=smoother(prog(f,OPEN-3,92)); v=smooth(prog(f,86,N+14)); y=lerp(-17.3+k*1.5,-5.75,u)+.75*v; return V((lerp(0,1.15,v),y,lerp(2.86,1.62,u)+.10*v+.020*math.sin(f*2.7)*sum(math.exp(-(f-t)/2.2) for t in HIT if f>=t)*(1-u))),V((lerp(0,.10,v),0,lerp(2.80,1.93,u))),lerp(0,-1.6*math.sin(math.pi*prog(f,OPEN,92)),1),lerp(34,33,u)
     cam_path(cam,N,cf,focus=lambda f:(0,lerp(GY-.2,0,smooth(prog(f,OPEN,60))),1.8))
 # ---------------------------------------------------------------- 2. firecrackers
 def COVER(f,seed=0,**k):
@@ -105,7 +105,7 @@ def COVER(f,seed=0,**k):
 @shot('p03',40)
 def p03(sc,N):
     mm=fmats(); sky_(mm,(1.6,24,6.6,4.0)); ground(mm); yard(mm,N,garl=False); scatter(mm,240,-3.5,3.5,-2.6,2.5,0,3)
-    for q in(-1,1): crackers(mm,N,q*1.12,-.42+.30*(q>0),2.62,56,t0=-7+3*(q>0),rate=.80,seed=4+q,floor=0,R=.050,sh=6); l=glow('fl',(q*1.0,-.6,1.5),(0,0,1.2),.5,0,(1,.62,.26)); r=random.Random(q); power(l,[(f,r.choice((20,90,170,45))) for f in range(1,N+2,2)])
+    for q in(-1,1): crackers(mm,N,q*1.12,-.42+.30*(q>0),2.62,56,t0=-7+3*(q>0),rate=.80,seed=4+q,floor=0,R=.050,sh=6); l=glow('fl',(q*1.0,-.6,1.5),(0,0,1.2),.5,0,(1,.62,.26)); r=random.Random(q); power(l,[(f,r.choice((15,60,110,30))) for f in range(1,N+2,2)])
     smoke(mm,N,[(-1.5,.5,.10,.95,-8),(1.55,.6,.02,1.0,-14),(-2.1,.9,.0,1.1,4),(2.2,.9,.1,1.0,10)]); dancer('white',grp((0,-.1,0)),N,lambda f:COVER(f,at=(0,0,0)),1.0)
     for c,x,y,st in(('gold',-1.15,1.9,1),('brown',1.25,2.0,2)): dancer(c,grp((x,y,0),12 if x<0 else -12),N,lambda f,st=st:PARTY(f,0,st,at=(0,0,0),joy=1),.5)
     boom(mm,[(-7.5,17,8.4,3.0,-18),(8.2,17,9.2,3.2,-6),(-3.8,18,11.6,2.4,8),(4.4,18,11.6,2.5,22)],N,80); sunny(0,.5,.70); cam=camera(44,.32); cam_path(cam,N,lambda f:((lerp(.55,.15,prog(f,1,N))+.012*math.sin(f*2.3),lerp(-4.3,-3.55,smooth(prog(f,1,N))),1.28+.010*math.sin(f*2.9)),(0,0,lerp(1.18,1.20,prog(f,1,N))),lerp(-2,1.5,prog(f,1,N)),44),focus=lambda f:(0,-.45,1.25))
@@ -139,7 +139,7 @@ def p05(sc,N):
             return hop3((f-f0-22)/27,mid,(L_,z1),1.0,1.35,f)
         go.act(N,fn)
     boom(mm,[(-9,17,10.0,3.2,-20),(9.4,17,10.6,3.4,-6),(-4.6,18,13.2,2.6,10),(5.0,18,13.4,2.6,26),(0,18,15.0,2.2,38)],N,80); confetti(mm,140,N,(-6,6,-6,3,0,7),17,fall=1.0); sunny(0,.6,.95,-1.0); glow('kl',(-7,-4,5),(-3.4,2.4,1),2.4,420,(1,.88,.72)); glow('kr',(7,-4,5),(3.4,2.4,1),2.4,420,(1,.88,.72)); glow('fg',(-3,-9.5,4.5),(0,-3.5,.8),2.4,240,(1,.92,.84))
-    cam=camera(33,.5); cam_path(cam,N,lambda f:((lerp(.9,.2,smooth(prog(f,1,N))),lerp(-9.6,-8.3,smooth(prog(f,1,N))),lerp(1.5,2.0,smooth(prog(f,1,N)))),(0,0,lerp(1.35,1.60,smooth(prog(f,1,N)))),lerp(-1.5,0,prog(f,1,N)),33),focus=lambda f:(0,lerp(-4.2,1.2,smooth(prog(f,6,40))),1.1))
+    cam=camera(33,.5); cam_path(cam,N,lambda f:((lerp(.9,.2,smooth(prog(f,1,N))),lerp(-9.6,-7.45,smooth(prog(f,4,N+2))),lerp(1.5,1.9,smooth(prog(f,1,N)))),(0,0,lerp(1.35,1.55,smooth(prog(f,1,N)))),lerp(-1.5,0,prog(f,1,N)),33),focus=lambda f:(0,lerp(-4.2,1.2,smooth(prog(f,6,40))),1.1))
 # ---------------------------------------------------------------- 5. Urban: stands in the middle, back on the backrest
 def rotor(c,N,t0,p=2.3):
     """real blades (or louvre-hidden smears) that start from rest at t0"""
@@ -159,9 +159,9 @@ def p06(sc,N):
         if f<=LAND:
             v=prog(f,-3,LAND); h=1.05*(1-v**1.7); t=lambda p:(p[0],p[1],p[2]+h); return {**S_,'hip':t((0,.035,.975)),'fL':t(up(1,0)),'fR':t(up(-1,0)),'hL':t((.19,-.10,DECK+.05*(1-v))),'hR':t((-.19,-.02,DECK+.10*(1-v))),'head':(-12,-6,0),'ear':(-46*(1-.3*v),0),'laugh':.9,'joy':0,'sc':wave(f,1,.9,5.0),'at':(0,0,0)}
         v=f-LAND; k=math.exp(-v/3.6); q=.10*math.sin(min(math.pi,v*.45))*math.exp(-v/7); back_=smooth(prog(v,3,9)); a=smooth(prog(v,5,10)); b=smooth(prog(v,9,14)); c_=look_at_cam(f,26,90,6); nod=6*math.sin(math.pi*2*prog(f,30,46)); bb=bt(f)
-        return {**S_,'hip':(0,lerp(.035,.075,back_),.975-q),'pit':91-8*k,'fL':up(1,a),'fR':up(-1,b),'hL':(lerp(.19,.150,back_),lerp(-.10,-.045,back_),DECK+.006),'hR':(lerp(-.19,-.150,back_),lerp(-.02,-.045,back_),DECK+.006),'head':(-4-12*k*math.cos(v*.9)+4*c_-nod,lerp(lerp(0,(16 if v<9 else -16),smooth(prog(v,3,6))*(1-smooth(prog(v,13,17)))),-14,c_),4*math.sin(bb*math.pi)*c_),'ear':(30*k*math.cos(v*.95)+4,0),'laugh':lerp(.35,1,smooth(prog(f,25,30))),'joy':1 if 30<=f<46 else 0,'lid':blink(f,LAND+1,22),'sc':wave(f,1,.7,1.4+3*k),'tail':(-35,24*math.sin(f*.9)),'at':(0,0,0)}
+        return {**S_,'hip':(0,lerp(.035,.075,back_),.975-q),'pit':91-8*k,'fL':up(1,a),'fR':up(-1,b),'hL':(lerp(.19,.150,back_),lerp(-.10,-.045,back_),DECK+.006),'hR':(lerp(-.19,-.150,back_),lerp(-.02,-.045,back_),DECK+.006),'head':(-4-12*k*math.cos(v*.9)+10*c_-nod,lerp(lerp(0,(16 if v<9 else -16),smooth(prog(v,3,6))*(1-smooth(prog(v,13,17)))),-14,c_),4*math.sin(bb*math.pi)*c_),'ear':(30*k*math.cos(v*.95)+4,0),'laugh':lerp(.35,1,smooth(prog(f,25,30))),'joy':1 if 30<=f<46 else 0,'lid':blink(f,LAND+1,22),'sc':wave(f,1,.7,1.4+3*k),'tail':(-35,24*math.sin(f*.9)),'at':(0,0,0)}
     g.act(N,fn); boom(mm,[(-8,17,8.6,3.0,-14),(8.8,17,10.4,3.2,2),(-3.6,18,12.0,2.4,18),(5.4,18,13.2,2.4,32)],N,80); confetti(mm,90,N,(-3.4,3.4,-2.6,3,0,5.5),27,fall=1.0,wind=.5); scatter(mm,120,-3,3,-2.4,2,0,8); sunny(-.2,.5,.9); glow('hero',(-1.6,-4.4,2.6),(0,0,1.2),1.6,130,(1,.90,.80))
-    cam=camera(40,.62); cam_path(cam,N,lambda f:((lerp(-.55,.10,smooth(prog(f,1,N))),lerp(-5.0,-4.1,smooth(prog(f,1,N))),lerp(1.65,1.55,smooth(prog(f,1,N)))),(0,0,lerp(1.18,1.14,smooth(prog(f,1,12)))),lerp(-1.5,1,prog(f,1,N)),40),focus=lambda f:(0,-.25,1.3))
+    cam=camera(40,.62); cam_path(cam,N,lambda f:((lerp(-.55,.10,smooth(prog(f,1,N))),lerp(-5.0,-3.75,smooth(prog(f,4,N))),lerp(1.65,1.55,smooth(prog(f,1,N)))),(0,0,lerp(1.18,1.20,smooth(prog(f,1,N)))),lerp(-1.5,1,prog(f,1,N)),40),focus=lambda f:(0,-.25,1.3))
 # ---------------------------------------------------------------- 6. Dream ST: into the seat
 @shot('p07',40)
 def p07(sc,N):
@@ -187,7 +187,7 @@ def cheer(f,i,pose,yaw=0,**k):
     b=bt(f); return pose(at=(0,0,0),head=(4+5*math.cos(2*math.pi*b+i),yaw+7*math.sin(math.pi*b+i),8*math.sin(math.pi*b+i)),ear=(-10+10*math.sin(f*1.0+i),-16),laugh=.65+.35*math.sin(f*.5+i),joy=1 if (int(b)+i)%4>1 else 0,lid=blink(f,18+7*i),sc=wave(f+i*7,1.2,.95,3.8),**k)
 @shot('p08',80)
 def p08(sc,N):
-    mm=fmats(); sky_(mm,(0,24,8.6,6.4)); ground(mm,(-5.6,5.6,-2.4,3.2),ring=False); yard(mm,N,garl=False,wide=1.25); garland(mm,(-8.2,3.4,5.0),(8.2,3.8,5.2),11,1.0,.24,N,1); A_=crew(N); O_=((0,-.4,0),(-2.95,1.0,0),(2.85,1.1,0)); YW=(20,34,-20); Z=lambda f,i:7.4*smoother(prog(f,2+i*3,N+26+i*3))+.05*math.sin(f*.2+i)*prog(f,4,14)
+    mm=fmats(); sky_(mm,(0,24,8.6,6.4)); ground(mm,(-5.6,5.6,-2.4,3.2),ring=False); yard(mm,N,garl=False,wide=1.25); garland(mm,(-8.2,3.4,5.0),(8.2,3.8,5.2),11,1.0,.24,N,1); A_=crew(N); O_=((0,-.4,0),(-2.95,1.0,0),(2.85,1.1,0)); YW=(20,34,-20); Z=lambda f,i:7.4*smoother(prog(f,-10+i*3,N+16+i*3))+.05*math.sin(f*.2+i)*prog(f,4,14)
     def fn(f):
         for i,(c_,g_,_) in enumerate(A_): t=prog(f,2+i*3,20+i*3); c_.root.location=V(O_[i])+V((0,0,.03+Z(f,i))); c_.root.rotation_euler=(math.radians(2.5*math.sin(f*.12+i)),math.radians(3*math.sin(f*.1+i*2)),math.radians(YW[i]+4*math.sin(f*.05+i)))
     animate(1,N,fn,[a[0].root for a in A_])
@@ -195,7 +195,7 @@ def p08(sc,N):
     L=[(-4.6,-1.6,1.2,.34),(4.5,-2.0,2.2,.36),(-5.2,1.6,3.8,.42),(5.4,1.8,4.8,.42),(-3.6,2.8,6.4,.46),(3.9,3.2,7.6,.44),(-6.6,4,7.8,.5),(6.8,4,2.0,.5),(1.2,4.6,8.6,.46),(-1.6,4.4,5.4,.42),(-4.4,-1.8,5.6,.34),(4.6,-1.4,7.0,.36)]; lanterns(L,N,1.0)
     for q in(-1,1): cannon(mm,N,(q*3.6,-2.0,.1),90,3,(q*-.6,.2,9.5),1.3,61+q); cannon(mm,N,(q*4.2,1.2,.1),80,34,(q*-.4,-.4,13.5),1.3,71+q)
     boom(mm,[(-9,17,9.0,3.2,-10),(9.4,17,10.4,3.4,2),(-5.4,18,14.4,3.0,14),(6.0,18,15.6,3.0,26),(-10.4,17,16.8,3.2,38),(10.8,17,17.8,3.2,48),(0,19,19.6,3.0,58)],N,76); confetti(mm,150,N,(-6,6,-4,4,0,12),37,fall=1.0); sunny(0,.6,1.0); glow('kl',(-6.4,-4,5),(-3.4,1.2,1.2),2.2,420,(1,.88,.72)); glow('kr',(6.4,-4,5),(3.2,1.2,1.2),2.2,420,(1,.88,.72)); follow_lights(lambda f:V((0,0,Z(f,0))),N,('key','rim','cool','top','und','kl','kr'))
-    cam=camera(33,.5); cam_path(cam,N,lambda f:(V((lerp(-1.1,.7,smooth(prog(f,1,N))),lerp(-8.0,-7.6,prog(f,1,N)),lerp(.75,.95+7.4*smoother(prog(f,2,N+26)),smooth(prog(f,10,60))))),V((0,0,lerp(1.25,1.45+7.4*smoother(prog(f,2,N+26)),smooth(prog(f,4,46))))),lerp(2,-2,prog(f,1,N)),33),focus=lambda f:V((0,-.6,1+Z(f,0))))
+    cam=camera(33,.5); cam_path(cam,N,lambda f:(V((lerp(-1.1,.7,smooth(prog(f,1,N))),lerp(-7.7,-7.0,prog(f,1,N)),lerp(.75,.95+7.4*smoother(prog(f,-10,N+16)),smooth(prog(f,4,46))))),V((0,0,lerp(1.25,1.45+7.4*smoother(prog(f,-10,N+16)),smooth(prog(f,1,36))))),lerp(2,-2,prog(f,1,N)),33),focus=lambda f:V((0,-.6,1+Z(f,0))))
 # ---------------------------------------------------------------- 8. the dragon comes to play
 @shot('p09',80)
 def p09(sc,N):

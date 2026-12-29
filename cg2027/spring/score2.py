@@ -52,7 +52,7 @@ play(ln("56",3,74),suona,'sn',.10,.12)
 # ---------------------------------------------------------------- beats 4-20: the theme, three goats on their drums; from 16 the firecrackers join in
 tune(ln(A,4)); band_on(4,[D,D,G,D,G,Am,Bm,Am]); groove(3,20)
 for b in(4,12): M.add('fx',daluo(.9,3.2,124),t_(b),.20)
-FWK=[(fb(88+s*10),p) for s,p in enumerate((-.6,.6,-.3,.3,-.7,.7))]
+FWK=[(fb(s),p) for s,p in((68,-.6),(78,.6),(92,-.7),(106,.7),(122,-.4),(136,.4))]
 M.add('ck',cracks(t_(4.6),17,4),t_(15.9),.30); M.add('ck',cracks(t_(4.2),11,9),t_(16.1),.24,)
 # ---------------------------------------------------------------- beats 20-24: drum break, both sticks, every half beat
 M.add('fx',daluo(1.0,3.0,120),t_(20),.24)

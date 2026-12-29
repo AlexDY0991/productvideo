@@ -31,7 +31,7 @@ class UrbanToy(Craft):
         M=umat(); s.root=link(bpy.data.objects.new('URBAN2',None)); s.root.rotation_mode='XYZ'; s.smear=[]; s.props=[]; r=s.root; D=.685; R=.715; Z0,Z1=.145,.315
         for sx,sy in((1,-1),(-1,-1),(1,1),(-1,1)):
             d=link(bpy.data.objects.new('duct',None)); d.parent=r; d.location=(sx*D,sy*D,0); 
-            rim=loft('rim',[octa(R-.035,Z0+.01),octa(R-.010,Z0),octa(R,Z0+.012),octa(R,Z1-.010),octa(R-.008,Z1),octa(R-.030,Z1),octa(R-.036,Z1-.012),octa(R-.036,Z0+.01)],M['w'],d,cap=False); bevel(rim,.016,3,20)
+            rim=loft('u_rim',[octa(R-.035,Z0+.01),octa(R-.010,Z0),octa(R,Z0+.012),octa(R,Z1-.010),octa(R-.008,Z1),octa(R-.030,Z1),octa(R-.036,Z1-.012),octa(R-.036,Z0+.01)],M['w'],d,cap=False); bevel(rim,.016,3,20)
             # roof: a low faceted hip under parallel louvres that follow it
             yaw=math.radians(45 if sx*sy<0 else -45); u=V((math.cos(yaw),math.sin(yaw),0)); w=V((-u.y,u.x,0)); O=Polygon([p[:2] for p in octa(R-.034,0)])
             def roof(x,y): a=max(abs(x*math.cos(math.radians(k*45))+y*math.sin(math.radians(k*45))) for k in range(4))/((R-.034)*math.cos(math.pi/8)); inw=-(x*sx+y*sy)/(math.sqrt(2)*R); return Z1-.012+.105*min(1,(1-a)*2.1)*(.80+.30*inw)
