@@ -10,9 +10,10 @@ GB={}   # name: (parent, head, tail)
 def _b(n,p,h,t): GB[n]=(p,V(h),V(t))
 _b('hips',None,(0,.30,.60),(0,.05,.60)); _b('chest','hips',(0,.05,.60),(0,-.22,.62)); _b('neck','chest',(0,-.25,.68),(0,-.36,.87)); _b('head','neck',(0,-.36,.87),(0,-.62,.84)); _b('tail','hips',(0,.45,.67),(0,.56,.77))
 for s,q in(('L',1),('R',-1)):
-    _b('ear'+s,'head',(q*.095,-.39,.955),(q*.30,-.365,.905)); _b('eye'+s,'head',(q*.073,-.500,.938),(q*.080,-.600,.945)); _b('lid'+s,'head',(q*.073,-.500,.938),(q*.073,-.600,.938))
+    _b('lo'+s,'head',(q*.073,-.500,.938),(q*.073,-.600,.938)); _b('ear'+s,'head',(q*.095,-.39,.955),(q*.30,-.365,.905)); _b('eye'+s,'head',(q*.073,-.500,.938),(q*.080,-.600,.945)); _b('lid'+s,'head',(q*.073,-.500,.938),(q*.073,-.600,.938))
     _b('fu'+s,'chest',(q*.115,-.21,.52),(q*.115,-.205,.28)); _b('fl'+s,'fu'+s,(q*.115,-.205,.28),(q*.115,-.22,.075)); _b('ff'+s,'fl'+s,(q*.115,-.22,.075),(q*.115,-.23,0))
     _b('hu'+s,'hips',(q*.115,.29,.52),(q*.120,.37,.28)); _b('hl'+s,'hu'+s,(q*.120,.37,.28),(q*.115,.325,.075)); _b('hf'+s,'hl'+s,(q*.115,.325,.075),(q*.115,.315,0))
+_b('mouth','head',(0,-.530,.822),(0,-.630,.822))
 for i in range(5): _b(f'sc{i}','neck' if i==0 else f'sc{i-1}',(-.10,-.20+.085*i,.80-.012*i),(-.10,-.20+.085*(i+1),.80-.012*(i+1)))
 def cone(p,a,b,r1,r2):
     a,b=A(a,'f8'),A(b,'f8'); d=b-a; t=np.clip(((p-a)@d)/(d@d),0,1); return np.linalg.norm(p-a-t[...,None]*d,axis=-1)-(r1+(r2-r1)*t)
@@ -87,7 +88,7 @@ class Goat3D:
         for pb in s.o.pose.bones: pb.rotation_mode='QUATERNION'
         for n in GB:
             if GB[n][0]=='hips': ar.bones[n].inherit_scale='NONE'      # the trunk can squash (P['sq']) without touching chest, legs or tail
-        for n,k in(('head',1.24),('eyeL',1.10),('eyeR',1.10),('lidL',1.10),('lidR',1.10),('earL',1.05),('earR',1.05)): s.o.pose.bones[n].scale=(k,)*3      # big head, big eyes
+        for n,k in(('head',1.24),('eyeL',1.10),('eyeR',1.10),('lidL',1.10),('lidR',1.10),('loL',1.10),('loR',1.10),('earL',1.05),('earR',1.05)): s.o.pose.bones[n].scale=(k,)*3      # big head, big eyes
         def add(V_,F,W,m,smooth=True): o=skin_mesh('g_part',V_,F,W,m,smooth); o.parent=s.o; md=o.modifiers.new('a','ARMATURE'); md.object=s.o; s.parts.append(o); return o
         v,f,W=body_arrays(); fm=furmat('g_fur_'+coat); sk=mat('g_skin_'+coat,c['a'],0,.8); N_=sk.node_tree; at=N_.nodes.new('ShaderNodeAttribute'); at.attribute_name='col'; N_.links.new(at.outputs['Color'],N_.nodes['Principled BSDF'].inputs['Base Color']); s.body=add(v,f,W,sk); s.body.data.materials.append(fm)
         x,y,z=v.T; cl=lambda a,b,t:np.clip((t-a)/(b-a),0,1); ear=sum(W.get('ear'+q,0) for q in'LR'); hd=W['head']; low=cl(.40,.16,z); face=cl(-.46,-.56,y)*cl(.70,.78,z)
@@ -96,7 +97,7 @@ class Goat3D:
         Lm=.085; ln=np.full(len(v),.050); ln=ln*(1-hd)+hd*.020; ln=np.where(hd>.5,np.where(y<-.52,.0085,.020),ln); ln=ln+(1-hd)*.030*np.exp(-(((y+.36)/.09)**2+((z-.62)/.16)**2)); top=np.minimum(1,1.6*np.exp(-((x/.060)**2+((y+.44)/.055)**2+((z-1.03)/.05)**2))); ln=np.maximum(ln,.085*top); ln=np.where(z<.42,.016+.034*cl(.16,.42,z),ln); ln=ln*(1-ear)+ear*(.014); tl=W['tail']; ln=np.maximum(ln,.085*tl)
         ax_=A([0,-.50,.866]); dv=v-A([0,-.292,.765]); h_=dv@ax_; rad=np.linalg.norm(dv-h_[:,None]*ax_,axis=1); ln*=1-.80*np.exp(-(h_/.060)**4)*(rad<.24)
         for q in(1,-1): ln*=1-.95*np.exp(-(((x-q*.074)/.034)**2+((y+.505)/.040)**2+((z-.938)/.034)**2)**2)
-        ln*=1-.9*np.exp(-((x/.036)**2+((y+.69)/.03)**2+((z-.845)/.026)**2)); vg=s.body.vertex_groups.new(name='len'); [vg.add([i],float(min(1,q/Lm)),'REPLACE') for i,q in enumerate(ln)]
+        ln*=1-.9*np.exp(-((x/.036)**2+((y+.69)/.03)**2+((z-.845)/.026)**2)); ln*=1-.95*np.exp(-((x/.050)**2+((y+.675)/.045)**2+((z-.782)/.026)**2)**2); vg=s.body.vertex_groups.new(name='len'); [vg.add([i],float(min(1,q/Lm)),'REPLACE') for i,q in enumerate(ln)]
         ch=np.exp(-((x/.034)**2+((y+.60)/.030)**2+((z-.775)/.022)**2)); vb=s.body.vertex_groups.new(name='beard'); [vb.add([int(i)],float(min(1,1.3*ch[i])),'REPLACE') for i in np.nonzero(ch>.12)[0]]
         def hairs(name,vgl,vgd,n,kids,L_,root,tip,fwd,align,rough,clump,seed):
             md=s.body.modifiers.new(name,'PARTICLE_SYSTEM'); p=s.body.particle_systems[-1]; p.seed=seed; q=p.settings; q.type='HAIR'; q.count=n; q.use_advanced_hair=True; q.hair_step=4; q.render_step=4; q.display_step=3; q.emit_from='FACE'; q.use_modifier_stack=False; q.use_even_distribution=True; q.distribution='RAND'
@@ -115,6 +116,7 @@ class Goat3D:
             # lids: upper shell; closed = half turn down over the eye
             V_,F=ball((0,0,0),.0432,30,9,0,90); V_=[(ec[0]+x_,ec[1]-z_*1.0,ec[2]-y_) for x_,y_,z_ in V_]; add(V_,F,{'lid'+S_:1},lidm)
             t=np.radians(np.linspace(2,178,40)); ln_=np.stack([ec[0]+.0438*np.cos(t),ec[1]-.0438*np.sin(t),np.full(40,ec[2]+.001)],1); add(*tube(ln_,.0032*np.sin(np.linspace(.15,math.pi-.15,40))**.4,8),{'lid'+S_:1},dark)
+            V_,F=ball((0,0,0),.0428,30,9,0,90); V_=[(ec[0]+x_,ec[1]-z_,ec[2]+y_) for x_,y_,z_ in V_]; add(V_,[f[::-1] for f in F],{'lo'+S_:1},lidm); add(*tube(ln_,.0040*np.sin(np.linspace(.15,math.pi-.15,40))**.4,8),{'lo'+S_:1},dark)
             add(*ball((q*.0165,-.6995,.846),(.0075,.006,.0055),12,8),{'head':1},dark)
         add(*ball((0,-.684,.846),(.036,.0175,.022),28,14),{'head':1},nose); P=prims()
         def onto(p,off=.0035):
@@ -122,6 +124,18 @@ class Goat3D:
             for _ in range(8): d=field(p[None],P)[0]; e=1e-3; g=A([field((p+e*np.eye(3)[k])[None],P)[0]-d for k in range(3)])/e; p=p-(d-off)*g/(g@g+1e-9)
             return p
         mp=[onto(p) for p in cr3([(-.052,-.628,.815),(-.040,-.660,.800),(-.018,-.688,.799),(0,-.692,.811),(.018,-.688,.799),(.040,-.660,.800),(.052,-.628,.815)],36)]; add(*tube(mp,np.full(len(mp),.0026),8),{'head':1},dark); ph=[onto(p) for p in [(0,-.69,.828),(0,-.69,.820),(0,-.69,.812)]]; add(*tube(ph,[.003]*3,8),{'head':1},dark)
+        # the laugh: a lower jaw that waits inside the muzzle and swings open on the bone 'mouth', with a dark inside and a tongue
+        jc=A([0,-.612,.806]); jr=A([.050,.074,.034]); nu=36; nv=10; V_=[];F=[]
+        for j in range(nv+1):
+            t=math.pi/2*j/nv
+            for i in range(nu): a=2*math.pi*i/nu; V_.append((jc[0]+jr[0]*math.cos(t)*math.cos(a),jc[1]+jr[1]*math.cos(t)*math.sin(a),jc[2]-jr[2]*math.sin(t)))
+        for j in range(nv):
+            for i in range(nu): F.append((j*nu+i,(j+1)*nu+i,(j+1)*nu+(i+1)%nu,j*nu+(i+1)%nu))
+        jm=mat('g_jaw_'+coat,tuple(p*.55+q*.45 for p,q in zip(c['face'],(.84,.50,.42))),0,.75); jm.node_tree.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value=.3; add(V_,F,{'mouth':1},jm)
+        V_=[tuple(jc+A([0,0,-.012]))]; F=[]; K=[(1.0,.0),(.90,.001),(.80,-.006),(.5,-.012)]
+        for k,dz in K: V_+=[(jc[0]+jr[0]*k*math.cos(2*math.pi*i/nu),jc[1]+jr[1]*k*math.sin(2*math.pi*i/nu),jc[2]+dz) for i in range(nu)]
+        for j in range(3): F+=[(1+j*nu+i,1+j*nu+(i+1)%nu,1+(j+1)*nu+(i+1)%nu,1+(j+1)*nu+i) for i in range(nu)]
+        F+=[(1+3*nu+i,1+3*nu+(i+1)%nu,0) for i in range(nu)]; add(V_,F,{'mouth':1},mat('g_mouth',(.20,.012,.014),0,.5)); add(*ball((0,-.618,.797),(.030,.054,.0125),24,14),{'mouth':1},mat('g_tongue',(.90,.26,.24),0,.42))
         s.scarf(c,add); s.f=None
     def scarf(s,c,add):
         m=bpy.data.materials.get('g_scarf_'+s.coat)
@@ -152,8 +166,9 @@ class Goat3D:
         R={};H={}; h=V(P.get('hip',(0,.30,.60))); base=rz(P.get('yaw',0))@ry(P.get('roll',0)); R['hips']=base@rx(-P.get('pit',0)); sq=P.get('sq',1); H['hips']=h+R['hips']@V((0,-.25*(1-sq),0))      # sq<1: belly folded along the spine, chest stays where it was
         R['chest']=base@rx(-P.get('pit',0)-P.get('bend',0)); j=lambda n,p:H[p]+R[p]@((lambda d:V((d.x,d.y*(sq if p=='hips' else 1),d.z)))(GB[n][1]-GB[p][1])); H['chest']=j('chest','hips'); nk=rx(-P.get('pit',0)-P.get('bend',0)-P.get('nk',0)); R['neck']=base@rz(P.get('head',(0,0,0))[1]*.35)@nk; H['neck']=j('neck','chest')
         hp,hy,hr=P.get('head',(0,0,0)); R['head']=rz(hy)@rx(-hp)@ry(hr); H['head']=j('head','neck'); tu,ts=P.get('tail',(0,0)); R['tail']=R['hips']@rz(ts)@rx(tu); H['tail']=j('tail','hips')
+        R['mouth']=R['head']@rx(32*P.get('laugh',0)); H['mouth']=j('mouth','head')
         for S_,q in(('L',1),('R',-1)):
-            e=P.get('ear'+S_,P.get('ear',(0,0))); R['ear'+S_]=R['head']@ry(q*e[0])@rz(q*e[1]); H['ear'+S_]=j('ear'+S_,'head'); gy,gp=P.get('gaze',(0,0)); R['eye'+S_]=R['head']@rz(gy)@rx(-gp); H['eye'+S_]=j('eye'+S_,'head'); R['lid'+S_]=R['head']@rx(lerp(-64,24,P.get('lid',0))); H['lid'+S_]=H['eye'+S_]
+            e=P.get('ear'+S_,P.get('ear',(0,0))); R['ear'+S_]=R['head']@ry(q*e[0])@rz(q*e[1]); H['ear'+S_]=j('ear'+S_,'head'); gy,gp=P.get('gaze',(0,0)); R['eye'+S_]=R['head']@rz(gy)@rx(-gp); H['eye'+S_]=j('eye'+S_,'head'); jy=P.get('joy',0); jy=jy if np.isscalar(jy) else jy[0 if S_=='L' else 1]; R['lid'+S_]=R['head']@rx(lerp(lerp(-64,24,P.get('lid',0)),-27,jy)); H['lid'+S_]=H['eye'+S_]; R['lo'+S_]=R['head']@rx(lerp(72,-27,jy)); H['lo'+S_]=H['eye'+S_]
             for K,par,dflt in(('f','chest',V((0,-1,0))),('h','hips',V((0,1,0)))):
                 U_,L_,T_=K+'u'+S_,K+'l'+S_,K+'f'+S_; H[U_]=j(U_,par); a=(GB[U_][2]-GB[U_][1]).length; b=(GB[L_][2]-GB[L_][1]).length; tilt=P.get(K+'f',0); tilt=tilt if np.isscalar(tilt) else tilt[0 if S_=='L' else 1]; RT=base@rx(-tilt); rest=GB[T_]; off=RT@(rest[1]-V((rest[1].x,rest[1].y-.005,0))); tgt=V(P.get(K+S_,(q*.115,-.225 if K=='f' else .32,0))); T=tgt+off
                 d=T-H[U_]; D=min(d.length,(a+b)*.998); D=max(D,abs(a-b)+.02); u=d.normalized(); T=H[U_]+u*D; x=(a*a-b*b+D*D)/(2*D); hint=V(P.get(K+'k',dflt)); hint=V((q*hint.x,hint.y,hint.z)); hp_=hint-u*hint.dot(u); hp_.normalize(); Kn=H[U_]+u*x+hp_*math.sqrt(max(0,a*a-x*x))
@@ -178,6 +193,7 @@ class Goat3D:
             if s.f and s.f[n].dot(q)<0: q=-q
             pb.rotation_quaternion=q; pb.location=l if n=='hips' else (0,0,0); M['_'+n]=q
             pb.keyframe_insert('rotation_quaternion',frame=f)
+            if n=='mouth': k=lerp(.62,1,min(1,P.get('laugh',0)*3)); pb.scale=(k,k,k); pb.keyframe_insert('scale',frame=f)
             if n=='hips': pb.keyframe_insert('location',frame=f); pb.scale=(1,P.get('sq',1),1); pb.keyframe_insert('scale',frame=f)
         s.f={n:M['_'+n] for n in GB}
         if 'at' in P: s.o.location=P['at']; s.o.keyframe_insert('location',frame=f)
